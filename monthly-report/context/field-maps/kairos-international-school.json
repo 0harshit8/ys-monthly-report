@@ -1,0 +1,29 @@
+{
+  "client": "Kairos International School",
+  "covers": "Lead numbers only. Total Visibility, blog counts, Blog Rankings and Placements are not mapped yet.",
+  "read_from": "the Kairos International School Monthly Report, 21 slides",
+  "campuses": [
+    {
+      "campus": "Financial District",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": ["total_leads"],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": { "row": 1, "column": 2 },
+          "label": "No:of Leads",
+          "label_cell": { "row": 0, "column": 2 }
+        },
+        {
+          "name": "qualified_and_new_leads",
+          "holds": ["qualified_leads", "new_leads"],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 2,
+          "template": "We have {qualified_leads} Qualified Lead and {new_leads} New Leads"
+        }
+      ]
+    }
+  ]
+}

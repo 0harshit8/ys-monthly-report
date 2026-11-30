@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Produced Monthly Reports. The month's output folder says which Clients are finished,
+# but the decks themselves are not source and some run to tens of megabytes.
+monthly-report/output/

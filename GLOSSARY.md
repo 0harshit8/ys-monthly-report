@@ -1,0 +1,90 @@
+# Yellow Slate Monthly Reporting
+
+Yellow Slate reports to school clients on the marketing work done for them. Each
+client receives one report per month. This glossary covers the language of that
+reporting cycle.
+
+## The reporting cycle
+
+**Client**:
+A school that Yellow Slate reports to.
+_Avoid_: school, account, customer
+
+**Campus**:
+One branch of a Client, named by its locality. A Client may have several, and
+the Monthly Report repeats its whole structure once per Campus.
+_Avoid_: branch, location, site, centre
+
+**Master Report**:
+The per-client export out of Yellow Slate CRM that every number in a Monthly
+Report comes from. One Client, one Master Report, covering a chosen date range.
+_Avoid_: data dump, source sheet, export
+
+**Monthly Report**:
+The slide deck one Client receives each month.
+_Avoid_: deck, presentation, PPT, slides
+
+**Campus Block**:
+The run of slides a Monthly Report devotes to one Campus, repeated once per Campus. Its
+shape is fixed; only the number of Placement slides inside it varies, one per keyword.
+_Avoid_: section, chapter, campus pages
+
+**Monthly Run**:
+One unattended execution that produces every Client's Monthly Report for a given
+month.
+_Avoid_: batch, job, cycle
+
+**Flagged Report**:
+A Monthly Report that the automatic checks marked as suspicious, so a human must
+review it in full before it is sent.
+_Avoid_: failed report, rejected report
+
+## What a Monthly Report shows
+
+**Lead**:
+A prospective parent enquiry passed to a Campus. Each Lead is either Qualified
+or New. Note that a Monthly Report's Total Leads figure and its Qualified and New
+counts cover different periods, so they are not expected to add up (ADR 0013).
+_Avoid_: enquiry, prospect, contact
+
+**Placement**:
+Where a Campus appears on a Yellow Slate web page for a given keyword. Always on
+Yellow Slate's own site, never on Google.
+_Avoid_: ranking, position, listing
+
+**Blog Placement**:
+A Placement inside a Yellow Slate blog article, such as being the second school
+listed in "Best Schools in Kokapet".
+
+**Search Placement**:
+A Placement on a Yellow Slate listing page, such as appearing in the grid on
+"Best Schools in Hyderabad 2027-28".
+
+**Placement Screenshot**:
+The picture of the Yellow Slate page that evidences a Placement, cropped to the part
+of the page that shows the Campus. One per Placement slide.
+
+**Reported Keyword**:
+The keyword a Campus Block reports on this month. Carried over from the previous Monthly
+Report and searched again, rather than chosen fresh. Not fixed: when a Campus stops
+ranking for a keyword, a person picks a replacement from the Keyword Sheet, so the set
+can change from month to month.
+_Avoid_: target keyword, tracked keyword
+
+**Keyword Sheet**:
+The hand-kept Google Sheet listing the keywords Yellow Slate watches, and the place a
+person looks when a Reported Keyword has to be changed. A reference only: no figure in a
+Monthly Report is read from it, and the Monthly Run does not depend on it.
+_Avoid_: keyword tracker, rank sheet, master keyword list
+
+**Blog Ranking**:
+Where a Yellow Slate blog article itself sits in Google's results for a keyword,
+written in the Monthly Report as plain text such as "Top 1". The only part of the report
+that comes from Google rather than from the Master Report or Yellow Slate's own site.
+_Avoid_: SERP position, search rank
+
+**Ranking Screenshot**:
+The picture of the Google results page that evidences a Blog Ranking, cropped to run from
+the search box down to the Yellow Slate result, with both marked by arrows. One per
+Campus Block.
+_Avoid_: SERP screenshot, Google screenshot
