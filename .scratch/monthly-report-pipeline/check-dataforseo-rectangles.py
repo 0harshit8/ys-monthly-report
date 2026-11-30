@@ -13,7 +13,7 @@ from those and nothing is called or charged. Delete them to run against the API 
 Spend: ~$0.0052 for a new task (task $0.0006 + rectangles $0.0006 + screenshot $0.004).
 Reusing a task id costs only the $0.004 screenshot; results stay fetchable for 7 days.
 """
-import json, os, sys, time
+import json, os, re, statistics, subprocess, sys, time
 from pathlib import Path
 
 import requests
@@ -30,6 +30,7 @@ OUT = Path(__file__).parent / "rectangle-check"   # gitignored except the proof 
 OUT.mkdir(exist_ok=True)
 API = "https://api.dataforseo.com/v3"
 SAVED_JSON, SAVED_IMAGE = OUT / "task_get.json", OUT / "serp-full.png"
+OCR_JSON = OUT / "ocr-lines.json"
 
 
 def post(path, body):
@@ -154,3 +155,72 @@ im.crop((int(rect["x"]), int(rect["y"]),
         ).save(OUT / "proof-at-claimed-rect.png")
 print(f"\nwrote serp-full.png, serp-cropped.png, proof-at-claimed-rect.png, task_get.json to {OUT}")
 print(f"spend this run: ${spend:.4f}")
+
+
+# ---------------------------------------------------------------------------
+# The fallback: find the results in the image itself and correct the offset.
+# ---------------------------------------------------------------------------
+# OCR is only used to work out how far the image is shifted from the coordinates.
+# The rectangle heights are still DataForSEO's, so the cut stays exact.
+
+STAND_IN = "topschools.in"   # yellowslate.com is not on this page; this one stands in
+
+
+def ocr_lines(image):
+    """Every line of text in the image, via the OCR engine built into Windows."""
+    out = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+         "-File", str(Path(__file__).parent / "ocr-lines.ps1"),
+         str(Path(image).resolve()), str(OCR_JSON.resolve())],
+        capture_output=True, timeout=300)
+    if out.returncode != 0 or not OCR_JSON.exists():
+        sys.exit(f"OCR failed: {out.stderr.decode('utf-8', 'replace').strip()[:400]}")
+    return sorted(json.loads(OCR_JSON.read_text(encoding="utf-8-sig")), key=lambda l: l["y"])
+
+
+def flatten(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def site_token(domain):
+    """The registrable name: www.glassdoor.ie -> glassdoor, a.quora.com -> quora."""
+    parts = domain.lower().removeprefix("www.").split(".")
+    if len(parts) >= 3 and parts[-2] in ("co", "com", "org"):
+        return flatten(parts[-3])
+    return flatten(parts[-2] if len(parts) >= 2 else parts[0])
+
+
+print()
+print("--- fallback: locating the results in the image ---")
+lines = ocr_lines(SAVED_IMAGE)
+print(f"OCR read {len(lines)} lines of text")
+
+offsets = {}
+for i in items:
+    token = site_token(i["domain"])
+    hit = next((l for l in lines if token in flatten(l["text"])), None)
+    if hit:
+        offsets[i["domain"]] = hit["y"] - i["rectangle"]["y"]
+
+if len(offsets) < 3:
+    sys.exit(f"only {len(offsets)} results could be found in the image; too few to trust")
+
+offset = statistics.median(offsets.values())
+agree = [d for d, o in offsets.items() if abs(o - offset) <= 5]
+print(f"median offset {offset:.1f}px; {len(agree)} of {len(offsets)} results agree within 5px")
+for d, o in offsets.items():
+    print(f"  {'ok ' if d in agree else 'OUT'} {d:<26} {o:>9.1f}")
+if len(agree) < 3:
+    sys.exit("the results do not agree on one offset; the two renders differ mid-page")
+
+chosen = next((i for i in items if WANT_DOMAIN in i["domain"]), None)
+if chosen is None:
+    chosen = next((i for i in items if i["domain"] == STAND_IN), items[-1])
+    print()
+    print(f"{WANT_DOMAIN} is not on this page; {chosen['domain']} stands in for it")
+r = chosen["rectangle"]
+corrected = r["y"] + r["height"] + offset
+print(f"{chosen['domain']}: rectangle bottom {r['y'] + r['height']:.1f} "
+      f"-> corrected crop at {corrected:.0f}")
+im.crop((0, 0, im.width, int(min(corrected, im.height)))).save(OUT / "fallback-crop.png")
+print("wrote fallback-crop.png")

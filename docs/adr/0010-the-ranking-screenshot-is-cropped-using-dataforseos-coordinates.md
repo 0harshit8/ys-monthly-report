@@ -1,12 +1,12 @@
 ---
-status: rejected
+status: superseded by ADR-0014
 ---
 
 # The Ranking Screenshot is cropped using DataForSEO's own coordinates
 
 **Measured on 2026-11-30 and rejected: it does not work.** The numbers are under
-"Measured" below. Nothing in the pipeline should crop by these coordinates, and no
-replacement has been decided. The decision is kept as written because the reasoning
+"Measured" below. Nothing in the pipeline should crop by these coordinates.
+ADR 0014 replaces it and reuses the part that does work, the rectangle heights. The decision is kept as written because the reasoning
 still explains what was tried.
 
 A Ranking Screenshot runs from the search box down to just past the Yellow Slate result,
@@ -64,9 +64,9 @@ It is also not a rare edge case for this pipeline. An AI overview is the element
 likely to differ between renders, it is tall, it sits above everything, and the seed
 Monthly Report labels most of its Reported Keywords "(AI Overview)".
 
-**So the fallback is necessary.** Finding the yellowslate.com line inside the image is
-the only approach left that is measured against the image actually being cropped. It has
-not itself been proven and needs its own decision before ticket 03 is built.
+**So the fallback is necessary.** Reading the picture is the only approach left that is
+measured against the image actually being cropped. ADR 0014 is that decision; it reads
+every result rather than only the yellowslate.com line.
 
 ### What this one run does not show
 
@@ -83,7 +83,7 @@ not itself been proven and needs its own decision before ticket 03 is built.
   on the standard queue, and the screenshot is a further $0.004. DataForSEO reported
   $0.0012 for the task and $0.0040 for the screenshot on this run, $0.0052 in all. That
   is the `cost` field in its responses, not an invoice. If rectangles are no longer used,
-  that $0.0006 can be dropped.
+  that $0.0006 cannot be dropped after all: ADR 0014 still needs the rectangle heights.
 - Screenshot URLs expire after one day, so images are downloaded during the Monthly Run.
   Task results stay fetchable for seven days, so a screenshot can be re-fetched for an
   already-paid task without paying for the search again.

@@ -9,15 +9,18 @@ The Reported Keyword comes from the seed deck and is never changed by the run.
 
 **Blocked by:** 01, 02
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 - [ ] The Reported Keyword is read out of the seed Monthly Report
 - [ ] One DataForSEO task per Reported Keyword, standard queue, advanced result type,
       rectangle calculation on
 - [ ] The screenshot for that same task is fetched and downloaded during the run, never
       linked to
-- [ ] The image is cropped from the top of the page to the bottom of the rectangle for
-      the yellowslate.com result
+- [ ] The image is cropped per ADR 0014: read the results out of the picture, take the
+      median offset against DataForSEO's coordinates, and cut at the yellowslate.com
+      rectangle's bottom plus that offset
+- [ ] The Monthly Report is flagged, not cropped, when fewer than three results are
+      found in the picture or fewer than three agree on the offset
 - [ ] The cropped image replaces the Ranking Screenshot in the produced deck
 - [ ] The Blog Ranking text on the slide shows this month's position
 - [ ] The run never queries Google directly
@@ -45,3 +48,12 @@ candidate but has never been tried.
 
 One knock-on for whoever picks this up: the Blog Ranking and the screenshot come from
 two different renders, so they can disagree on the finished slide.
+
+**2026-11-30, later** — Unblocked. ADR 0014 settles the crop method and it is measured:
+seven of eight results agreed on the offset to within half a pixel, and the corrected
+crop landed exactly where a person would cut it. The checkbox above is rewritten to
+match, and a second one covers the guard.
+
+Still untested, and worth knowing while building this: yellowslate.com was not on the
+test page, so its own site label has never been matched. ADR 0014 explains why that
+costs a vote rather than the crop.

@@ -22,7 +22,7 @@ These are the limits, written before any tool is wired. They are not suggestions
 | Path | What it holds |
 |---|---|
 | `../GLOSSARY.md` | The vocabulary. Use these words, not synonyms. |
-| `../docs/adr/` | The thirteen decisions behind this job. |
+| `../docs/adr/` | The fourteen decisions behind this job. |
 | `context/report-rules.md` | What must be true of a finished Monthly Report. |
 | `context/field-maps/` | One field map per Client. Written once by the `field-map` agent. |
 | `tools/` | The scripts the run uses. The steps of a run live here and nowhere else. |
