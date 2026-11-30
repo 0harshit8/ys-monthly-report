@@ -72,9 +72,13 @@ unknown.
   renders the AI overview **collapsed**, behind a "Show more" button and a "+8" badge, so
   the Yellow Slate citation is not visible in the screenshot even when it is in the data.
   A Ranking Screenshot that evidences an AI overview citation therefore cannot be made by
-  cropping the picture DataForSEO returns. Still to decide: whether such a slide shows the
-  collapsed AI overview anyway, shows the sources panel, is built some other way, or stops
-  being a screenshot. Ask Yellow Slate how they produced those slides by hand.
+  cropping the picture DataForSEO returns.
+  **Answered 2026-11-30 by looking at the seed deck's own screenshots** - see the entry
+  below. The slide shows the sources panel: Yellow Slate appears as a card in the
+  right-hand panel, and the crop runs down to just past it. No expanding was needed. What
+  is left is narrower and is a build question, not a design one: DataForSEO publishes no
+  rectangle for that panel, so the crop has to find it in the picture, and the panel only
+  lists three sites at a time, so whether Yellow Slate is among them varies run to run.
 
 Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
 
@@ -115,6 +119,35 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   overview. The crop correction held across all three: offsets -715.8, -716.3 and -716.5,
   agreed by seven sites each time. So the method is stable and the underlying data is not.
   Raw results and images for each run are under `rectangle-check/`.
+- **One rule makes every Ranking Screenshot in the seed deck.** All eight were pulled out
+  of the Kairos seed `.pptx` and looked at on 2026-11-30. The rule is: crop from the top
+  of the page down to just past the **lowest place the words "Yellow Slate" appear**. The
+  bracket in each slide title only says where that was.
+
+  | Slides | Label | Where Yellow Slate is |
+  |---|---|---|
+  | 10, 11, 14, 16, 17 | "(AI Overview)" | a card in the right-hand sources panel, usually with a "Yellow Slate +N" chip inline in the text |
+  | 12, 13 | "(After school website)" | an organic result, below the school's own site |
+  | 15 | "(Top)" | the first organic result |
+
+  Three of the five AI overview shots still show "Show more" unexpanded, and Yellow Slate
+  is visible anyway because it is in the sources panel. So nobody expanded anything; these
+  really are plain screenshots.
+  Consequences for ticket 03. The crop target is not always an organic result, and on five
+  of the eight it is a panel card DataForSEO gives no rectangle for. ADR 0014 already
+  handles this without change, because it finds results by reading the picture and "Yellow
+  Slate" is text in that panel too; the rule becomes "crop below the lowest Yellow Slate
+  match". What it cannot supply there is a height, since heights come from the organic
+  rectangles. And the panel shows only three sources at a time, so whether Yellow Slate is
+  one of them changes between runs: the deck's slide 11 shows Justdial, AmbitionBox and
+  Yellow Slate, while the paid run of that same keyword showed Facebook, AmbitionBox and a
+  "+8" badge with Yellow Slate hidden inside it.
+  Two oddities worth knowing. Slide 17 is titled "videos Ranking on top" but its picture is
+  the same AI overview shot as slide 11, for the same keyword, so that label does not
+  describe its own image. And several shots show the location as "Serilingampalle (M),
+  Telangana", a mandal rather than Hyderabad city, so part of any difference between the
+  old screenshots and new ones is the search location, not ranking movement. Widths run
+  from 1060 to 1567 pixels, so there was never a fixed capture size to match.
 - **"(AI Overview)" means the Yellow Slate blog is cited in Google's AI answer.**
   Measured 2026-11-30 by setting `load_async_ai_overview` on "Kairos International School
   reviews" from Hyderabad. The AI overview came back real rather than a placeholder: 5216
