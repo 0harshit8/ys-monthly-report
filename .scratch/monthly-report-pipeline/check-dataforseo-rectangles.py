@@ -8,7 +8,8 @@ or from the environment if they are already set there.
     python .scratch/monthly-report-pipeline/check-dataforseo-rectangles.py <task_id>  # reuse a paid one
 
 If rectangle-check/ already holds task_get.json and serp-full.png, the crops are redone
-from those and nothing is called or charged. Delete them to run against the API again.
+from those and nothing is called or charged. Move them aside to run against the API
+again: a new run overwrites them, and the images of any earlier run with them.
 
 Spend: ~$0.0052 for a new task (task $0.0006 + rectangles $0.0006 + screenshot $0.004).
 Reusing a task id costs only the $0.004 screenshot; results stay fetchable for 7 days.
@@ -21,6 +22,9 @@ from dotenv import load_dotenv
 from PIL import Image
 
 KEYWORD = "Is kairos international school hyderabad good?"
+# Hyderabad, not India: every Campus is in a Hyderabad locality and Google results
+# are local. Code from /v3/serp/google/locations/in, a free call.
+LOCATION_CODE = 1007740   # City: Hyderabad,Telangana,India
 WANT_DOMAIN = "yellowslate.com"
 WIDTH, HEIGHT = 1920, 1080
 # 1 on both calls, but the two endpoints spell it differently: the search task takes
@@ -72,7 +76,7 @@ else:
     else:
         task_id = post("/serp/google/organic/task_post", [{
             "keyword": KEYWORD,
-            "location_name": "India",
+            "location_code": LOCATION_CODE,
             "language_code": "en",
             "device": "desktop",
             "priority": 1,                      # standard queue
@@ -195,23 +199,27 @@ print("--- fallback: locating the results in the image ---")
 lines = ocr_lines(SAVED_IMAGE)
 print(f"OCR read {len(lines)} lines of text")
 
-offsets = {}
-for i in items:
-    token = site_token(i["domain"])
-    hit = next((l for l in lines if token in flatten(l["text"])), None)
-    if hit:
-        offsets[i["domain"]] = hit["y"] - i["rectangle"]["y"]
-
-if len(offsets) < 3:
-    sys.exit(f"only {len(offsets)} results could be found in the image; too few to trust")
-
-offset = statistics.median(offsets.values())
-agree = [d for d, o in offsets.items() if abs(o - offset) <= 5]
-print(f"median offset {offset:.1f}px; {len(agree)} of {len(offsets)} results agree within 5px")
-for d, o in offsets.items():
-    print(f"  {'ok ' if d in agree else 'OUT'} {d:<26} {o:>9.1f}")
-if len(agree) < 3:
-    sys.exit("the results do not agree on one offset; the two renders differ mid-page")
+# Every (result, matching line) pair is a candidate offset. A domain can appear twice on
+# one page, and OCR can match a line inside the wrong result, so a single match per result
+# is not safe. Take the largest cluster of candidates that agree, counted by how many
+# different sites are in it.
+candidates = [(i["domain"], l["y"] - i["rectangle"]["y"])
+              for i in items for l in lines
+              if site_token(i["domain"]) in flatten(l["text"])]
+cluster = []
+for _, c in candidates:
+    near = [(d, o) for d, o in candidates if abs(o - c) <= 5]
+    if len({d for d, _ in near}) > len({d for d, _ in cluster}):
+        cluster = near
+domains = {d for d, _ in cluster}
+print(f"{len(candidates)} candidate matches from {len(items)} results")
+if len(domains) < 3:
+    sys.exit(f"only {len(domains)} sites agree on an offset; too few to trust the crop")
+offset = statistics.median([o for _, o in cluster])
+print(f"offset {offset:.1f}px, agreed by {len(domains)} sites: {', '.join(sorted(domains))}")
+missed = sorted({i["domain"] for i in items} - domains)
+if missed:
+    print(f"not matched, or outside the cluster: {', '.join(missed)}")
 
 chosen = next((i for i in items if WANT_DOMAIN in i["domain"]), None)
 if chosen is None:

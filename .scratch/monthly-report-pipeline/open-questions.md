@@ -26,12 +26,11 @@ unknown.
 - **Which location are Reported Keywords searched from?** Nothing records this and it
   changes the answer. Every Campus is in a Hyderabad locality, so country-level results
   are the wrong ones: a Yellow Slate blog can rank in Hyderabad and be nowhere nationally.
-  The 2026-11-30 experiment used "India" and yellowslate.com was not on page one, which
-  may be the whole explanation. DataForSEO offers `Hyderabad,Telangana,India` (city code
-  1007740) and a district and sub-district of the same name. Whether the location should
-  follow the Campus locality, the city, or something fixed has never been decided, and
-  the seed Monthly Report does not say what was used when those rankings were captured
-  by hand.
+  DataForSEO offers `Hyderabad,Telangana,India` (city code 1007740) and a district and
+  sub-district of the same name. Whether the location should follow the Campus locality,
+  the city, or something fixed has never been decided, and the seed Monthly Report does
+  not say what was used when those rankings were captured by hand. Both were tried on
+  2026-11-30 and they returned different pages, so the choice does change the answer.
 
 Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
 
@@ -49,11 +48,17 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   the result data and the screenshot are two separate renders of the page. ADR 0010 is
   rejected and carries the numbers. The replacement crop method is now an open question.
 - **Reading the picture recovers the offset the coordinates get wrong.** Measured
-  2026-11-30, no extra spend. Each organic result is found in the image by its site
-  name, each gives an offset against DataForSEO's coordinates, and the median corrects
-  the crop. Seven of eight results agreed within half a pixel and the crop landed where
-  a person would cut it. ADR 0014. Untested: yellowslate.com's own label, and any page
-  where the two renders differ mid-way down.
+  2026-11-30 on two runs of one keyword, $0.0104 in all. Each organic result is found in
+  the image by its site name, every match is a candidate offset, and the largest group
+  that agrees corrects the crop. Both runs landed the crop where a person would cut it,
+  on visibly different pages. ADR 0014. Untested: yellowslate.com's own label, and any
+  page where the two renders differ mid-way down.
+- **Yellow Slate does not rank for the seed deck's "(Top)" keyword.** "Is kairos
+  international school hyderabad good?" returned no yellowslate.com result on page one
+  from either India or Hyderabad on 2026-11-30. The seed Monthly Report labels it "(Top)",
+  so either that label is stale or it means something other than a Blog Ranking. Worth
+  settling before the Reported Keywords are trusted: it is the difference between a
+  Campus that has slipped and a label nobody maintains.
 - **A still-queued task must not be polled with `task_get`.** DataForSEO answered the
   sixth poll with HTTP 403. Poll the free `tasks_ready` endpoint instead, then fetch
   `task_get` once. Task results stay fetchable for seven days, so a re-run costs only

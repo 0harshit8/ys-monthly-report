@@ -16,11 +16,11 @@ The Reported Keyword comes from the seed deck and is never changed by the run.
       rectangle calculation on
 - [ ] The screenshot for that same task is fetched and downloaded during the run, never
       linked to
-- [ ] The image is cropped per ADR 0014: read the results out of the picture, take the
-      median offset against DataForSEO's coordinates, and cut at the yellowslate.com
-      rectangle's bottom plus that offset
-- [ ] The Monthly Report is flagged, not cropped, when fewer than three results are
-      found in the picture or fewer than three agree on the offset
+- [ ] The image is cropped per ADR 0014: read the results out of the picture, group the
+      matches that agree on one offset against DataForSEO's coordinates, and cut at the
+      yellowslate.com rectangle's bottom plus that offset
+- [ ] The Monthly Report is flagged, not cropped, when fewer than three different sites
+      agree on the offset
 - [ ] The cropped image replaces the Ranking Screenshot in the produced deck
 - [ ] The Blog Ranking text on the slide shows this month's position
 - [ ] The run never queries Google directly
@@ -54,6 +54,6 @@ seven of eight results agreed on the offset to within half a pixel, and the corr
 crop landed exactly where a person would cut it. The checkbox above is rewritten to
 match, and a second one covers the guard.
 
-Still untested, and worth knowing while building this: yellowslate.com was not on the
-test page, so its own site label has never been matched. ADR 0014 explains why that
-costs a vote rather than the crop.
+Still untested, and worth knowing while building this: yellowslate.com was not on page
+one from either India or Hyderabad, so its own site label has never been matched. ADR
+0014 explains why that costs a vote rather than the crop.
