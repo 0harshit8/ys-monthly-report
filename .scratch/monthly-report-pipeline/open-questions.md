@@ -66,7 +66,15 @@ unknown.
   Three things need deciding together: whether a Blog Ranking means an organic position
   or an AI overview citation or both; whether to pay for the AI overview content; and
   what the Ranking Screenshot shows when the answer is a citation rather than a result.
-  Ask Yellow Slate what "(AI Overview)" meant when they wrote it.
+  **Narrowed 2026-11-30 by paying for one.** The first two are close to answered and the
+  third got worse. `load_async_ai_overview` works and is cheap, and the Yellow Slate blog
+  really is cited, so "(AI Overview)" is a real thing the report can measure. But Google
+  renders the AI overview **collapsed**, behind a "Show more" button and a "+8" badge, so
+  the Yellow Slate citation is not visible in the screenshot even when it is in the data.
+  A Ranking Screenshot that evidences an AI overview citation therefore cannot be made by
+  cropping the picture DataForSEO returns. Still to decide: whether such a slide shows the
+  collapsed AI overview anyway, shows the sources panel, is built some other way, or stops
+  being a screenshot. Ask Yellow Slate how they produced those slides by hand.
 
 Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
 
@@ -107,6 +115,31 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   overview. The crop correction held across all three: offsets -715.8, -716.3 and -716.5,
   agreed by seven sites each time. So the method is stable and the underlying data is not.
   Raw results and images for each run are under `rectangle-check/`.
+- **"(AI Overview)" means the Yellow Slate blog is cited in Google's AI answer.**
+  Measured 2026-11-30 by setting `load_async_ai_overview` on "Kairos International School
+  reviews" from Hyderabad. The AI overview came back real rather than a placeholder: 5216
+  characters of text and 10 distinct references, one of them
+  `yellowslate.com/blog/kairos-international-school-hyderabad-review-parent-perceptive`.
+  Two of the other references are Yellow Slate's own YouTube parent-interview videos,
+  which matches the seed deck's "videos Ranking on top" slide. So the deck's labels
+  describe citations, not organic positions, and they are accurate.
+  On this same page yellowslate.com was **not** among the nine organic results at all.
+  For this keyword Yellow Slate's entire presence is the citation. A pipeline that only
+  reads organic results would report the Campus as not ranking.
+- **Loading the AI overview nearly removes the crop offset.** Same run. With the AI
+  overview fetched it rendered in the picture too, and the offset fell from about -716
+  pixels to **-11.5**, agreed by seven sites. That confirms the cause recorded above: the
+  gap was the unfetched placeholder's reserved height. It does not make ADR 0010 usable
+  again - -11.5 is still not zero, and the correction is what measures it - but it means
+  the keywords worth paying for the AI overview on are also the keywords whose crops are
+  least distorted.
+- **The AI overview renders collapsed, so a citation cannot be screenshotted.** Same run,
+  confirmed by eye on the image. Google shows roughly the first paragraph with a "Show
+  more" button, and the sources panel lists two cards plus an "AmbitionBox +8" badge. The
+  yellowslate.com citation is inside that hidden +8. DataForSEO's screenshot is of the
+  page as served, so no crop of it can show the Yellow Slate citation. This is the
+  blocking problem for the Blog Ranking slide on AI overview keywords, which the seed deck
+  says is most of them.
 - **The crop offset is the AI overview's reserved height.** Measured 2026-11-30 across
   three runs. The `ai_overview` element is a placeholder: no text, no references, and a
   height of exactly **756 pixels** in all three runs, at y 186, 186 and 170. The

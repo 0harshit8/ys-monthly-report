@@ -21,7 +21,12 @@ import requests
 from dotenv import load_dotenv
 from PIL import Image
 
-KEYWORD = "Is kairos international school hyderabad good?"
+# Overridable for a one-off run:
+#   KW="..." LOAD_AI=1 python .scratch/monthly-report-pipeline/check-dataforseo-rectangles.py
+KEYWORD = os.environ.get("KW") or "Is kairos international school hyderabad good?"
+# +$0.002. Without it DataForSEO returns the AI overview as an empty placeholder:
+# asynchronous_ai_overview true, no text, no references.
+LOAD_AI = os.environ.get("LOAD_AI") == "1"
 # Hyderabad, not India: every Campus is in a Hyderabad locality and Google results
 # are local. Code from /v3/serp/google/locations/in, a free call.
 LOCATION_CODE = 1007740   # City: Hyderabad,Telangana,India
@@ -81,6 +86,7 @@ else:
             "device": "desktop",
             "priority": 1,                      # standard queue
             "calculate_rectangles": True,
+            "load_async_ai_overview": LOAD_AI,
             "browser_screen_width": WIDTH,
             "browser_screen_height": HEIGHT,
             "browser_screen_resolution_ratio": SCALE,
@@ -106,6 +112,23 @@ t = got["tasks"][0]
 if t.get("status_code") != 20000 or not t.get("result"):
     sys.exit(f"task_get failed: {t.get('status_code')} {t.get('status_message')}")
 result = t["result"][0]
+
+# What is in the AI overview, if anything was fetched.
+for ai in [i for i in (result.get("items") or []) if i.get("type") == "ai_overview"]:
+    refs = list(ai.get("references") or [])
+    for inner in ai.get("items") or []:
+        refs += inner.get("references") or []
+    rect_ai = ai.get("rectangle") or {}
+    cited = any(WANT_DOMAIN in (r.get("domain") or "") for r in refs)
+    print()
+    print(f"AI OVERVIEW  placeholder={ai.get('asynchronous_ai_overview')}"
+          f"  y={rect_ai.get('y')} height={rect_ai.get('height')}"
+          f"  text={len(ai.get('markdown') or [])} chars  references={len(refs)}")
+    for r in refs:
+        mark = "  <<< YELLOW SLATE" if WANT_DOMAIN in (r.get("domain") or "") else ""
+        print(f"    - {r.get('domain')} | {(r.get('title') or '')[:64]}{mark}")
+    if refs:
+        print(f"    yellowslate.com cited in the AI overview: {cited}")
 
 items = [i for i in (result.get("items") or []) if i.get("type") == "organic" and i.get("rectangle")]
 if not items:
