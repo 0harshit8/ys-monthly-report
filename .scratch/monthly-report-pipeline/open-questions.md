@@ -44,6 +44,17 @@ unknown.
   datacenter addresses being treated differently by Google, and a locale difference the
   check_url does not show. The crop method (ADR 0014) is unaffected - it measured the
   same offset a third time.
+  **Narrowed 2026-11-30.** A second keyword behaves the same way, so this is not one
+  volatile keyword: it is the source. "Kairos International School reviews" run twice,
+  4 minutes 45 seconds apart, identical parameters, shared one domain out of five.
+  yellowslate.com was 3rd *and* 4th in the first run and absent from the second. So
+  Yellow Slate does rank, the "(Top)" labels are not necessarily stale, and the real
+  problem is that a single DataForSEO query is not a reliable measurement of a ranking.
+  What a Monthly Report would print depends on which minute the run happens to ask.
+  Undecided: whether to query each Reported Keyword several times and take the
+  consensus (three runs is still well under a dollar a month at this scale), whether
+  the Live endpoint behaves differently, or whether to accept one run and flag. This
+  has to be settled before ticket 03, because it decides what a Blog Ranking even means.
 
 Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
 
@@ -84,6 +95,29 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   overview. The crop correction held across all three: offsets -715.8, -716.3 and -716.5,
   agreed by seven sites each time. So the method is stable and the underlying data is not.
   Raw results and images for each run are under `rectangle-check/`.
+- **A single DataForSEO query is not a reliable ranking measurement.** Measured
+  2026-11-30 on a second keyword, to tell a volatile keyword apart from a volatile
+  source. "Kairos International School reviews", Hyderabad, identical parameters, run
+  twice 4m45s apart:
+
+  | | run A 16:04 UTC | run B 16:09 UTC |
+  |---|---|---|
+  | 3 | **yellowslate.com** | www.schoolmykids.com |
+  | 4 | **yellowslate.com** | www.facebook.com |
+  | others | inforida.com, facebook, thestaffroom.in, skoolz.in | uniapply.com, justdial, careers360, facebook |
+
+  One domain shared out of five. The page furniture differed too: run A carried a video
+  block, run B a discussions-and-forums block. Both carried an AI overview and a
+  knowledge graph. It is the source, not the keyword.
+  Two things follow. Yellow Slate does rank for its Reported Keywords, so the earlier
+  reading that the seed deck's labels were stale is wrong. And a ranking read from one
+  query is a coin toss, which ADR 0002 assumes it is not.
+- **Yellow Slate's own domain can appear twice on one page.** Seen 2026-11-30:
+  yellowslate.com took ranks 3 and 4 of the same result set. This is exactly the
+  duplicate-domain case ADR 0014's grouping rule exists for, and it turns out to happen
+  to the target domain, not only to facebook.com. Ticket 03 must not assume one
+  yellowslate.com result per page, and has to decide which of the two the Ranking
+  Screenshot should be cropped to.
 - **A still-queued task must not be polled with `task_get`.** DataForSEO answered the
   sixth poll with HTTP 403. Poll the free `tasks_ready` endpoint instead, then fetch
   `task_get` once. Task results stay fetchable for seven days, so a re-run costs only
