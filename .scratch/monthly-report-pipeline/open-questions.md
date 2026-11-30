@@ -20,17 +20,16 @@ unknown.
 - **Finding the fields.** Claude maps each deck once, the script uses the map. ADR 0011.
 - **Google screenshots.** One Ranking Screenshot per Campus Block, on the Blog Ranking
   slide. Placement Screenshots are Yellow Slate pages. ADR 0002.
+- **Search location.** Settled 2026-11-30: the Campus's **city**, not the country and not
+  the locality. The location follows the school, so a Campus in Hyderabad is searched
+  from Hyderabad (DataForSEO city code 1007740) and a Campus elsewhere from its own city.
+  Country-level results were measurably the wrong ones. Not yet wired: nothing in the
+  inputs states a Campus's city. The Master Report carries `Area`, which is the locality
+  ("Financial District"), not the city, so the city has to come from somewhere - a field
+  per Client, a locality-to-city lookup, or the field map. That is a build detail, not an
+  open design question.
 
 ## Blocking a spec
-
-- **Which location are Reported Keywords searched from?** Nothing records this and it
-  changes the answer. Every Campus is in a Hyderabad locality, so country-level results
-  are the wrong ones: a Yellow Slate blog can rank in Hyderabad and be nowhere nationally.
-  DataForSEO offers `Hyderabad,Telangana,India` (city code 1007740) and a district and
-  sub-district of the same name. Whether the location should follow the Campus locality,
-  the city, or something fixed has never been decided, and the seed Monthly Report does
-  not say what was used when those rankings were captured by hand. Both were tried on
-  2026-11-30 and they returned different pages, so the choice does change the answer.
 
 - **Does DataForSEO see the same Google Yellow Slate sees?** Two runs of the same
   keyword, same Hyderabad location code, same language and device, 17 minutes apart on
@@ -55,6 +54,19 @@ unknown.
   consensus (three runs is still well under a dollar a month at this scale), whether
   the Live endpoint behaves differently, or whether to accept one run and flag. This
   has to be settled before ticket 03, because it decides what a Blog Ranking even means.
+
+- **What does the report do about AI overviews?** The seed Monthly Report labels most of
+  its Reported Keywords "(AI Overview)", which reads as though the thing being reported is
+  that Yellow Slate's content is cited in Google's AI overview rather than ranked as a
+  blue link. The pipeline currently cannot see that at all. DataForSEO returns the AI
+  overview as an empty placeholder - `asynchronous_ai_overview: true`, no text, no
+  references - unless `load_async_ai_overview` is set, which costs an extra $0.002 per
+  keyword. So today the run cannot say whether Yellow Slate is cited, cannot screenshot
+  the citation, and cannot produce the "(AI Overview)" label the existing reports carry.
+  Three things need deciding together: whether a Blog Ranking means an organic position
+  or an AI overview citation or both; whether to pay for the AI overview content; and
+  what the Ranking Screenshot shows when the answer is a citation rather than a result.
+  Ask Yellow Slate what "(AI Overview)" meant when they wrote it.
 
 Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
 
@@ -95,6 +107,17 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   overview. The crop correction held across all three: offsets -715.8, -716.3 and -716.5,
   agreed by seven sites each time. So the method is stable and the underlying data is not.
   Raw results and images for each run are under `rectangle-check/`.
+- **The crop offset is the AI overview's reserved height.** Measured 2026-11-30 across
+  three runs. The `ai_overview` element is a placeholder: no text, no references, and a
+  height of exactly **756 pixels** in all three runs, at y 186, 186 and 170. The
+  screenshot of the same page rendered a single "Can't generate an AI overview right now"
+  line in its place. 756 minus that one line is about the 716 pixel offset measured every
+  time. So the offset is not random render noise: it is the gap between the space the
+  coordinates reserve for an AI overview and what the picture actually drew. It will
+  recur on every keyword that carries an AI overview, which is most of them. This does
+  not change ADR 0014 - correcting by the placeholder height was rejected there as
+  guesswork, and reading the picture handles this case and others - but it explains why
+  the number keeps coming out the same.
 - **A single DataForSEO query is not a reliable ranking measurement.** Measured
   2026-11-30 on a second keyword, to tell a volatile keyword apart from a volatile
   source. "Kairos International School reviews", Hyderabad, identical parameters, run
