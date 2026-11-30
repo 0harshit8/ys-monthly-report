@@ -32,6 +32,19 @@ unknown.
   not say what was used when those rankings were captured by hand. Both were tried on
   2026-11-30 and they returned different pages, so the choice does change the answer.
 
+- **Does DataForSEO see the same Google Yellow Slate sees?** Two runs of the same
+  keyword, same Hyderabad location code, same language and device, 17 minutes apart on
+  2026-11-30, shared only two of eight sites. Six sites in the later run had never
+  appeared before. Over three runs yellowslate.com never appeared at all, while the same
+  keyword searched in an ordinary incognito browser put Yellow Slate third. ADR 0002 has
+  every Blog Ranking coming from DataForSEO, so if its view does not match what a person
+  sees, the number printed in a Monthly Report will not match what the Client finds when
+  they check. This blocks trusting any Blog Ranking, not just the screenshot. Nothing has
+  been ruled in or out yet: candidates are timing on a volatile query, DataForSEO's
+  datacenter addresses being treated differently by Google, and a locale difference the
+  check_url does not show. The crop method (ADR 0014) is unaffected - it measured the
+  same offset a third time.
+
 Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
 
 ## To verify during the build, not before
@@ -59,6 +72,18 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   so either that label is stale or it means something other than a Blog Ranking. Worth
   settling before the Reported Keywords are trusted: it is the difference between a
   Campus that has slipped and a label nobody maintains.
+  Updated after a third run: the same keyword searched by hand in an incognito browser
+  on 2026-11-30 put yellowslate.com third. So the label is not necessarily stale, and the
+  question moves to why DataForSEO cannot see it - see the blocking question above.
+- **The same keyword returns a different page minutes later.** Measured 2026-11-30.
+  Three runs of "Is kairos international school hyderabad good?": India 15:02 UTC,
+  Hyderabad 15:32, Hyderabad 15:49. The two Hyderabad runs used identical parameters and
+  shared only `reddit.com` and `facebook.com` out of eight results each; the third run
+  returned `kairosinternationalschool.com`, `thestaffroom.in`, `careers360`, `classhud`,
+  `ambitionbox` and `tracxn`, none of which had appeared before. All three carried an AI
+  overview. The crop correction held across all three: offsets -715.8, -716.3 and -716.5,
+  agreed by seven sites each time. So the method is stable and the underlying data is not.
+  Raw results and images for each run are under `rectangle-check/`.
 - **A still-queued task must not be polled with `task_get`.** DataForSEO answered the
   sixth poll with HTTP 403. Poll the free `tasks_ready` endpoint instead, then fetch
   `task_get` once. Task results stay fetchable for seven days, so a re-run costs only
