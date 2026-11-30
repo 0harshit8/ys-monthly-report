@@ -23,18 +23,28 @@ unknown.
 
 ## Blocking a spec
 
-Nothing. Everything that blocked a spec is now recorded in `docs/adr/`.
+- **How is the Ranking Screenshot cropped, now that the coordinates are out?** ADR 0010
+  was measured and rejected on 2026-11-30. Its fallback — finding the yellowslate.com
+  line inside the image — has never been tried and needs its own decision and its own
+  ADR. Ticket 03 is blocked on this.
 
 ## To verify during the build, not before
 
-- Do DataForSEO's `rectangle` coordinates share a pixel space with its screenshot image?
-  ADR 0010 depends on it and the documentation does not say. Test on one real keyword.
 - Does exporting at screen intent instead of print bring an oversized PDF under 25 MB?
   `ExportAsFixedFormat` with `ppFixedFormatIntentScreen` is the lever, but it could not be
   called over COM from PowerShell (type mismatch) and needs pywin32 or VBA to try. Worth
   knowing only if a real PDF comes out too big.
 
 ## Measured
+
+- **DataForSEO's rectangles cannot be used to crop its screenshot.** Measured 2026-11-30
+  on one real keyword, $0.0052. The scale is fine; the vertical position is not, because
+  the result data and the screenshot are two separate renders of the page. ADR 0010 is
+  rejected and carries the numbers. The replacement crop method is now an open question.
+- **A still-queued task must not be polled with `task_get`.** DataForSEO answered the
+  sixth poll with HTTP 403. Poll the free `tasks_ready` endpoint instead, then fetch
+  `task_get` once. Task results stay fetchable for seven days, so a re-run costs only
+  the screenshot.
 
 - **A stale export cannot be used by mistake.** Settled 2026-11-30. Master Reports live
   at `master-reports/<YYYY-MM>/<client-slug>.csv`, so the month a file belongs to is said

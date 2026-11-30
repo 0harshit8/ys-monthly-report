@@ -5,3 +5,12 @@ __pycache__/
 # Produced Monthly Reports. The month's output folder says which Clients are finished,
 # but the decks themselves are not source and some run to tens of megabytes.
 monthly-report/output/
+
+# DataForSEO credentials. Never committed.
+.env
+
+# Images and JSON from the one-off rectangle/screenshot experiment (issue 02).
+# The one proof crop is kept: it is the evidence for rejecting ADR 0010, and without it
+# a reviewer would need credentials and another paid call to see what was found.
+.scratch/monthly-report-pipeline/rectangle-check/*
+!.scratch/monthly-report-pipeline/rectangle-check/proof-at-claimed-rect.png
