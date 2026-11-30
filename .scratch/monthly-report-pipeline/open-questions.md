@@ -69,10 +69,11 @@ unknown.
   **Narrowed 2026-11-30 by paying for one.** The first two are close to answered and the
   third got worse. `load_async_ai_overview` works and is cheap, and the Yellow Slate blog
   really is cited, so "(AI Overview)" is a real thing the report can measure. But Google
-  renders the AI overview **collapsed**, behind a "Show more" button and a "+8" badge, so
-  the Yellow Slate citation is not visible in the screenshot even when it is in the data.
-  A Ranking Screenshot that evidences an AI overview citation therefore cannot be made by
-  cropping the picture DataForSEO returns.
+  rendered the AI overview **collapsed** in that run, behind a "Show more" button, and the
+  sources panel showed Facebook, AmbitionBox and an "AmbitionBox +8" badge with Yellow
+  Slate hidden inside it. It was wrong to read that as a rule: the seed deck's own
+  screenshots show Yellow Slate visible in the panel with "Show more" still unexpanded.
+  What the run actually caught is the panel being as unstable as the organic results.
   **Answered 2026-11-30 by looking at the seed deck's own screenshots** - see the entry
   below. The slide shows the sources panel: Yellow Slate appears as a card in the
   right-hand panel, and the crop runs down to just past it. No expanding was needed. What
@@ -166,13 +167,20 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   again - -11.5 is still not zero, and the correction is what measures it - but it means
   the keywords worth paying for the AI overview on are also the keywords whose crops are
   least distorted.
-- **The AI overview renders collapsed, so a citation cannot be screenshotted.** Same run,
-  confirmed by eye on the image. Google shows roughly the first paragraph with a "Show
-  more" button, and the sources panel lists two cards plus an "AmbitionBox +8" badge. The
-  yellowslate.com citation is inside that hidden +8. DataForSEO's screenshot is of the
-  page as served, so no crop of it can show the Yellow Slate citation. This is the
-  blocking problem for the Blog Ranking slide on AI overview keywords, which the seed deck
-  says is most of them.
+- **Whether the AI overview citation is visible is a coin toss, not a rule.** Corrected
+  2026-11-30 after the entry below was written. The paid run showed the AI overview
+  collapsed behind "Show more", with the sources panel listing Facebook, AmbitionBox and
+  an "AmbitionBox +8" badge; the yellowslate.com citation was inside the hidden +8, so no
+  crop of that picture could have shown it. That was first recorded as "a citation cannot
+  be screenshotted", which is wrong. The seed deck's own slide for the same keyword shows
+  Yellow Slate as the third visible card in the panel, plus a "Yellow Slate +2" chip
+  inline in the text, with "Show more" still unexpanded and nothing clicked.
+  So the panel shows about three sources out of ten and which three varies between runs,
+  exactly like the organic results. A Ranking Screenshot of an AI overview citation is
+  possible when Yellow Slate is among them and impossible when it is not, and the run
+  cannot choose. That makes it another face of the single-query reliability problem above,
+  not a separate blocker. What a run should do when the citation is in the data but not in
+  the picture is undecided: re-query, flag, or crop to the chip in the text instead.
 - **The crop offset is the AI overview's reserved height.** Measured 2026-11-30 across
   three runs. The `ai_overview` element is a placeholder: no text, no references, and a
   height of exactly **756 pixels** in all three runs, at y 186, 186 and 170. The
