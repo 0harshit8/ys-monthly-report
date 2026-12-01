@@ -180,6 +180,30 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   again - -11.5 is still not zero, and the correction is what measures it - but it means
   the keywords worth paying for the AI overview on are also the keywords whose crops are
   least distorted.
+- **Yellow Slate appears on Google under at least four different identities.** Measured
+  2026-12-01 on "Kairos International School admission", Hyderabad, AI overview fetched.
+  yellowslate.com was **not** among the eight organic results and **not** among the AI
+  overview's 13 references. The only Yellow Slate presence on the page was two pictures
+  inside Google's `images` carousel (rank_absolute 9), both linking to
+  `facebook.com/YellowSlateIndia`. Earlier runs added two more: the AI overview cited
+  `yellowslate.com/blog/...`, and two of its references were Yellow Slate's own YouTube
+  parent-interview videos. The seed deck's slide 12 labels this keyword "(After school
+  website)", so when the deck was made Yellow Slate was an organic result below
+  `kairos.org.in`; today `kairos.org.in` is organic #2 and nothing of Yellow Slate's sits
+  under it.
+  The consequence for ticket 03 is direct: matching on the domain `yellowslate.com` finds
+  one of the four. A run that did so on this keyword would report the Campus as not
+  ranking while Yellow Slate was on the page twice. What counts as Yellow Slate - the
+  domain only, or its Facebook page and YouTube channel too - has never been decided and
+  is not written anywhere.
+- **The `asynchronous_ai_overview` flag does not mean the content is missing.** Measured
+  2026-12-01. With `load_async_ai_overview` set, the flag still came back `true` while the
+  item carried 2870 characters and 13 references. On the run before it the same flag came
+  back `false` with content. So the flag cannot be used to tell whether the AI overview was
+  fetched; count the references instead.
+- **Loading the AI overview aligns the two renders, confirmed a second time.** Same run:
+  offset **+3.9 pixels**, agreed by seven sites, against about -716 on every run where the
+  AI overview was left unfetched.
 - **Whether the AI overview citation is visible is a coin toss, not a rule.** Corrected
   2026-11-30 after the entry below was written. The paid run showed the AI overview
   collapsed behind "Show more", with the sources panel listing Facebook, AmbitionBox and
