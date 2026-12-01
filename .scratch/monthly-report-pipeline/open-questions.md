@@ -54,6 +54,19 @@ unknown.
   consensus (three runs is still well under a dollar a month at this scale), whether
   the Live endpoint behaves differently, or whether to accept one run and flag. This
   has to be settled before ticket 03, because it decides what a Blog Ranking even means.
+  **Narrowed again 2026-12-01, and the cheap fixes are exhausted.** Every setting worth
+  trying has been tried on "Is kairos international school hyderabad good?", which the
+  user sees at position 3 in an ordinary incognito browser. Ten DataForSEO attempts, none
+  showing yellowslate.com: three locations queried in the same minute (city, sub-district
+  Serilingampalli, neighbourhood Financial District), `se_domain` set to google.co.in,
+  the high-priority queue, and the Live endpoint. The raw HTML rules out a parsing bug.
+  What remains is that Google serves DataForSEO's infrastructure a different page than it
+  serves a home connection, which is not a setting anyone can change. The options left are
+  a provider using residential addresses, or taking the ranking number from Google Search
+  Console (free, official, real impressions) and keeping DataForSEO only for the picture.
+  Search Console would cross the spec's "no Google account, no OAuth" non-goal, gives an
+  average position over a period rather than a snapshot, and may omit queries with too few
+  impressions. That is a decision for Yellow Slate.
 
 - **What does the report do about AI overviews?** The seed Monthly Report labels most of
   its Reported Keywords "(AI Overview)", which reads as though the thing being reported is
@@ -192,6 +205,30 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   not change ADR 0014 - correcting by the placeholder height was rejected there as
   guesswork, and reading the picture handles this case and others - but it explains why
   the number keeps coming out the same.
+- **DataForSEO's miss is not a parsing bug.** Measured 2026-12-01 by pulling the raw HTML
+  of the paid tasks, which DataForSEO keeps for 7 days. For "Is kairos international
+  school hyderabad good?" the string "yellowslate" appears **zero times** in all three
+  runs' HTML, 700k to 930k characters each. For "Kairos International School reviews" it
+  appears 42 times in the same kind of fetch. So the parser finds Yellow Slate when it is
+  there; Google never sent it. Fetching the HTML is **not free** - it cost $0.0012 per
+  task, $0.0048 for four, against documentation that implies results retrieval is free.
+- **Finer locations do not bring Yellow Slate back.** Measured 2026-12-01, three tasks
+  posted in the same minute to remove timing as a cause: city Hyderabad (1007740),
+  sub-district Serilingampalli (9184631) and neighbourhood Financial District (9197843).
+  Absent from all three. The seed deck's screenshots show "Serilingampalle (M)" as their
+  location, which made this the best theory; it is wrong. Note the three returned largely
+  different result sets from each other even at the same moment.
+- **`se_domain`, the high-priority queue and the Live endpoint do not help either.**
+  Measured 2026-12-01. `se_domain: "google.co.in"` is accepted and echoed back, and still
+  no Yellow Slate. `priority: 2` costs double ($0.0012) and shows nothing new. The Live
+  endpoint failed once with `40101 Internal SE Server Error` at no charge, then worked for
+  $0.002 and also showed nothing.
+- **`priority: 2` and the Live endpoint return unresolved Google redirect URLs.** Seen
+  2026-12-01: every organic `url` came back as `google.com/goto?url=...` and every
+  `domain` as `google.com`, so domain matching silently finds nothing. `resolve_goto_urls`
+  defaults to false on priority 2. Any code that matches on domain must stay on priority 1
+  or set `resolve_goto_urls` explicitly. Titles were still readable, which is how the runs
+  above could be judged at all.
 - **A single DataForSEO query is not a reliable ranking measurement.** Measured
   2026-11-30 on a second keyword, to tell a volatile keyword apart from a volatile
   source. "Kairos International School reviews", Hyderabad, identical parameters, run
