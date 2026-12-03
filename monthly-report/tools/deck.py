@@ -61,6 +61,16 @@ def read_label(deck_path, field):
     return _cell(shape, field, field["label_cell"]).text.strip()
 
 
+def read_link(deck_path, field):
+    """The address the link in a mapped table cell points at.
+
+    A Placement URL is a link on a hand-made slide, not words on it: the cell reads
+    "Link". So it is read off the hyperlink, and the run never writes it back — which
+    page a Campus is reported on is a human decision, like a Reported Keyword.
+    """
+    return _link(Presentation(deck_path), field)
+
+
 def write_fields(deck_path, writes):
     """Write several mapped fields into one deck, keeping the seed's formatting.
 
@@ -108,6 +118,54 @@ def place_ranking_screenshots(deck_path, placements):
     return problems
 
 
+def place_placement_screenshots(deck_path, placed):
+    """Put this month's cropped Yellow Slate pictures onto the Placement slides.
+
+    `placed` is a sequence of (placement, image_bytes) pairs. No arrows: a Placement
+    slide carries the picture alone.
+
+    Returns one complaint per slide it could not place, and places the rest.
+    """
+    deck = Presentation(deck_path)
+    problems = []
+    for placement, image in placed:
+        try:
+            slide = _slide(deck, placement)
+            _set_image(slide, _picture(slide, placement, "Placement Screenshot"), image)
+        except FieldMapProblem as problem:
+            problems.append(str(problem))
+    deck.save(deck_path)
+    return problems
+
+
+def read_placements(deck_path, placements):
+    """What a deck holds for each Placement slide: its link, its picture.
+
+    One dict per Placement, in the order given, with the same `problem` rather than
+    raising that `read_rankings` uses and for the same reason.
+    """
+    deck = Presentation(deck_path)
+    found = []
+    for placement in placements:
+        try:
+            slide = _slide(deck, placement)
+            picture = _picture(slide, placement, "Placement Screenshot")
+            found.append(
+                {
+                    "problem": None,
+                    "url": _link(deck, placement),
+                    "screenshot": hashlib.sha256(picture.image.blob).hexdigest(),
+                    "pictures": sum(
+                        shape.shape_type == MSO_SHAPE_TYPE.PICTURE
+                        for shape in slide.shapes
+                    ),
+                }
+            )
+        except FieldMapProblem as problem:
+            found.append({"problem": str(problem)})
+    return found
+
+
 def read_rankings(deck_path, rankings):
     """What a deck holds for each Blog Ranking slide: its text, its picture, its arrows.
 
@@ -140,6 +198,23 @@ def read_rankings(deck_path, rankings):
         except FieldMapProblem as problem:
             found.append({"problem": str(problem)})
     return found
+
+
+def _link(deck, field):
+    """The address of the link in a mapped table cell of an already-open deck."""
+    if "link_cell" not in field:
+        raise FieldMapProblem(
+            f"{field['name']} records no link_cell, so there is no Placement URL to open"
+        )
+    cell = _cell(_find_shape(deck, field), field, field["link_cell"])
+    for paragraph in cell.text_frame.paragraphs:
+        for run in paragraph.runs:
+            if run.hyperlink is not None and run.hyperlink.address:
+                return run.hyperlink.address
+    raise FieldMapProblem(
+        f"{field['name']} points at a cell on slide {field['slide']} that carries no "
+        "link, so there is no Placement URL to open"
+    )
 
 
 def _is_left_arrow(shape):
@@ -195,19 +270,19 @@ def _arrow(slide, ranking, shape_id):
     )
 
 
-def _picture(slide, ranking):
+def _picture(slide, field, what="Ranking Screenshot"):
     for shape in slide.shapes:
-        if shape.shape_id == ranking["screenshot_shape_id"]:
+        if shape.shape_id == field["screenshot_shape_id"]:
             if shape.shape_type != MSO_SHAPE_TYPE.PICTURE:
                 raise FieldMapProblem(
-                    f"{ranking['name']} points at shape "
-                    f"{ranking['screenshot_shape_id']} on slide {ranking['slide']} for "
-                    "its Ranking Screenshot, which is not a picture"
+                    f"{field['name']} points at shape "
+                    f"{field['screenshot_shape_id']} on slide {field['slide']} for "
+                    f"its {what}, which is not a picture"
                 )
             return shape
     raise FieldMapProblem(
-        f"slide {ranking['slide']} has no shape {ranking['screenshot_shape_id']} for "
-        f"the Ranking Screenshot of {ranking['name']}"
+        f"slide {field['slide']} has no shape {field['screenshot_shape_id']} for "
+        f"the {what} of {field['name']}"
     )
 
 

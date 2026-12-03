@@ -9,9 +9,12 @@ from tests.conftest import (
     SEED_DECK,
     add_picture,
     craft_deck,
+    craft_placement_deck,
     craft_ranking_deck,
     drop_arrow,
+    drop_picture,
     lead_field_map,
+    placements_in,
     rankings_in,
     read_field_map,
     relabel_ranking,
@@ -201,3 +204,46 @@ def test_the_seeds_own_labels_do_not_pass_the_check(tmp_path):
 
     assert any("'Top'" in flag for flag in flags)
     assert sum("still the one from the seed" in flag for flag in flags) == 7
+
+
+# --- The Placement slides ----------------------------------------------------
+
+
+def placement_flags(deck_path, tmp_path):
+    """Only the complaints about Placement slides."""
+    flags = verify.check(deck_path, SEED_DECK, read_field_map(), export(tmp_path))
+    return [flag for flag in flags if "Placement" in flag]
+
+
+def test_a_correctly_built_placement_slide_raises_no_placement_flags(tmp_path):
+    deck_path = craft_placement_deck(tmp_path)
+
+    assert placement_flags(deck_path, tmp_path) == []
+
+
+def test_a_placement_screenshot_left_as_the_seeds_is_flagged(tmp_path):
+    deck_path = craft_placement_deck(tmp_path, skip=("search_placement_hyderabad",))
+
+    flags = placement_flags(deck_path, tmp_path)
+
+    assert len(flags) == 1
+    assert "search_placement_hyderabad" in flags[0]
+    assert "still the one from the seed" in flags[0]
+
+
+def test_a_placement_slide_with_no_placement_screenshot_is_flagged(tmp_path):
+    deck_path = craft_placement_deck(tmp_path)
+    drop_picture(deck_path, placements_in()[0])
+
+    flags = placement_flags(deck_path, tmp_path)
+
+    assert any("has no shape" in flag for flag in flags)
+
+
+def test_the_seeds_own_placement_slides_do_not_pass_the_check(tmp_path):
+    """What a deck looks like when the run never reached Yellow Slate at all."""
+    deck_path = craft_deck(tmp_path, THIS_MONTH, name="seedplacements.pptx")
+
+    flags = placement_flags(deck_path, tmp_path)
+
+    assert sum("still the one from the seed" in flag for flag in flags) == 3

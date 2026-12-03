@@ -20,6 +20,9 @@ def check(deck_path, seed_path, field_map, export_path):
         flags.extend(
             _check_rankings(deck_path, seed_path, campus.get("blog_rankings", []))
         )
+        flags.extend(
+            _check_placements(deck_path, seed_path, campus.get("placements", []))
+        )
         try:
             expected = master_report.read_campus(
                 export_path, field_map["client"], campus["campus"]
@@ -70,6 +73,36 @@ def _check_rankings(deck_path, seed_path, rankings):
             flags.append(
                 f"the Blog Ranking for {name} reads {label!r}, which is not "
                 f"{' or '.join(repr(one) for one in crops.LABELS)}"
+            )
+    return flags
+
+
+def _check_placements(deck_path, seed_path, placements):
+    """Every complaint about this Campus Block's Placement slides.
+
+    The same two things that matter about a Ranking Screenshot matter here: that the
+    slide has its picture at all, and that the picture is this month's. A slide still
+    carrying last month's Yellow Slate page looks finished, so nothing else would
+    notice it.
+    """
+    if not placements:
+        return []
+    flags = []
+    produced = deck.read_placements(deck_path, placements)
+    seeded = deck.read_placements(seed_path, placements)
+    for placement, now, before in zip(placements, produced, seeded):
+        if now["problem"]:
+            flags.append(f"the Placement slide for {placement['name']}: {now['problem']}")
+            continue
+        name = placement["name"]
+        if now["pictures"] != 1:
+            flags.append(
+                f"the Placement slide for {name} carries {now['pictures']} pictures, "
+                "so it does not have exactly one Placement Screenshot"
+            )
+        if not before["problem"] and now["screenshot"] == before["screenshot"]:
+            flags.append(
+                f"the Placement Screenshot for {name} is still the one from the seed"
             )
     return flags
 

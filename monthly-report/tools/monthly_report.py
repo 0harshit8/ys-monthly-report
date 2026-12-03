@@ -8,7 +8,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from tools import crops, deck, master_report, verify
+from tools import crops, deck, master_report, placements, verify
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_FIELD_MAPS = HERE.parent / "context" / "field-maps"
@@ -32,6 +32,7 @@ class Result:
         self.flags = []
         self.skipped = None
         self.cropped = 0
+        self.placed = 0
 
     @property
     def done(self):
@@ -42,7 +43,7 @@ class Result:
         return self.deck_path is not None and bool(self.flags)
 
 
-def main(argv=None, buy=None):
+def main(argv=None, buy=None, take=None):
     args = _parse_args(argv)
     if not args.fetch and args.master_reports is None:
         print("--master-reports is needed to build decks; --fetch does not use it")
@@ -58,6 +59,7 @@ def main(argv=None, buy=None):
                 crops_path=crops_path,
                 client=args.client,
                 buy=buy,
+                take=take,
             ):
                 print(line)
             return 0
@@ -87,7 +89,7 @@ def main(argv=None, buy=None):
     return 0
 
 
-def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None):
+def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None, take=None):
     """The first half of a run: buy this month's Ranking Screenshots.
 
     One screenshot per Reported Keyword, and the keywords are read out of each Client's
@@ -96,8 +98,10 @@ def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None):
     """
     if buy is None:
         from ranking.decodo import screenshot as buy
+    if take is None:
+        from placements.yellowslate import screenshot as take
 
-    waiting, lines = [], []
+    waiting, taken, lines = [], [], []
     for map_path in _field_maps_to_run(field_maps, client):
         field_map = json.loads(map_path.read_text(encoding="utf-8"))
         seed_path = seeds / f"{map_path.stem}.pptx"
@@ -110,13 +114,77 @@ def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None):
         lines.extend(
             _fetch_one_client(field_map, map_path.stem, seed_path, folder, buy, waiting)
         )
+        lines.extend(
+            _take_placements(
+                field_map,
+                map_path.stem,
+                seed_path,
+                output / month / "placements" / map_path.stem,
+                take,
+                taken,
+            )
+        )
 
     crops.write_blanks(crops_path, month, waiting)
+    placements.write(_placements_path(output, month), month, taken)
     lines.append(
         f"{_count(len(waiting), 'Ranking Screenshot')} waiting to be cropped. Next: "
         f"the crop-ranking-screenshots agent fills in {crops_path}, then run again "
         f"with --crops {crops_path}."
     )
+    return lines
+
+
+def _placements_path(output, month):
+    """Where the fetch half leaves what it found. Nobody fills this one in by hand."""
+    return output / month / "placements.json"
+
+
+def _take_placements(field_map, slug, seed_path, folder, take, taken):
+    """Take this month's Placement Screenshot for each of a Client's Placement slides.
+
+    The Placement URL comes out of the seed Monthly Report and is never changed. The
+    Campus is handed to the browser as its slug, so it is found wherever it now is on
+    that page rather than by its name (ADR 0006).
+    """
+    lines, got = [], 0
+    for campus in field_map["campuses"]:
+        for placement in campus.get("placements", []):
+            campus_slug = campus.get("yellowslate_slug")
+            if not campus_slug:
+                lines.append(
+                    f"{field_map['client']}: {campus['campus']} has no "
+                    "yellowslate_slug, so it cannot be found on a Yellow Slate page"
+                )
+                continue
+            try:
+                url = deck.read_link(seed_path, placement)
+            except deck.FieldMapProblem as problem:
+                lines.append(f"{field_map['client']}: {problem}")
+                continue
+            try:
+                found = take(url, campus_slug, folder / f"{placement['name']}.png")
+            # Any failure at the page costs one slide, never the other Clients.
+            except Exception as problem:  # noqa: BLE001
+                lines.append(
+                    f"{field_map['client']}: no Placement Screenshot for "
+                    f"{placement['name']}, {type(problem).__name__}: {problem}"
+                )
+                continue
+            taken.append(
+                (slug, campus["campus"], placement["name"], campus_slug, url, found)
+            )
+            if found is None:
+                lines.append(
+                    f"{field_map['client']}: {campus['campus']} was not found on any "
+                    f"page of {url}"
+                )
+            else:
+                got += 1
+    if any(campus.get("placements") for campus in field_map["campuses"]):
+        lines.append(
+            f"{field_map['client']}: {_count(got, 'Placement Screenshot')} taken"
+        )
     return lines
 
 
@@ -160,13 +228,15 @@ def run(
 ):
     """Produce one Monthly Report per Client and check each one."""
     decided = crops.read(crops_path) if crops_path else {}
+    record_path = _placements_path(output, month)
+    found = placements.read(record_path) if record_path.exists() else {}
     return [
-        _one_client(month, seeds, master_reports, map_path, output, decided)
+        _one_client(month, seeds, master_reports, map_path, output, decided, found)
         for map_path in _field_maps_to_run(field_maps, client)
     ]
 
 
-def _one_client(month, seeds, master_reports, map_path, output, decided):
+def _one_client(month, seeds, master_reports, map_path, output, decided, found):
     field_map = json.loads(map_path.read_text(encoding="utf-8"))
     result = Result(field_map["client"], map_path.stem)
 
@@ -182,20 +252,26 @@ def _one_client(month, seeds, master_reports, map_path, output, decided):
     out_path = deck.copy_seed(seed_path, output / month / f"{map_path.stem}.pptx")
     try:
         writes = _writes(field_map, export_path)
-        ranking_writes, placements, flags = _rankings(
+        ranking_writes, cropped, flags = _rankings(
             out_path, field_map, map_path.stem, decided
         )
+        to_place, placement_flags = _placements(field_map, map_path.stem, found)
         deck.write_fields(out_path, writes + ranking_writes)
-        unplaced = deck.place_ranking_screenshots(out_path, placements)
+        unplaced = deck.place_ranking_screenshots(out_path, cropped)
+        unplaced += deck.place_placement_screenshots(out_path, to_place)
     except (master_report.MasterReportProblem, deck.FieldMapProblem) as problem:
         out_path.unlink(missing_ok=True)
         result.skipped = str(problem)
         return result
 
     result.deck_path = out_path
-    result.cropped = len(placements) - len(unplaced)
+    result.cropped = len(cropped) - len(unplaced)
+    result.placed = len(to_place)
     result.flags = (
-        flags + unplaced + verify.check(out_path, seed_path, field_map, export_path)
+        flags
+        + placement_flags
+        + unplaced
+        + verify.check(out_path, seed_path, field_map, export_path)
     )
     return result
 
@@ -243,6 +319,32 @@ def _rankings(deck_path, field_map, slug, decided):
     return writes, placements, flags
 
 
+def _placements(field_map, slug, found):
+    """This month's Placement Screenshots, plus a flag per Campus that was not found.
+
+    A Campus the browser could not find on any page of its Yellow Slate page keeps the
+    seed's picture: a slide showing some other school would say less than nothing.
+    """
+    to_place, flags = [], []
+    for campus in field_map["campuses"]:
+        for placement in campus.get("placements", []):
+            where = found.get((slug, placement["name"]))
+            if where is None:
+                flags.append(
+                    f"{campus['campus']} was not found for {placement['name']}, so "
+                    "that slide still shows the seed's picture"
+                )
+                continue
+            try:
+                to_place.append((placement, where.image.read_bytes()))
+            except OSError as problem:
+                flags.append(
+                    f"the Placement Screenshot for {placement['name']} is unusable: "
+                    f"{problem}"
+                )
+    return to_place, flags
+
+
 def _writes(field_map, export_path):
     """Every (field, values) pair this Client's deck needs, in field map order."""
     writes = []
@@ -280,7 +382,8 @@ def summary_lines(results):
         f"{_count(len(results), 'Client')} in, {sum(r.done for r in results)} done, "
         f"{sum(r.flagged for r in results)} flagged, "
         f"{sum(bool(r.skipped) for r in results)} skipped. "
-        f"{_count(sum(r.cropped for r in results), 'Ranking Screenshot')} placed."
+        f"{_count(sum(r.cropped for r in results), 'Ranking Screenshot')} placed, "
+        f"{_count(sum(r.placed for r in results), 'Placement Screenshot')} placed."
     )
     return lines
 
@@ -288,7 +391,10 @@ def summary_lines(results):
 def append_run_log(run_log, month, results):
     """One row per run: date, clients in, done, flagged, failed, note."""
     skipped = [r for r in results if r.skipped]
-    note = f"{month}: {sum(r.cropped for r in results)} Ranking Screenshots placed"
+    note = (
+        f"{month}: {sum(r.cropped for r in results)} Ranking Screenshots and "
+        f"{sum(r.placed for r in results)} Placement Screenshots placed"
+    )
     if skipped:
         note += ". Skipped " + "; ".join(f"{r.client} ({r.skipped})" for r in skipped)
     row = (

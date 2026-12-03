@@ -13,10 +13,17 @@ SEED_DECK = TESTS / "fixtures" / "seeds" / "kairos-international-school.pptx"
 # A genuine Decodo screenshot of a Google results page, saved during the ADR 0015
 # measurements. Nothing in the suite contacts Decodo; this stands in for it.
 RECORDED_SCREENSHOT = TESTS / "fixtures" / "screenshots" / "decodo-google-results.png"
+# Two saved copies of the real Hyderabad listing, page one and page two, taken on
+# 2026-12-03. Nothing in the suite opens yellowslate.com; these stand in for it.
+SAVED_PAGES = TESTS / "fixtures" / "pages"
+# A real crop of the Kairos card, taken off the live Hyderabad listing on 2026-12-03
+# by the capturer itself. Stands in for the browser everywhere but test_yellowslate.py.
+RECORDED_PLACEMENT = TESTS / "fixtures" / "screenshots" / "yellowslate-placement.png"
 REAL_EXPORT = TESTS / "fixtures" / "master-reports" / "kairos-international-school.csv"
 FIELD_MAP = REPO / "context" / "field-maps" / "kairos-international-school.json"
 
 CLIENT = "Kairos International School"
+KAIROS_SLUG = "kairos-international-school-financial-district"
 CAMPUS = "Financial District"
 SLUG = "kairos-international-school"
 MONTH = "2026-11"
@@ -77,11 +84,13 @@ def make_inputs(
     field_map_json=None,
     master_report_text=None,
     blog_rankings=False,
+    placements=False,
 ):
     """Build a folder of inputs for one Client, the way a person would lay them out.
 
-    `blog_rankings` keeps the field map's seven Blog Ranking slides. It is off by
-    default so that a test about Lead numbers stays a test about Lead numbers.
+    `blog_rankings` keeps the field map's seven Blog Ranking slides and `placements`
+    its three Placement slides. Both are off by default so that a test about Lead
+    numbers stays a test about Lead numbers.
     """
     folders = Inputs(
         seeds=tmp_path / "seeds",
@@ -105,9 +114,11 @@ def make_inputs(
         import json
 
         written = read_field_map()
-        if not blog_rankings:
-            for campus in written["campuses"]:
+        for campus in written["campuses"]:
+            if not blog_rankings:
                 campus.pop("blog_rankings", None)
+            if not placements:
+                campus.pop("placements", None)
         (folders.field_maps / f"{SLUG}.json").write_text(
             json.dumps(written), encoding="utf-8"
         )
@@ -165,6 +176,11 @@ def lead_sentence_in(deck_path):
     raise AssertionError("the lead sentence is not on slide 3")
 
 
+def saved_page(number):
+    """One saved page of the real Hyderabad listing."""
+    return SAVED_PAGES / f"schools-hyderabad-page-{number}.html"
+
+
 def read_field_map():
     import json
 
@@ -180,6 +196,7 @@ def lead_field_map():
     field_map = read_field_map()
     for campus in field_map["campuses"]:
         campus.pop("blog_rankings", None)
+        campus.pop("placements", None)
     return field_map
 
 
@@ -433,4 +450,87 @@ def add_picture(deck_path, ranking):
     slide.shapes.add_picture(
         str(RECORDED_SCREENSHOT), Emu(0), Emu(0), Emu(914400), Emu(914400)
     )
+    presentation.save(deck_path)
+
+
+def placements_in(field_map=None):
+    """Every Placement slide in a field map, across all its Campuses."""
+    field_map = field_map or read_field_map()
+    return [
+        placement
+        for campus in field_map["campuses"]
+        for placement in campus.get("placements", [])
+    ]
+
+
+def seed_placement_urls():
+    """The Placement URL on each of the seed's Placement slides, in order."""
+    from tools import deck as deck_tools
+
+    return [deck_tools.read_link(SEED_DECK, one) for one in placements_in()]
+
+
+def recorded_take(page=1, position=4, missing=()):
+    """Stand in for the headless browser: the recorded card crop, saved as if taken.
+
+    A Placement whose name is in `missing` comes back as a Campus found on no page.
+    Every call it was asked to make is kept on the returned function as `asked`.
+    """
+    from placements.yellowslate import Found
+
+    asked = []
+
+    def take(url, slug, out_path):
+        asked.append((url, slug))
+        if out_path.stem in missing:
+            return None
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(RECORDED_PLACEMENT, out_path)
+        return Found(image=out_path, page=page, position=position)
+
+    take.asked = asked
+    return take
+
+
+def placement_pictures_in(deck_path):
+    """The image bytes behind each Placement slide's Placement Screenshot."""
+    from pptx import Presentation
+
+    presentation = Presentation(deck_path)
+    found = {}
+    for placement in placements_in():
+        slide = presentation.slides[placement["slide"] - 1]
+        for shape in slide.shapes:
+            if shape.shape_id == placement["screenshot_shape_id"]:
+                found[placement["name"]] = shape.image.blob
+    return found
+
+
+def craft_placement_deck(tmp_path, skip=(), name="placements.pptx"):
+    """Copy the seed and give its Placement slides this month's pictures.
+
+    A Placement named in `skip` is left holding the seed's picture, which is what a
+    run that could not find that Campus leaves behind.
+    """
+    from tools import deck as deck_tools
+
+    out = deck_tools.copy_seed(SEED_DECK, tmp_path / name)
+    image = RECORDED_PLACEMENT.read_bytes()
+    deck_tools.place_placement_screenshots(
+        out,
+        [(one, image) for one in placements_in() if one["name"] not in skip],
+    )
+    return out
+
+
+def drop_picture(deck_path, placement):
+    """Take a Placement slide's picture away, as a deck edited by hand would."""
+    from pptx import Presentation
+
+    presentation = Presentation(deck_path)
+    slide = presentation.slides[placement["slide"] - 1]
+    for shape in slide.shapes:
+        if shape.shape_id == placement["screenshot_shape_id"]:
+            shape._element.getparent().remove(shape._element)
+            break
     presentation.save(deck_path)

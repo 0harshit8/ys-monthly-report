@@ -7,6 +7,7 @@ from datetime import date
 
 from tests.conftest import (
     CLIENT,
+    KAIROS_SLUG,
     MONTH,
     REAL_EXPORT,
     RECORDED_SCREENSHOT,
@@ -18,11 +19,15 @@ from tests.conftest import (
     layout_of,
     lead_sentence_in,
     make_inputs,
+    placement_pictures_in,
+    placements_in,
     pictures_in,
     rankings_in,
     ranking_text_in,
     read_field_map,
     recorded_buy,
+    recorded_take,
+    seed_placement_urls,
     total_leads_in,
     write_crops,
 )
@@ -446,3 +451,101 @@ def test_a_field_map_that_lost_an_arrow_costs_one_slide_not_the_client(
     assert "has no arrow 9999" in printed
     assert "6 Ranking Screenshots placed" in printed
     assert folders.produced_deck().exists(), "the other six slides are still worth having"
+
+
+# --- The Placement Screenshots -----------------------------------------------
+#
+# A Campus is found by its slug on whatever page of the Yellow Slate listing it has
+# drifted to, and the browser doing that is stubbed here: what it gets right against
+# real saved pages is `test_yellowslate.py`.
+
+
+def take_placements(folders, **stub):
+    """Run the fetch half with the headless browser stubbed out."""
+    take = recorded_take(**stub)
+    monthly_report.main(folders.argv() + ["--fetch"], buy=recorded_buy, take=take)
+    return take
+
+
+def record_for(folders, name):
+    """What the fetch half wrote down about one Placement."""
+    body = json.loads(
+        (folders.output / MONTH / "placements.json").read_text(encoding="utf-8")
+    )
+    return next(one for one in body["placements"] if one["placement"] == name)
+
+
+def test_the_fetch_half_takes_one_placement_screenshot_per_placement_slide(
+    tmp_path, capsys
+):
+    folders = make_inputs(tmp_path, placements=True)
+
+    take = take_placements(folders)
+
+    assert [url for url, _ in take.asked] == seed_placement_urls(), (
+        "the Placement URL is read out of the seed Monthly Report"
+    )
+    assert {slug for _, slug in take.asked} == {KAIROS_SLUG}, (
+        "the Campus is asked for by its slug, never by its name on the page"
+    )
+    assert "3 Placement Screenshots taken" in capsys.readouterr().out
+
+
+def test_the_page_and_position_the_campus_was_found_on_are_recorded(tmp_path):
+    """Page four and all, so next month can see that the Campus has slipped."""
+    folders = make_inputs(tmp_path, placements=True)
+
+    take_placements(folders, page=4, position=2)
+
+    written = record_for(folders, "search_placement_hyderabad")
+    assert written["found"] is True
+    assert (written["page"], written["position"]) == (4, 2)
+    assert written["url"] == "https://yellowslate.com/schools/hyderabad"
+    assert Path(written["image"]).exists(), "saved to disk during the run"
+
+
+def test_the_cropped_image_replaces_the_seeds_placement_screenshot(tmp_path, capsys):
+    folders = make_inputs(tmp_path, placements=True)
+    seeded = placement_pictures_in(folders.seeds / f"{SLUG}.pptx")
+    take_placements(folders)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    produced = placement_pictures_in(folders.produced_deck())
+    assert len(produced) == 3
+    for name, image in produced.items():
+        assert image != seeded[name], f"{name} still shows the seed's picture"
+    assert "3 Placement Screenshots placed" in capsys.readouterr().out
+
+
+def test_the_placement_url_is_never_changed_by_the_run(tmp_path):
+    folders = make_inputs(tmp_path, placements=True)
+    take_placements(folders)
+
+    monthly_report.main(folders.argv())
+
+    from tools import deck as deck_tools
+
+    assert [
+        deck_tools.read_link(folders.produced_deck(), one) for one in placements_in()
+    ] == seed_placement_urls()
+
+
+def test_a_campus_found_on_no_page_is_recorded_as_not_found_and_flagged(
+    tmp_path, capsys
+):
+    folders = make_inputs(tmp_path, placements=True)
+    seeded = placement_pictures_in(folders.seeds / f"{SLUG}.pptx")
+    take_placements(folders, missing={"search_placement_hyderabad"})
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    assert record_for(folders, "search_placement_hyderabad")["found"] is False
+    printed = capsys.readouterr().out
+    assert "flagged" in printed and "was not found" in printed
+    produced = placement_pictures_in(folders.produced_deck())
+    assert produced["search_placement_hyderabad"] == seeded["search_placement_hyderabad"]
+    assert produced["blog_placement"] != seeded["blog_placement"], (
+        "one Campus off the listing costs that slide, not the other two"
+    )
+    assert "2 Placement Screenshots placed" in printed

@@ -30,7 +30,7 @@ These are the limits, written before any tool is wired. They are not suggestions
 | Path | What it holds |
 |---|---|
 | `../GLOSSARY.md` | The vocabulary. Use these words, not synonyms. |
-| `../docs/adr/` | The seventeen decisions behind this job. |
+| `../docs/adr/` | The eighteen decisions behind this job. |
 | `context/report-rules.md` | What must be true of a finished Monthly Report. |
 | `context/field-maps/` | One field map per Client. Written once by the `field-map` agent. |
 | `tools/` | The scripts the run uses. No module here imports a network library, and a test enforces that; the fetch half calls into `ranking/` for the one thing that does. |
@@ -39,10 +39,12 @@ These are the limits, written before any tool is wired. They are not suggestions
 | `tools/deck.py` | Reading and writing the values a field map points at, in a `.pptx`. |
 | `tools/master_report.py` | Reading this month's numbers out of the CRM export. |
 | `tools/crops.py` | The crops file: write it blank, read it back, check a box, cut it. |
+| `tools/placements.py` | The placements file: where each Campus was found, written by the fetch half and read by the build half. Paperwork only. |
 | `ranking/decodo.py` | Buying one Google results screenshot. Outside `tools/` because it reaches the network, which a test forbids there. |
+| `placements/yellowslate.py` | Taking one Placement Screenshot off Yellow Slate's own site, with the run's own headless browser. Outside `tools/` for the same reason. |
 | `tools/verify.py` | The checks. |
 | `tools/verify_monthly-report.py` | Checks one produced deck on its own. A shim over `tools/verify.py`. |
-| `tests/` | The suite. Offline: nothing in it contacts Decodo or yellowslate.com. |
+| `tests/` | The suite. Offline: nothing in it contacts Decodo or yellowslate.com. The browser tests run against saved copies of real listing pages in `tests/fixtures/pages/`. |
 | `.claude/skills/monthly-report/SKILL.md` | The one command: start the run, explain the result. |
 | `.claude/skills/field-map/SKILL.md` | The front door: launches the agent below. |
 | `.claude/agents/field-map.md` | Writes one Client's field map, once, at onboarding. |
@@ -52,10 +54,11 @@ These are the limits, written before any tool is wired. They are not suggestions
 ## The two jobs, kept apart
 
 **The Monthly Run** is a script, and it runs in two halves. `--fetch` buys this month's
-screenshots and writes a blank crops file. Then the `crop-ranking-screenshots` agent fills
-that file in. Then the same script runs again with `--crops <path>` and builds the decks.
-Every number either side of that is deterministic. The `monthly-report` skill drives all
-three steps and explains what came back.
+Ranking Screenshots, takes this month's Placement Screenshots off Yellow Slate, and
+writes a blank crops file. Then the `crop-ranking-screenshots` agent fills that file in.
+Then the same script runs again with `--crops <path>` and builds the decks. Every number
+either side of that is deterministic. The `monthly-report` skill drives all three steps
+and explains what came back.
 
 **Writing a field map** is the other job here that needs a model, because a hand-made deck
 has to be understood before it can be edited. It happens once per Client, at onboarding,

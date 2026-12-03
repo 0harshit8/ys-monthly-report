@@ -92,6 +92,13 @@ blank by the fetch half, filled in by the `crop-ranking-screenshots` agent, read
 build half. Every number in it is a fraction of its picture, never a pixel.
 _Avoid_: crop manifest, crop config
 
+**placements file**:
+The file that carries one entry per Placement slide between the two halves of a Monthly
+Run: the Placement URL, the Campus's slug, whether it was found, the picture taken of
+it, and the page and position it was found at. Written by the fetch half, read by the
+build half, and the record next month compares against. Nobody fills it in by hand.
+_Avoid_: placement manifest, placement log
+
 **Ranking Screenshot**:
 The picture of the Google results page that evidences a Blog Ranking, cropped to run from
 the search box down to the Yellow Slate mention, with both marked by arrows. One per

@@ -19,8 +19,10 @@ anywhere else: they live in the script, in one place, so they cannot drift.
    guessed at.
 2. **Buy this month's screenshots.**
    `python tools/run_monthly-report.py --month <YYYY-MM> --seeds <folder> --fetch`.
-   This spends real Decodo credit, one search per Reported Keyword, so run it once. It
-   prints where it put the crops file and stops.
+   This spends real Decodo credit, one search per Reported Keyword, so run it once. The
+   same step also takes each Placement Screenshot off Yellow Slate's own site, which
+   costs nothing but is slow, and writes down which page and position each Campus was
+   found at. It prints where it put the crops file and stops.
 3. **Crop them.** Launch the `crop-ranking-screenshots` agent and give it the path to
    that crops file. It looks at each screenshot and fills the file in. Do not do this
    step yourself inline and do not edit the crops file by hand: one place decides crops,
@@ -28,8 +30,10 @@ anywhere else: they live in the script, in one place, so they cannot drift.
 4. **Build the decks.** The same command again, with `--master-reports <folder>` and
    `--crops <the file from step 2>`, or `--client <name>` to redo one Client. Let it
    finish; it is meant to take a while.
-5. **Read what it printed**, including how many Ranking Screenshots it placed and
-   anything it skipped.
+5. **Read what it printed**, including how many Ranking and Placement Screenshots it
+   placed and anything it skipped. A Campus that was not found on any page of its
+   Yellow Slate listing is a flag, not a failure: it means the Campus has dropped off
+   that page since last month, and a person needs to see that.
 6. **Explain it in plain English.** How many Monthly Reports were produced, which are
    Flagged Reports and why, which Clients were skipped and what was missing for them.
    Say the numbers plainly. Do not soften a failure.
