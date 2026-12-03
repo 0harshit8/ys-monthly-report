@@ -20,8 +20,13 @@ from urllib.parse import urlparse
 from playwright.sync_api import Error as BrowserProblem
 from playwright.sync_api import sync_playwright
 
-PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 HOSTS = ("yellowslate.com", "www.yellowslate.com")
+# Yellow Slate's pages ask Facebook, Microsoft Clarity, Google Tag Manager and Google
+# Ads for things, and the school photos come from Yellow Slate's own CDN. Letting only
+# its own hosts answer is CLAUDE.md's "opens yellowslate.com and nothing else" made
+# real: the page still looks like itself, and a Monthly Run never shows up in anyone
+# else's numbers.
+OURS = "yellowslate"
 VIEWPORT = {"width": 1280, "height": 900}
 # A card is a few hundred points wide on the page and the picture has to carry a
 # Client's slide, so the page is rendered at twice the size and cropped at that size.
@@ -93,6 +98,7 @@ def screenshot(url, slug, out_path, pages=MAX_PAGES):
         browser = started.chromium.launch()
         try:
             page = browser.new_page(viewport=VIEWPORT, device_scale_factor=SCALE)
+            page.route("**", _ours_only)
             page.goto(url, wait_until="load", timeout=LOAD_TIMEOUT)
             page.wait_for_timeout(SETTLE)
             return capture(page, slug, out_path, pages)
@@ -136,6 +142,10 @@ def position_of(page, slug):
 
 def card(page, slug):
     """The box this Campus's own card takes up on the page, for the browser to cut.
+
+    Every link to the Campus counts here, including "Get Admission" and "View
+    Reviews", which `position_of` passes over: they sit inside the card, so they belong
+    in the picture, but they are not the school page that says where in the list it is.
 
     shortcut: the box is the one spanned by every anchor on the page that points at
     the Campus — its picture, its name and its "Read more" — which on a listing card
@@ -181,6 +191,15 @@ def _turn(page, number):
     page.wait_for_function(ACTIVE_READS, arg=str(number), timeout=TURN_TIMEOUT)
     page.wait_for_timeout(SETTLE)
     return True
+
+
+def _ours_only(route):
+    """Let Yellow Slate's own hosts answer, and refuse every other one."""
+    host = (urlparse(route.request.url).hostname or "").lower()
+    if OURS in host:
+        route.continue_()
+    else:
+        route.abort()
 
 
 def _check_host(url):

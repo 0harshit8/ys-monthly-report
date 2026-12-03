@@ -68,7 +68,6 @@ def test_a_campus_on_page_one_is_found_there_and_cropped_to_its_own_card(page, t
 
     assert found.page == 1
     assert found.position == position
-    assert found.image.read_bytes().startswith(yellowslate.PNG_MAGIC)
     box = yellowslate.card(page, slug)
     width, height = _size_of(found.image)
     # Within a pixel: the browser rounds a box measured in points to whole pixels.
@@ -137,3 +136,45 @@ def _size_of(path):
 
     with Image.open(path) as picture:
         return picture.size
+
+
+def test_the_crop_is_the_card_the_campus_sits_in(page):
+    """Measured against the card element itself, not against the box that cut it."""
+    open_listing(page)
+
+    box = yellowslate.card(page, KAIROS_SLUG)
+
+    card = page.evaluate(
+        """slug => {
+            const anchor = [...document.querySelectorAll('a[href]')].find(
+                one => (one.getAttribute('href') || '').endsWith('/' + slug));
+            const rect = anchor.closest('.card').getBoundingClientRect();
+            return {
+                left: rect.left + window.scrollX,
+                top: rect.top + window.scrollY,
+                right: rect.right + window.scrollX,
+                bottom: rect.bottom + window.scrollY,
+            };
+        }""",
+        KAIROS_SLUG,
+    )
+    edges = {
+        "left": box["x"] - card["left"],
+        "top": box["y"] - card["top"],
+        "right": box["x"] + box["width"] - card["right"],
+        "bottom": box["y"] + box["height"] - card["bottom"],
+    }
+    assert all(abs(gap) <= 3 * yellowslate.PAD for gap in edges.values()), edges
+
+
+def test_the_walk_stops_when_the_listing_has_no_such_page(page):
+    """The page-turning itself, against the saved listing's own real controls.
+
+    Clicking one is all this can do offline: the control is wired up by the site's own
+    code, which these saved pages do not carry. That a click on the number works was
+    measured by hand against the live listing on 2026-12-03, and the next arrow was
+    measured not to, which is why the number is what gets clicked.
+    """
+    open_listing(page)
+
+    assert yellowslate._turn(page, 99) is False, "the listing stops at 194"

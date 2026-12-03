@@ -2,6 +2,8 @@
 
 import csv
 import shutil
+
+import pytest
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,6 +40,25 @@ LEAD_COLUMNS = {
     "qualified_leads": "Qualified Leads",
     "new_leads": "Total New Leads",
 }
+
+
+@pytest.fixture(autouse=True)
+def never_open_yellowslate(monkeypatch):
+    """Refuse to start a real browser anywhere in the suite.
+
+    The fetch half reaches for the real one whenever nothing is passed in its place,
+    so one test built with Placement slides and no stub would open yellowslate.com.
+    `test_yellowslate.py` starts its own browser straight from Playwright, which this
+    leaves alone, and points it at saved pages.
+    """
+    from placements import yellowslate
+
+    def refuse():
+        raise AssertionError(
+            "a test tried to open yellowslate.com; stub the browser instead"
+        )
+
+    monkeypatch.setattr(yellowslate, "sync_playwright", refuse)
 
 
 @dataclass

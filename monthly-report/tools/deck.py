@@ -139,7 +139,7 @@ def place_placement_screenshots(deck_path, placed):
 
 
 def read_placements(deck_path, placements):
-    """What a deck holds for each Placement slide: its link, its picture.
+    """What a deck holds for each Placement slide: its picture, and how many it has.
 
     One dict per Placement, in the order given, with the same `problem` rather than
     raising that `read_rankings` uses and for the same reason.
@@ -153,7 +153,6 @@ def read_placements(deck_path, placements):
             found.append(
                 {
                     "problem": None,
-                    "url": _link(deck, placement),
                     "screenshot": hashlib.sha256(picture.image.blob).hexdigest(),
                     "pictures": sum(
                         shape.shape_type == MSO_SHAPE_TYPE.PICTURE

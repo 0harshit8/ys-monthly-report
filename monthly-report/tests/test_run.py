@@ -542,10 +542,32 @@ def test_a_campus_found_on_no_page_is_recorded_as_not_found_and_flagged(
 
     assert record_for(folders, "search_placement_hyderabad")["found"] is False
     printed = capsys.readouterr().out
-    assert "flagged" in printed and "was not found" in printed
+    assert "flagged" in printed
+    assert (
+        "was not found on any page of https://yellowslate.com/schools/hyderabad"
+        in printed
+    )
     produced = placement_pictures_in(folders.produced_deck())
     assert produced["search_placement_hyderabad"] == seeded["search_placement_hyderabad"]
     assert produced["blog_placement"] != seeded["blog_placement"], (
         "one Campus off the listing costs that slide, not the other two"
     )
     assert "2 Placement Screenshots placed" in printed
+
+
+def test_a_placement_nobody_looked_at_does_not_read_as_a_campus_that_has_gone(
+    tmp_path, capsys
+):
+    """A browser that broke and a Campus that has left the listing are different news.
+
+    One sends a person to Yellow Slate to see what happened to the Campus. The other
+    means the run never got that far, and the Campus may be exactly where it was.
+    """
+    folders = make_inputs(tmp_path, placements=True)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "no Placement Screenshot was taken" in printed
+    assert "was not found on any page" not in printed
+    assert "0 Placement Screenshots placed" in printed

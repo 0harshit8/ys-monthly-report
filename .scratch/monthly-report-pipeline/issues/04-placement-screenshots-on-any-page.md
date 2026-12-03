@@ -59,10 +59,41 @@ Campus's `yellowslate_slug`.
 Tests run against two saved copies of the real Hyderabad listing, page one and page two,
 with the browser told to refuse every request that is not a file on disk, so the suite
 cannot reach yellowslate.com even by accident. They cover a Campus on page one, a Campus
-on page two reached by clicking, a Campus on no page, the walk's page limit, two
-near-identically named schools told apart by slug, and a URL that is not Yellow Slate's.
+on page two, a Campus on no page, the walk's page limit, two near-identically named
+schools told apart by slug, the crop measured against the card element itself, and a URL
+that is not Yellow Slate's.
 
-**Not done:** the two-axis code review was started but did not come back before the
-session ran out, so nothing it found is in here. The crop was eyeballed once against the
-live site (the Kairos card, correctly cut) and the fixtures have no CSS, so the box in
-the offline tests is the one the browser measures, not the one a reader would see.
+**2026-12-03, after review.** Reviewed on both axes. Eight fixes, 73 tests pass.
+
+**A Placement nobody looked at read as a Campus that had gone.** A browser that broke,
+or a fetch half that never ran, left no entry in the placements file, and the build half
+said "was not found on any page" — sending a reviewer to Yellow Slate to look for a
+Campus that may be exactly where it was. The two now read differently, and the placements
+file carries not-found entries rather than dropping them.
+
+**The printed counts could both be wrong.** One Placement that failed to place lowered
+the *Ranking* Screenshot count, and the Placement count was of what was attempted, never
+of what landed. Counted apart now.
+
+**"Opens yellowslate.com and nothing else" is now true of the assets too.** The page asks
+Facebook, Microsoft Clarity, Google Tag Manager and Google Ads for things; only Yellow
+Slate's own hosts are allowed to answer. Checked against the live listing: the card, its
+photo and its fonts come out identical, because the photos are on Yellow Slate's own CDN.
+
+**Nothing in the suite can start a real browser.** `fetch` reaches for the real one
+whenever none is passed, so one test built with Placement slides and no stub would have
+opened the live site. An autouse fixture refuses it.
+
+Also: `read_placements` was reading a link nothing used, which made a slide with a broken
+link skip the two checks it needed; the six-value tuple between the halves is a named
+one; a local named `placements` no longer shadows the module; the unused `PNG_MAGIC` is
+gone; and the field map keeps its own formatting instead of being re-dumped whole.
+
+**Known gaps.** The click itself is not under test: the control is wired up by Yellow
+Slate's own code, which a saved page does not carry, so the tests inject the page turn
+and what is covered offline is the stop-when-there-is-no-such-page branch. That clicking
+the *number* works and clicking the *next arrow* does not was measured by hand against
+the live listing on 2026-12-03. The placements file is keyed by Client and placement
+name, not by Campus, exactly as the crops file is: two Campuses of one Client sharing a
+placement name would collide, which is issue 05's ground. And `playwright` is a new hard
+dependency in a repo that declares none of its dependencies anywhere.

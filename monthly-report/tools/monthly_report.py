@@ -172,7 +172,14 @@ def _take_placements(field_map, slug, seed_path, folder, take, taken):
                 )
                 continue
             taken.append(
-                (slug, campus["campus"], placement["name"], campus_slug, url, found)
+                placements.Taken(
+                    client=slug,
+                    campus=campus["campus"],
+                    placement=placement["name"],
+                    slug=campus_slug,
+                    url=url,
+                    found=found,
+                )
             )
             if found is None:
                 lines.append(
@@ -257,19 +264,20 @@ def _one_client(month, seeds, master_reports, map_path, output, decided, found):
         )
         to_place, placement_flags = _placements(field_map, map_path.stem, found)
         deck.write_fields(out_path, writes + ranking_writes)
-        unplaced = deck.place_ranking_screenshots(out_path, cropped)
-        unplaced += deck.place_placement_screenshots(out_path, to_place)
+        uncropped = deck.place_ranking_screenshots(out_path, cropped)
+        unplaced = deck.place_placement_screenshots(out_path, to_place)
     except (master_report.MasterReportProblem, deck.FieldMapProblem) as problem:
         out_path.unlink(missing_ok=True)
         result.skipped = str(problem)
         return result
 
     result.deck_path = out_path
-    result.cropped = len(cropped) - len(unplaced)
-    result.placed = len(to_place)
+    result.cropped = len(cropped) - len(uncropped)
+    result.placed = len(to_place) - len(unplaced)
     result.flags = (
         flags
         + placement_flags
+        + uncropped
         + unplaced
         + verify.check(out_path, seed_path, field_map, export_path)
     )
@@ -282,7 +290,7 @@ def _rankings(deck_path, field_map, slug, decided):
     The Reported Keyword is read back out of the deck and never changed: swapping one
     is a human decision made outside the run.
     """
-    writes, placements, flags = [], [], []
+    writes, cropped, flags = [], [], []
     rankings = [
         ranking
         for campus in field_map["campuses"]
@@ -315,8 +323,8 @@ def _rankings(deck_path, field_map, slug, decided):
             flags.append(f"the Ranking Screenshot for {keyword!r} is unusable: {problem}")
             continue
         writes.append((ranking, {"keyword": keyword, "label": crop.label}))
-        placements.append((ranking, picture, crop))
-    return writes, placements, flags
+        cropped.append((ranking, picture, crop))
+    return writes, cropped, flags
 
 
 def _placements(field_map, slug, found):
@@ -331,8 +339,14 @@ def _placements(field_map, slug, found):
             where = found.get((slug, placement["name"]))
             if where is None:
                 flags.append(
-                    f"{campus['campus']} was not found for {placement['name']}, so "
+                    f"no Placement Screenshot was taken for {placement['name']}, so "
                     "that slide still shows the seed's picture"
+                )
+                continue
+            if not where.found:
+                flags.append(
+                    f"{campus['campus']} was not found on any page of {where.url}, so "
+                    f"the slide for {placement['name']} still shows the seed's picture"
                 )
                 continue
             try:
