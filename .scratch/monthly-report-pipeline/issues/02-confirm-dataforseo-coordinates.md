@@ -14,12 +14,12 @@ after ticket 03 is built would be expensive.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] One real Reported Keyword is sent to DataForSEO on the standard queue, advanced
       result type, with rectangle calculation switched on
 - [x] The screenshot for the same task is fetched and saved the same day
-- [ ] The image is cropped at the rectangle for the yellowslate.com result and the
+- [x] The image is cropped at the rectangle for the yellowslate.com result and the
       result is looked at by a human
 - [x] The finding is recorded in ADR 0010, replacing the "unverified" note either way
 - [x] If the coordinates do not line up, the scale factor and width settings that would
@@ -60,3 +60,31 @@ Do not poll `task_get` for a task that is still queued: DataForSEO returned HTTP
 the sixth poll. Wait on the free `tasks_ready` endpoint, then fetch `task_get` once. The
 experiment script does this now, and re-running it with the saved files in place redoes
 the crops for free.
+
+**2026-12-02** — Closed. Both things left for a human are settled.
+
+**The crop method is decided: ADR 0015.** Read the bottom edge out of the picture, the
+same way the top offset already was. Every organic result carries an address line under
+its site name; find the one holding the target's whole domain, take the next address line
+below it, cut just above that result's site name. No rectangles, from any provider.
+
+That matters beyond this ticket. The rectangles were the only thing left tying the crop
+to DataForSEO, and DataForSEO is the provider that cannot see yellowslate.com. The crop
+is now the same whoever supplies the screenshot, so the provider question and the crop
+question are no longer one question.
+
+**The proof crop was looked at, and better evidence replaced it.** The committed picture
+is now `rectangle-check/ocr-only-crop.png`, cropped from a Decodo screenshot where
+yellowslate.com genuinely ranks — the gap ADR 0014 flagged as untested. It runs from the
+search box, through the AI overview, Justdial, People also ask and Facebook, to the
+Yellow Slate result, stopping after its snippet and before the next result's icon.
+`ocr-only-crop-boundary.png` is the close-up at the cut.
+
+Measured on six saved pages, five DataForSEO and one Decodo. Every result visible in a
+picture had a readable address line; the ones not found were below the image's bottom
+edge. Telling real address lines from email addresses, snippet text and "More results
+from" footers needed one rule: the real ones share a left edge. On the busiest page that
+cut 15 candidates to exactly the 8 results. Numbers and limits are in ADR 0015.
+
+Nothing was spent. All OCR is local, and `crop-by-ocr.py` re-runs the whole measurement
+from the saved files for free.

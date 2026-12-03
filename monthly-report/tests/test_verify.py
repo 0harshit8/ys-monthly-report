@@ -7,8 +7,14 @@ from tests.conftest import (
     MONTH,
     REAL_EXPORT,
     SEED_DECK,
+    add_picture,
     craft_deck,
+    craft_ranking_deck,
+    drop_arrow,
+    lead_field_map,
+    rankings_in,
     read_field_map,
+    relabel_ranking,
     write_label,
     write_master_report,
 )
@@ -24,7 +30,7 @@ def export(tmp_path, **numbers):
 
 
 def flags_for(deck_path, export_path):
-    return verify.check(deck_path, SEED_DECK, read_field_map(), export_path)
+    return verify.check(deck_path, SEED_DECK, lead_field_map(), export_path)
 
 
 def test_a_correct_deck_raises_no_flags(tmp_path):
@@ -117,6 +123,81 @@ def test_an_export_with_columns_but_no_rows_says_so(tmp_path):
     header = REAL_EXPORT.read_text(encoding="utf-8-sig").splitlines()[0]
     empty.write_text(header + "\n", encoding="utf-8")
 
-    flags = verify.check(deck_path, SEED_DECK, read_field_map(), empty)
+    # The Blog Ranking slides are left out so this stays a test about the export: the
+    # slides are checked now even when the numbers cannot be read, and would add seven.
+    flags = verify.check(deck_path, SEED_DECK, lead_field_map(), empty)
 
     assert flags == ["empty.csv has its columns but no rows"]
+
+
+# --- The Blog Ranking slides -------------------------------------------------
+
+
+def ranking_flags(deck_path, tmp_path):
+    """Only the complaints about Blog Ranking slides, not about Lead numbers."""
+    flags = verify.check(deck_path, SEED_DECK, read_field_map(), export(tmp_path))
+    return [
+        flag
+        for flag in flags
+        if "Ranking" in flag or "arrows" in flag or "Blog Ranking" in flag
+    ]
+
+
+def test_a_correctly_built_blog_ranking_slide_raises_no_ranking_flags(tmp_path):
+    deck_path = craft_ranking_deck(tmp_path)
+
+    assert ranking_flags(deck_path, tmp_path) == []
+
+
+def test_a_ranking_screenshot_left_as_the_seeds_is_flagged(tmp_path):
+    deck_path = craft_ranking_deck(tmp_path, skip=("blog_ranking_reviews",))
+
+    flags = ranking_flags(deck_path, tmp_path)
+
+    assert len(flags) == 1
+    assert "blog_ranking_reviews" in flags[0]
+    assert "still the one from the seed" in flags[0]
+
+
+def test_a_blog_ranking_slide_with_only_one_arrow_is_flagged(tmp_path):
+    """A crop that worked while the arrows were lost would otherwise look finished."""
+    deck_path = craft_ranking_deck(tmp_path)
+    drop_arrow(deck_path, rankings_in()[0])
+
+    flags = ranking_flags(deck_path, tmp_path)
+
+    assert any("1 arrows, not the two" in flag for flag in flags)
+
+
+def test_a_blog_ranking_slide_with_a_second_picture_is_flagged(tmp_path):
+    deck_path = craft_ranking_deck(tmp_path)
+    add_picture(deck_path, rankings_in()[0])
+
+    flags = ranking_flags(deck_path, tmp_path)
+
+    assert any("2 pictures" in flag and "exactly one" in flag for flag in flags)
+
+
+@pytest.mark.parametrize("label", ["Top 1", "Top", "4", "#3"])
+def test_a_blog_ranking_written_as_a_position_is_flagged(tmp_path, label):
+    """No delivered slide carries a position. The deck says where, not how high."""
+    deck_path = craft_ranking_deck(tmp_path)
+    relabel_ranking(deck_path, rankings_in()[0], label)
+
+    flags = ranking_flags(deck_path, tmp_path)
+
+    assert any(repr(label) in flag and "which is not" in flag for flag in flags)
+
+
+def test_the_seeds_own_labels_do_not_pass_the_check(tmp_path):
+    """The Kairos seed says "(Top)" on one slide and "After school website" on two.
+
+    The run rewrites all of them, so this is what a deck looks like when it did not.
+    """
+    deck_path = craft_deck(tmp_path, {"total_leads": "72", "qualified_leads": "55",
+                                      "new_leads": "17"}, name="seedlabels.pptx")
+
+    flags = ranking_flags(deck_path, tmp_path)
+
+    assert any("'Top'" in flag for flag in flags)
+    assert sum("still the one from the seed" in flag for flag in flags) == 7

@@ -8,7 +8,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from tools import deck, master_report, verify
+from tools import crops, deck, master_report, verify
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_FIELD_MAPS = HERE.parent / "context" / "field-maps"
@@ -31,6 +31,7 @@ class Result:
         self.deck_path = None
         self.flags = []
         self.skipped = None
+        self.cropped = 0
 
     @property
     def done(self):
@@ -41,9 +42,26 @@ class Result:
         return self.deck_path is not None and bool(self.flags)
 
 
-def main(argv=None):
+def main(argv=None, buy=None):
     args = _parse_args(argv)
+    if not args.fetch and args.master_reports is None:
+        print("--master-reports is needed to build decks; --fetch does not use it")
+        return 2
+    crops_path = args.crops or (args.output / args.month / "crops.json")
     try:
+        if args.fetch:
+            for line in fetch(
+                month=args.month,
+                seeds=args.seeds,
+                field_maps=args.field_maps,
+                output=args.output,
+                crops_path=crops_path,
+                client=args.client,
+                buy=buy,
+            ):
+                print(line)
+            return 0
+
         results = run(
             month=args.month,
             seeds=args.seeds,
@@ -51,8 +69,15 @@ def main(argv=None):
             field_maps=args.field_maps,
             output=args.output,
             client=args.client,
+            # --fetch wrote this path. A build told nothing reads it anyway, or there
+            # would be no way to finish a run except by repeating a path the script
+            # chose itself. An explicit --crops that is not there still complains.
+            crops_path=crops_path if args.crops or crops_path.exists() else None,
         )
     except UnknownClient as problem:
+        print(problem)
+        return 2
+    except crops.CropsProblem as problem:
         print(problem)
         return 2
 
@@ -62,15 +87,86 @@ def main(argv=None):
     return 0
 
 
-def run(month, seeds, master_reports, field_maps, output, client=None):
+def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None):
+    """The first half of a run: buy this month's Ranking Screenshots.
+
+    One screenshot per Reported Keyword, and the keywords are read out of each Client's
+    seed Monthly Report, because the previous report is what says what to report on
+    (ADR 0006). Writes the crops file the `crop-ranking-screenshots` agent fills in.
+    """
+    if buy is None:
+        from ranking.decodo import screenshot as buy
+
+    waiting, lines = [], []
+    for map_path in _field_maps_to_run(field_maps, client):
+        field_map = json.loads(map_path.read_text(encoding="utf-8"))
+        seed_path = seeds / f"{map_path.stem}.pptx"
+        if not seed_path.exists():
+            lines.append(
+                f"{field_map['client']}: skipped, no seed Monthly Report at {seed_path}"
+            )
+            continue
+        folder = output / month / "screenshots" / map_path.stem
+        lines.extend(
+            _fetch_one_client(field_map, map_path.stem, seed_path, folder, buy, waiting)
+        )
+
+    crops.write_blanks(crops_path, month, waiting)
+    lines.append(
+        f"{_count(len(waiting), 'Ranking Screenshot')} waiting to be cropped. Next: "
+        f"the crop-ranking-screenshots agent fills in {crops_path}, then run again "
+        f"with --crops {crops_path}."
+    )
+    return lines
+
+
+def _fetch_one_client(field_map, slug, seed_path, folder, buy, waiting):
+    lines, bought = [], 0
+    for campus in field_map["campuses"]:
+        rankings = campus.get("blog_rankings", [])
+        if not rankings:
+            continue
+        geo = campus.get("search_location")
+        if not geo:
+            lines.append(
+                f"{field_map['client']}: {campus['campus']} has no search_location, "
+                "so its keywords cannot be searched from the right city"
+            )
+            continue
+        for ranking, found in zip(rankings, deck.read_rankings(seed_path, rankings)):
+            if found["problem"]:
+                lines.append(f"{field_map['client']}: {found['problem']}")
+                continue
+            keyword = found["values"]["keyword"]
+            try:
+                image_path = buy(keyword, geo, folder)
+            # Any failure at the provider costs one keyword, never the other 124.
+            except Exception as problem:  # noqa: BLE001
+                lines.append(
+                    f"{field_map['client']}: no screenshot for {keyword!r}, "
+                    f"{type(problem).__name__}: {problem}"
+                )
+                continue
+            waiting.append((slug, ranking["name"], keyword, image_path))
+            bought += 1
+    lines.append(
+        f"{field_map['client']}: {_count(bought, 'Ranking Screenshot')} fetched"
+    )
+    return lines
+
+
+def run(
+    month, seeds, master_reports, field_maps, output, client=None, crops_path=None
+):
     """Produce one Monthly Report per Client and check each one."""
+    decided = crops.read(crops_path) if crops_path else {}
     return [
-        _one_client(month, seeds, master_reports, map_path, output)
+        _one_client(month, seeds, master_reports, map_path, output, decided)
         for map_path in _field_maps_to_run(field_maps, client)
     ]
 
 
-def _one_client(month, seeds, master_reports, map_path, output):
+def _one_client(month, seeds, master_reports, map_path, output, decided):
     field_map = json.loads(map_path.read_text(encoding="utf-8"))
     result = Result(field_map["client"], map_path.stem)
 
@@ -85,15 +181,66 @@ def _one_client(month, seeds, master_reports, map_path, output):
 
     out_path = deck.copy_seed(seed_path, output / month / f"{map_path.stem}.pptx")
     try:
-        deck.write_fields(out_path, _writes(field_map, export_path))
+        writes = _writes(field_map, export_path)
+        ranking_writes, placements, flags = _rankings(
+            out_path, field_map, map_path.stem, decided
+        )
+        deck.write_fields(out_path, writes + ranking_writes)
+        unplaced = deck.place_ranking_screenshots(out_path, placements)
     except (master_report.MasterReportProblem, deck.FieldMapProblem) as problem:
         out_path.unlink(missing_ok=True)
         result.skipped = str(problem)
         return result
 
     result.deck_path = out_path
-    result.flags = verify.check(out_path, seed_path, field_map, export_path)
+    result.cropped = len(placements) - len(unplaced)
+    result.flags = (
+        flags + unplaced + verify.check(out_path, seed_path, field_map, export_path)
+    )
     return result
+
+
+def _rankings(deck_path, field_map, slug, decided):
+    """This month's Blog Ranking text and pictures, plus a flag per keyword without one.
+
+    The Reported Keyword is read back out of the deck and never changed: swapping one
+    is a human decision made outside the run.
+    """
+    writes, placements, flags = [], [], []
+    rankings = [
+        ranking
+        for campus in field_map["campuses"]
+        for ranking in campus.get("blog_rankings", [])
+    ]
+    for ranking, found in zip(rankings, deck.read_rankings(deck_path, rankings)):
+        if found["problem"]:
+            flags.append(found["problem"])
+            continue
+        keyword = found["values"]["keyword"]
+        crop = decided.get((slug, ranking["name"]))
+        if crop is None:
+            flags.append(
+                f"the Ranking Screenshot for {keyword!r} was not cropped, so that "
+                "slide still shows the seed's picture"
+            )
+            continue
+        # The crops file was written by an earlier half of this run. If someone swapped a
+        # Reported Keyword in between, its screenshot is of the old keyword, and placing
+        # it would put a picture of the wrong search on the slide and say nothing.
+        if crop.keyword != keyword:
+            flags.append(
+                f"the Ranking Screenshot decided for {crop.keyword!r} does not match "
+                f"{keyword!r}, which the deck now asks for, so it was not placed"
+            )
+            continue
+        try:
+            picture = crops.cut(crop.image.read_bytes(), crop)
+        except (OSError, crops.CropsProblem) as problem:
+            flags.append(f"the Ranking Screenshot for {keyword!r} is unusable: {problem}")
+            continue
+        writes.append((ranking, {"keyword": keyword, "label": crop.label}))
+        placements.append((ranking, picture, crop))
+    return writes, placements, flags
 
 
 def _writes(field_map, export_path):
@@ -133,7 +280,7 @@ def summary_lines(results):
         f"{_count(len(results), 'Client')} in, {sum(r.done for r in results)} done, "
         f"{sum(r.flagged for r in results)} flagged, "
         f"{sum(bool(r.skipped) for r in results)} skipped. "
-        "No screenshots were taken: every image is still the seed's."
+        f"{_count(sum(r.cropped for r in results), 'Ranking Screenshot')} placed."
     )
     return lines
 
@@ -141,7 +288,7 @@ def summary_lines(results):
 def append_run_log(run_log, month, results):
     """One row per run: date, clients in, done, flagged, failed, note."""
     skipped = [r for r in results if r.skipped]
-    note = f"{month}: images left as the seed's, no screenshots yet"
+    note = f"{month}: {sum(r.cropped for r in results)} Ranking Screenshots placed"
     if skipped:
         note += ". Skipped " + "; ".join(f"{r.client} ({r.skipped})" for r in skipped)
     row = (
@@ -167,13 +314,23 @@ def _parse_args(argv):
     parser.add_argument(
         "--master-reports",
         type=Path,
-        required=True,
+        required=False,
         help="folder of exports, one sub-folder per month: <folder>/YYYY-MM/<client>.csv",
     )
     parser.add_argument("--field-maps", type=Path, default=DEFAULT_FIELD_MAPS)
     parser.add_argument("--output", type=Path, default=Path("output"))
     parser.add_argument("--run-log", type=Path, default=DEFAULT_RUN_LOG)
     parser.add_argument("--client", help="redo one Client, named as its field map is")
+    parser.add_argument(
+        "--fetch",
+        action="store_true",
+        help="buy this month's Ranking Screenshots and write the crops file, then stop",
+    )
+    parser.add_argument(
+        "--crops",
+        type=Path,
+        help="the crops file the crop-ranking-screenshots agent filled in",
+    )
     return parser.parse_args(argv)
 
 

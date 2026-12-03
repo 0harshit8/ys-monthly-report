@@ -67,6 +67,33 @@ unknown.
   Search Console would cross the spec's "no Google account, no OAuth" non-goal, gives an
   average position over a period rather than a snapshot, and may omit queries with too few
   impressions. That is a decision for Yellow Slate.
+  **The "cheap fixes are exhausted" claim above is wrong, corrected 2026-12-01.** One
+  setting had never been changed: every one of those ten attempts was `device: "desktop"`.
+  On `device: "mobile"` the same keyword returns five Yellow Slate short videos as the
+  fifth item on the page - see the Measured entry below. So Google was not hiding Yellow
+  Slate from DataForSEO's addresses on this keyword; the desktop page genuinely has no
+  Yellow Slate on it, and the phone page does. No residential provider and no Search
+  Console account is needed to see it. What is still open is whether mobile is reliably
+  better or was lucky once, since a single query of either device remains a coin toss.
+  **Answered 2026-12-01 by a second provider.** serper.dev returns `yellowslate.com` as
+  organic **#3** on this keyword, on every one of four runs, which is exactly where the user
+  sees it in an incognito browser. The same holds on the other two keywords. So Google was
+  never hiding Yellow Slate: DataForSEO's desktop view was simply wrong, and the device was
+  a red herring. See the Measured entry below. What is left is not "can a provider see it"
+  but which provider the pipeline reads organic positions from, and that Serper cannot
+  supply the AI overview or the screenshot.
+  **Settled 2026-12-02: Decodo. ADR 0016.** It agrees with the browser on all three
+  tracked keywords, and on "Kairos International School admission" it finds Yellow Slate
+  at #4 where DataForSEO returned eight results with none. Unlike Serper it also supplies
+  the screenshot and a filled-in AI overview, from the same single search, so one provider
+  covers everything the report needs. Three runs minutes apart returned identical
+  positions. DataForSEO is removed: its credentials, its experiment script and its raw
+  responses are deleted, and ADRs 0002, 0010 and 0014 are kept as superseded history.
+  **What is still open is the part this never answered: run-to-run stability over a day.**
+  Only minutes-apart runs have been compared, and the position moved from #3 to #4
+  between two days. That is normal Google movement, but the day-long repeat test is the
+  one that disqualified DataForSEO and it has not been run against Decodo. The build was
+  allowed to proceed without it, deliberately.
 
 - **What does the report do about AI overviews?** The seed Monthly Report labels most of
   its Reported Keywords "(AI Overview)", which reads as though the thing being reported is
@@ -105,10 +132,220 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
 
 ## Measured
 
+- **Five browser searches, no CAPTCHA - but the browser is volatile too.** Measured
+  2026-12-01, all three keywords plus a repeat, in Claude's browser pane on this machine,
+  back to back in about a minute. `blocked` was false on every one: no `/sorry/`
+  redirect, no reCAPTCHA, no "unusual traffic". Probe kept at `google-probe.js`.
+
+  | Keyword | Browser | Serper | DataForSEO desktop |
+  |---|---|---|---|
+  | "Is kairos... good?" run 1 | yellowslate.com ~3, AI overview **yes** | 3 | absent |
+  | "Is kairos... good?" run 2 | yellowslate.com ~2, AI overview **no** | 3 | absent |
+  | "Kairos... reviews" | yellowslate.com ~3, AI overview yes | 4 | 3 and 4, once |
+  | "Kairos... admission" | yellowslate.com ~7, AI overview yes | 3 | absent |
+
+  Two corrections to the entry below, which was written off one run and was too cheerful.
+  **A browser is not a stable oracle either.** The same keyword a minute apart moved
+  yellowslate.com from ~3 to ~2, and the AI overview was present on the first run and
+  **absent from the second**. Mentions of the brand anywhere on the page fell from 21 to 9.
+  So "take the number from the page you screenshot" stays right, but nobody should expect
+  two browser runs to agree on the number either. What held across every source and every
+  run is weaker and more useful: **yellowslate.com was present every time.** Present-or-
+  absent is reliable; the exact integer is not, from any source.
+  **The rank numbers above are approximate, and the reason matters.** Counting the grey
+  display URLs counts **sitelinks** as separate results. On "admission" the school's own
+  site contributes six of them, which is why the browser says ~7 where Serper says 3. They
+  are describing the same page. Any real implementation has to count result containers,
+  not `cite` elements - or read the printed rank off the picture, which is the point of
+  using a browser at all.
+
+- **The CAPTCHA that ADR 0002 feared did not appear, and will not be solved if it does.**
+  ADR 0002 rejected Google on two grounds: it breaches Google's terms, and it runs into
+  CAPTCHAs. The second ground is now measured and looks weak at this scale - five searches
+  in a minute from a home connection, zero challenges. The first ground is untouched and is
+  still Yellow Slate's decision.
+  The honest reason CAPTCHAs are unlikely here is **volume**. The Monthly Run does roughly
+  one search per Campus per Reported Keyword, once a month - tens of searches, not
+  thousands. That is indistinguishable from a person. The risk is not the steady state, it
+  is a developer re-running the pipeline fifty times in an afternoon while building it.
+  What to do about it, in order:
+  1. **Stay at human volume.** Cache every page during development and re-run against the
+     cached copy, so a build session costs one real search per keyword, not fifty.
+  2. **Pace the run.** A few seconds between searches, and never in parallel.
+  3. **Detect and stop.** `google-probe.js` returns `blocked: true` on a `/sorry/` redirect
+     or an "unusual traffic" page. The run must treat that as a hard stop for that keyword,
+     not retry in a loop - retrying is what turns one challenge into a blocked address.
+  4. **Fall back, do not fight.** On `blocked`, keep the ranking from Decodo and flag the
+     slide for a human to screenshot. The report still goes out; one picture is missing and
+     someone knows why.
+  **Not an option: solving or bypassing the CAPTCHA.** No solver service, no stealth
+  plugin, no fingerprint spoofing. That is circumventing a bot check, which is exactly
+  what Google's terms forbid and what ADR 0002 declined to do. If Google starts
+  challenging the run regularly, that is Google saying no, and the answer is to go back to
+  the paid APIs that are licensed to do this - which is what Decodo is for.
+  Not measured: anything at real volume, anything from a datacenter address, and whether a
+  headless browser is challenged where this headed one was not. That last is the one that
+  would actually decide it, because a server is where the pipeline will run.
+
+- **A real browser sees the whole page, and gives the crop for free.** Measured 2026-12-01
+  in Claude's browser pane on this machine, on "Is kairos international school hyderabad
+  good?" - the keyword DataForSEO desktop never saw Yellow Slate on. No CAPTCHA, no consent
+  wall, no sign-in. One plain `google.com/search?q=` request.
+
+  | | Real browser | Serper | DataForSEO desktop |
+  |---|---|---|---|
+  | yellowslate.com blue link | **#3** | **#3** | absent, 10 attempts |
+  | AI overview | expanded, Yellow Slate cited inline and in the sources panel | not returned at all | placeholder unless paid, then often collapsed |
+  | Short videos carousel | 4 Yellow Slate videos | not returned | desktop no, mobile yes |
+  | Exact crop pixel | yes, from the DOM | n/a | no - the rejected ADR 0010 |
+
+  The browser agrees with Serper and with what the user sees in incognito. That is three
+  independent sources against DataForSEO's desktop view, so DataForSEO desktop is simply
+  wrong on this keyword rather than seeing a different-but-real Google.
+
+  The real prize is the last row. ADR 0010 was rejected because DataForSEO's coordinates and
+  its screenshot are **two separate renders**, off by about 716 pixels, and ADR 0014 exists
+  only to recover that offset by reading site names out of the image. A browser has one
+  render. `getBoundingClientRect()` gives the Yellow Slate result's exact y, and the
+  screenshot is of that same page, so the offset is zero by construction and no OCR step is
+  needed. Measured on this page at 1280 wide: yellowslate.com's blue link at y=2503, lowest
+  "Yellow Slate" anywhere on the page at y=3865. Both are the numbers ADR 0014 works to
+  estimate.
+
+  Three gotchas found while testing, all of which would have produced wrong output silently:
+  - **Do not pass `num`.** With `&num=20` the page came back in a degraded layout with no
+    yellowslate.com blue link at all - only videos and AI overview citations. Removing it
+    put yellowslate.com back at #3. Google deprecated `num`; passing it changes the page.
+  - **A taller viewport grows the page.** Setting the viewport to 4700 high to capture the
+    whole page in one shot made Google lazy-load more results: the page went from 4569 to
+    6164 pixels and the lowest Yellow Slate from 3865 to 5070. Sizing the window to the page
+    chases its own tail. Crop to the target instead, or scroll and stitch.
+  - **Pin the colour scheme.** One capture came back in dark mode. The seed deck is light,
+    so this has to be forced or months will not match.
+
+  Not measured: whether it survives being run monthly and unattended (this was one search,
+  by hand), the other two keywords, the searcher's own location (the "Hyderabad, Telangana"
+  text on the page is the school's address, not proof of where the search ran from), and
+  whether a headless browser on a server behaves like this one on a home connection - that
+  last is the whole question, since DataForSEO's problem was its addresses.
+  **Not a technical finding, and it decides this:** ADR 0002 rejected automating Google
+  Search because it breaches Google's terms and runs into CAPTCHAs. Nothing measured here
+  changes the terms. It is Yellow Slate's call, not a build detail.
+
+- **Serper is not used, and its scripts are deleted.** 2026-12-03. `serper-check.py`,
+  `serper-blocks.py` and their saved responses are gone, along with the `SERPER_API_KEY`
+  that ran them and the `.env` file that held it. ADR 0016 records why Serper was not
+  chosen. The two entries below are the measurements those scripts produced, kept as the
+  evidence for that decision.
+
+- **serper.dev sees Yellow Slate on all three keywords, where DataForSEO desktop saw none.**
+  Measured 2026-12-01 by `serper-check.py`: 12 credits of the free 2500, **$0**. Three
+  keywords x desktop and mobile x two back-to-back runs each, `location: "Hyderabad,
+  Telangana, India"`, `gl: "in"`, `hl: "en"`, `num: 20`. One credit per query.
+
+  | Keyword | yellowslate.com | also on the page |
+  |---|---|---|
+  | "Is kairos international school hyderabad good?" | **organic 3**, all 4 runs | `facebook.com/YellowSlateIndia` at 7-10, a YouTube Short at 6 |
+  | "Kairos International School reviews" | **organic 4** (5 in one run), all 4 runs | `facebook.com/YellowSlateIndia` at 8 |
+  | "Kairos International School admission" | **organic 3**, all 4 runs | directly under `kairosinternationalschool.com` at 1-2 |
+
+  Two findings. First, the first row is the keyword DataForSEO showed zero `yellowslate`
+  hits on across ten desktop attempts, raw HTML included, and Serper puts it third - the
+  same position the user reported from an ordinary incognito browser. So the earlier reading
+  that "Google serves DataForSEO's infrastructure a different page" was right about the
+  symptom and wrong about the cause being unfixable: another provider on datacenter
+  addresses sees the human's page. Second, the third row restores the seed deck's
+  "(After school website)" label: yellowslate.com sits immediately below the school's own
+  site, which is what that label describes, and DataForSEO had found only a Facebook image.
+
+  Stability is the other half, and it is much better. Back-to-back runs shared 7/7 and 4/4
+  domains on two keywords on both devices; only "reviews" on desktop wobbled, at 3/7.
+  `yellowslate.com` was present in **all 12 runs** regardless. Against DataForSEO's one
+  domain out of five between two runs, a single Serper query looks like a usable
+  measurement.
+
+  What Serper does not give. The response carries only `organic` and `credits` - no AI
+  overview, no images carousel, no video carousel, no knowledge graph - and there is no
+  screenshot endpoint. `num: 20` still returned at most 10 results. So Serper can answer
+  "what position" but nothing about the five "(AI Overview)" slides, and the Ranking
+  Screenshot still has to come from DataForSEO or a real browser.
+  Not measured: whether `device: "mobile"` is honoured. Serper echoes it back in
+  `searchParameters`, but the mobile results were all but identical to desktop and showed
+  none of the short-video carousel DataForSEO's mobile run found, so the echo is acceptance,
+  not proof. Also not measured: more than two runs, any other keyword, and any other
+  Client.
+- **Serper's /videos endpoint explains the deck's "videos Ranking on top" label, and
+  /images is not a screenshot.** Measured 2026-12-01 by `serper-blocks.py`: 6 credits of
+  the free 2500, **$0**. Serper's /search returns organic results only, so the images and
+  video carousels were fetched from their own endpoints.
+
+  | Keyword | /images Yellow Slate | /videos Yellow Slate |
+  |---|---|---|
+  | "Is kairos international school hyderabad good?" | 4 of 10 | **9 of 10** |
+  | "Kairos International School reviews" | 5 of 10 | **9 of 10** |
+  | "Kairos International School admission" | 3 of 10 | 4 of 10 |
+
+  The /videos column is the finding. Nine of the ten video results on two keywords are
+  Yellow Slate's own YouTube Shorts, parent-interview videos and Instagram Reels. Slide 17
+  of the seed deck is titled "videos Ranking on top", which was recorded above as an
+  oddity because its picture is an AI overview shot. The label was never describing its
+  own picture - it was describing this, and it is accurate.
+  So the "(Top)" label on "Is kairos international school hyderabad good?" has a second
+  reading that costs one credit to check: Yellow Slate is top of the video results while
+  being 3rd organic.
+
+  **/images does not answer the screenshot question.** Each result carries `imageUrl`,
+  `thumbnailUrl`, `imageWidth`/`imageHeight`, `source`, `domain` and `link` - these are
+  images found on the web, four to five of them Yellow Slate's own blog pictures. There is
+  no picture of the results page anywhere in the response. The Ranking Screenshot still has
+  to come from DataForSEO's screenshot or a real browser; Serper has no screenshot endpoint
+  at all.
+
+  **These two endpoints are the cheap answer to the four-identities problem.** /videos
+  surfaces the YouTube and Instagram identities and /images the blog pictures, so all four
+  identities are now measurable for 3 credits per keyword instead of being invisible to a
+  domain match.
+  One trap: several /videos results come back as `google.com/goto?url=...` with the real
+  URL unresolved - 3 of the top 6 on each keyword - which is the same failure DataForSEO
+  shows on `priority: 2`. Titles stay readable, so match on the title there, not the
+  domain. Serper documents no `resolve_goto_urls` equivalent.
+  Not measured: whether these counts are as stable run to run as the organic ones (one run
+  each), and whether a video or image carousel actually appears on the page a human sees -
+  a result from the /videos endpoint is not proof Google rendered a video block.
+
+- **A phone profile sees Yellow Slate where desktop cannot.** Measured 2026-12-01,
+  $0.0066, by `mobile-check.py`: the three keywords already measured on desktop, posted in
+  the same minute, `device: "mobile"`, Hyderabad 1007740, AI overview loaded, one run each,
+  no screenshot. The queued path only - `task_post`, `tasks_ready`, `task_get/advanced`,
+  priority 1.
+
+  | Keyword | Yellow Slate on mobile |
+  |---|---|
+  | "Is kairos international school hyderabad good?" | 5 short videos at rank_absolute 5 |
+  | "Kairos International School reviews" | AI overview citation, `yellowslate.com` organic at 5, youtube.com organic at 10, 4 videos at 11 |
+  | "Kairos International School admission" | nowhere on the page |
+
+  The first row is the finding. That keyword had shown `yellowslate` zero times across ten
+  desktop attempts, raw HTML included, and the deck labels it "(Top)". On mobile it is a
+  `short_videos` carousel, fifth item on the page: two YouTube Shorts and two Instagram
+  Reels under "Yellow Slate Hyderabad", plus one more Short. Desktop was not being served
+  that block at all, which is why no desktop setting could reveal it.
+  Two consequences for ticket 03. The "(Top)" label and slide 17's "videos Ranking on top"
+  both make sense if the deck's screenshots were taken on a phone, so the labels are
+  describing a page the pipeline has never looked at. And matching on the domain
+  `yellowslate.com` finds **nothing** on that keyword - every hit is youtube.com or
+  instagram.com - which makes the four-identities question the main blocker rather than a
+  side note.
+  Not measured: whether mobile is reliably better or was lucky once (one run each, and the
+  source is volatile by the entry below), whether a mobile screenshot can show that video
+  carousel well enough to crop, and what the crop offset is on mobile.
 - **DataForSEO's rectangles cannot be used to crop its screenshot.** Measured 2026-11-30
   on one real keyword, $0.0052. The scale is fine; the vertical position is not, because
   the result data and the screenshot are two separate renders of the page. ADR 0010 is
-  rejected and carries the numbers. The replacement crop method is now an open question.
+  rejected and carries the numbers. **Closed 2026-12-02 by ADR 0017, which ends the
+  search for a crop rule rather than finding one:** two attempts were written and both
+  failed against a delivered report, so Claude now looks at each screenshot and crops it.
+  ADR 0015 holds the measurements that killed the rule-based approach.
 - **Reading the picture recovers the offset the coordinates get wrong.** Measured
   2026-11-30 on two runs of one keyword, $0.0104 in all. Each organic result is found in
   the image by its site name, every match is a candidate offset, and the largest group
@@ -125,8 +362,8 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   on 2026-11-30 put yellowslate.com third. So the label is not necessarily stale, and the
   question moves to why DataForSEO cannot see it - see the blocking question above.
 - **The same keyword returns a different page minutes later.** Measured 2026-11-30.
-  Three runs of "Is kairos international school hyderabad good?": India 15:02 UTC,
-  Hyderabad 15:32, Hyderabad 15:49. The two Hyderabad runs used identical parameters and
+  Three runs of "Is kairos international school hyderabad good?": India 20:32 IST,
+  Hyderabad 21:02, Hyderabad 21:19. The two Hyderabad runs used identical parameters and
   shared only `reddit.com` and `facebook.com` out of eight results each; the third run
   returned `kairosinternationalschool.com`, `thestaffroom.in`, `careers360`, `classhud`,
   `ambitionbox` and `tracxn`, none of which had appeared before. All three carried an AI
@@ -258,7 +495,7 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   source. "Kairos International School reviews", Hyderabad, identical parameters, run
   twice 4m45s apart:
 
-  | | run A 16:04 UTC | run B 16:09 UTC |
+  | | run A 21:34 IST | run B 21:39 IST |
   |---|---|---|
   | 3 | **yellowslate.com** | www.schoolmykids.com |
   | 4 | **yellowslate.com** | www.facebook.com |
@@ -280,6 +517,17 @@ Nothing else. Everything that blocked a spec is now recorded in `docs/adr/`.
   sixth poll with HTTP 403. Poll the free `tasks_ready` endpoint instead, then fetch
   `task_get` once. Task results stay fetchable for seven days, so a re-run costs only
   the screenshot.
+- **DataForSEO can pause the account on its own, and unpause on its own.** Seen
+  2026-12-01: `task_post` was refused with `40201 We noticed some unusual activity in your
+  DataForSEO account, so we've temporarily paused access as a precaution`, pointing at
+  support@dataforseo.com. Read endpoints kept working throughout - `appendix/user_data`
+  answered 20000 with the balance - so the account was reachable and only posting was
+  blocked. Roughly an hour later the same `task_post` went through with nothing done to the
+  account and no email sent. The account is new with $1 deposited, and the day's traffic
+  had been ten search tasks across three locations, four raw-HTML fetches, a priority-2
+  task and a Live call, which is probably what tripped it. Worth knowing before anyone
+  designs a consensus-of-several-runs scheme: that is more of the pattern that triggered
+  this. A paused account looks like a rejected task, not an auth error.
 
 - **A stale export cannot be used by mistake.** Settled 2026-11-30. Master Reports live
   at `master-reports/<YYYY-MM>/<client-slug>.csv`, so the month a file belongs to is said

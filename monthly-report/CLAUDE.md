@@ -7,43 +7,59 @@ exported from it, ready for a person to review and send.
 
 These are the limits, written before any tool is wired. They are not suggestions.
 
-- Never query Google Search directly. Google results come from DataForSEO only.
+- Never query Google Search directly. Google results come from Decodo only (ADR 0016).
 - The headless browser opens `yellowslate.com` and nothing else.
-- Spend no more than **$5 of DataForSEO credit per run**. Stop and report if reached.
+- Spend no more than **$2 of Decodo credit per run**. Stop and report if reached. This is
+  stricter than the old $5: Decodo's $5 is the whole calendar month, not a balance that
+  gets topped up, so one runaway run must not be able to consume it (ADR 0016).
 - Never send email and never publish anything. The run ends at files on disk.
 - The seed Monthly Report is read-only. Never write over a Client's previous report.
 - Never change a Reported Keyword. A keyword is swapped by a person, never by the run.
-- Download every DataForSEO screenshot during the run. Its URL dies within a day.
-- No model in the run. Claude writes a Client's field map once (ADR 0011); the run
-  itself is a script.
+- Save every Decodo screenshot to disk during the run, never link to it. Decodo returns
+  the image bytes directly, so there is no URL to expire, but the deck must own its
+  pictures either way.
+- No model decides a number. Every value in a Monthly Report is produced by a
+  deterministic script with exactly one correct answer (ADR 0003). Two steps are outside
+  that, and both are visual judgement rather than arithmetic: Claude writes a Client's
+  field map once at onboarding (ADR 0011), and Claude crops each Ranking Screenshot
+  during the run (ADR 0017). The second one makes the run's cost grow with the number of
+  Campuses, about 125 model calls a month, which was accepted knowingly.
 
 ## Where things live
 
 | Path | What it holds |
 |---|---|
 | `../GLOSSARY.md` | The vocabulary. Use these words, not synonyms. |
-| `../docs/adr/` | The fourteen decisions behind this job. |
+| `../docs/adr/` | The seventeen decisions behind this job. |
 | `context/report-rules.md` | What must be true of a finished Monthly Report. |
 | `context/field-maps/` | One field map per Client. Written once by the `field-map` agent. |
-| `tools/` | The scripts the run uses. The steps of a run live here and nowhere else. |
+| `tools/` | The scripts the run uses. No module here imports a network library, and a test enforces that; the fetch half calls into `ranking/` for the one thing that does. |
 | `tools/run_monthly-report.py` | Starts a run. A shim over `tools/monthly_report.py`. |
 | `tools/monthly_report.py` | The run itself: inputs in, decks out, summary, run log. |
 | `tools/deck.py` | Reading and writing the values a field map points at, in a `.pptx`. |
 | `tools/master_report.py` | Reading this month's numbers out of the CRM export. |
+| `tools/crops.py` | The crops file: write it blank, read it back, check a box, cut it. |
+| `ranking/decodo.py` | Buying one Google results screenshot. Outside `tools/` because it reaches the network, which a test forbids there. |
 | `tools/verify.py` | The checks. |
 | `tools/verify_monthly-report.py` | Checks one produced deck on its own. A shim over `tools/verify.py`. |
-| `tests/` | The suite. Offline: nothing in it contacts DataForSEO or yellowslate.com. |
+| `tests/` | The suite. Offline: nothing in it contacts Decodo or yellowslate.com. |
 | `.claude/skills/monthly-report/SKILL.md` | The one command: start the run, explain the result. |
 | `.claude/skills/field-map/SKILL.md` | The front door: launches the agent below. |
 | `.claude/agents/field-map.md` | Writes one Client's field map, once, at onboarding. |
+| `.claude/agents/crop-ranking-screenshots.md` | Looks at this month's screenshots and decides each crop. Runs once per run. |
 | `memory/run-log.md` | What broke, what was skipped, what to do differently. |
 
 ## The two jobs, kept apart
 
-**The Monthly Run** is a script. It repeats, it must be identical every time, and no
-model takes part in it. The `monthly-report` skill starts it and explains what came back.
+**The Monthly Run** is a script, and it runs in two halves. `--fetch` buys this month's
+screenshots and writes a blank crops file. Then the `crop-ranking-screenshots` agent fills
+that file in. Then the same script runs again with `--crops <path>` and builds the decks.
+Every number either side of that is deterministic. The `monthly-report` skill drives all
+three steps and explains what came back.
 
-**Writing a field map** is the one job here that needs a model, because a hand-made deck
+**Writing a field map** is the other job here that needs a model, because a hand-made deck
 has to be understood before it can be edited. It happens once per Client, at onboarding,
 on the most capable model, and a human checks the first one. It is a separate agent so
 that it never runs as part of a Monthly Run.
+
+Both model steps are visual judgement about a picture. Neither produces a number.

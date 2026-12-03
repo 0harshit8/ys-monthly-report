@@ -15,16 +15,23 @@ Written for whoever or whatever checks a deck. Every rule here is checkable.
 ## Structure
 
 - The deck has one Campus Block per Campus, in the order the seed report had them.
-- Each Campus Block has exactly one Blog Ranking slide with exactly one Ranking
-  Screenshot.
+- Each Blog Ranking slide has exactly one Ranking Screenshot. A Campus Block may have
+  several Blog Ranking slides: the delivered Kairos report has seven, one per Reported
+  Keyword.
 - Each Placement slide has exactly one Placement Screenshot.
 - No slide is added or removed. The seed report decides the shape.
 
 ## Pictures
 
 - Every image in the deck was captured during this run. No image survives from the seed.
-- A Ranking Screenshot runs from the top of the Google results down to just past the
-  Yellow Slate result, cropped using DataForSEO's coordinates for that result.
+- A Ranking Screenshot runs from the top of the Google results page, with the logo and
+  the search box in frame, down to just past the place Yellow Slate is mentioned. Where
+  to cut is decided by looking at the picture, not by a rule (ADR 0017). The run refuses
+  a crop that starts more than 0.02 of the way in from the top-left corner.
+- Each Blog Ranking slide carries exactly two left-pointing arrows over its screenshot:
+  one at the search box, one at the Yellow Slate mention.
+- The Blog Ranking text beside it reads `Blog ranking for keyword: <keyword>` and then a
+  label in brackets, `AI Overview` or `After School's Website`. Never a position.
 - A Placement Screenshot is cropped to the part of the Yellow Slate page that shows the
   Campus, located by its slug in the page.
 - The PDF exported from the finished deck is under 25 MB, so it can be emailed as an

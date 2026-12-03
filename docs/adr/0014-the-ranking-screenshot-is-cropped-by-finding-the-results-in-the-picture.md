@@ -1,8 +1,15 @@
 ---
-status: accepted
+status: superseded by ADR-0015
 ---
 
 # The Ranking Screenshot is cropped by finding the results in the picture
+
+**Superseded 2026-12-02, not rejected: this works, and it is more machinery than the job
+needs.** It reads the picture to fix the rectangles' origin, then still takes each
+result's height from the rectangles. ADR 0015 reads the bottom edge out of the picture
+too and drops the rectangles entirely, which also drops the tie to one provider. The
+decision is kept as written because the consensus-offset method is the right answer if a
+provider's coordinates ever do share a pixel space with its screenshot.
 
 DataForSEO's rectangles say the right *height* for each result and the wrong *top*,
 because the coordinates and the screenshot are two separate renders of the page

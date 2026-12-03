@@ -8,13 +8,18 @@ Nothing in here raises. A deck it cannot make sense of comes back as a complaint
 that deck, because a Flagged Report kept for a person beats a run that stopped.
 """
 
-from tools import deck, master_report
+from tools import crops, deck, master_report
 
 
 def check(deck_path, seed_path, field_map, export_path):
     """Every complaint about this deck, in plain English. Empty means it passed."""
     flags = []
     for campus in field_map["campuses"]:
+        # The slides are checked first because they do not need the export. A Campus
+        # whose numbers cannot be read would otherwise have its pictures unchecked too.
+        flags.extend(
+            _check_rankings(deck_path, seed_path, campus.get("blog_rankings", []))
+        )
         try:
             expected = master_report.read_campus(
                 export_path, field_map["client"], campus["campus"]
@@ -24,6 +29,48 @@ def check(deck_path, seed_path, field_map, export_path):
             continue
         for field in campus["fields"]:
             flags.extend(_check_field(deck_path, seed_path, field, expected))
+    return flags
+
+
+def _check_rankings(deck_path, seed_path, rankings):
+    """Every complaint about this Campus Block's Blog Ranking slides.
+
+    The seed's own slides are read alongside the produced ones, because the thing most
+    worth catching is a slide that still carries last month's picture: it looks
+    finished, so nothing else would notice.
+    """
+    if not rankings:
+        return []
+    flags = []
+    produced = deck.read_rankings(deck_path, rankings)
+    seeded = deck.read_rankings(seed_path, rankings)
+    for ranking, now, before in zip(rankings, produced, seeded):
+        if now["problem"]:
+            flags.append(now["problem"])
+            continue
+        name = ranking["name"]
+        if now["pictures"] != 1:
+            flags.append(
+                f"the Blog Ranking slide for {name} carries {now['pictures']} "
+                "pictures, so it does not have exactly one Ranking Screenshot"
+            )
+        # A crop that worked while the arrows were never drawn would otherwise ship
+        # looking finished.
+        if now["arrows"] != 2:
+            flags.append(
+                f"the Blog Ranking slide for {name} carries {now['arrows']} arrows, "
+                "not the two a Ranking Screenshot is marked with"
+            )
+        if not before["problem"] and now["screenshot"] == before["screenshot"]:
+            flags.append(
+                f"the Ranking Screenshot for {name} is still the one from the seed"
+            )
+        label = now["values"].get("label")
+        if label not in crops.LABELS:
+            flags.append(
+                f"the Blog Ranking for {name} reads {label!r}, which is not "
+                f"{' or '.join(repr(one) for one in crops.LABELS)}"
+            )
     return flags
 
 

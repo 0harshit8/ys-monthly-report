@@ -114,8 +114,11 @@ instructions; the ADRs hold the reasoning.
 
 ### Shape of the run
 
-- The Monthly Run is a deterministic script, not a model (ADR 0003). Claude Code starts
-  it and reports on it. No model participates in producing a number or choosing a crop.
+- The Monthly Run is a deterministic script for every number (ADR 0003). Claude Code
+  starts it and reports on it. No model participates in producing a number. Choosing a
+  crop is the exception, and the only one inside a run: Claude looks at each Ranking
+  Screenshot and crops it, because a crop has no single correct value and two attempts
+  to write it as a rule failed against a delivered report (ADR 0017).
 - One run covers every Client. A single-Client run exists only as the redo path for a
   Monthly Report that failed review.
 - The run never sends anything. It ends at files on disk plus a printed summary.

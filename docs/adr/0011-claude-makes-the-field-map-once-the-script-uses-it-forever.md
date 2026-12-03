@@ -9,6 +9,11 @@ first time, and frozen. From then on the Monthly Run is a plain script reading t
 This sharpens ADR 0003 rather than contradicting it. The model does the one-off
 understanding. The run itself stays deterministic, with no model in it.
 
+**That last sentence stopped being true on 2026-12-02.** ADR 0017 puts one model step
+inside the run, cropping each Ranking Screenshot. It does not affect this decision: the
+field map is still made once per Client and frozen, and the run still reads it as a plain
+script. Only the claim about the run containing no model at all has changed.
+
 ## Considered Options
 
 Matching fields by the label text beside them every month was rejected as the primary

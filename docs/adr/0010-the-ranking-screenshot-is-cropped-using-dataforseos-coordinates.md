@@ -30,7 +30,7 @@ One real Reported Keyword, "Is kairos international school hyderabad good?", pos
 the standard queue with `calculate_rectangles` on, width 1920, height 1080 and
 `browser_screen_resolution_ratio` 1. The screenshot for that same task was then fetched
 with the same width and height and `browser_screen_scale_factor` 1. Task
-`11301500-3339-0066-0000-032eb7ab8d28`, results captured 2026-11-30 15:02 UTC.
+`11301500-3339-0066-0000-032eb7ab8d28`, results captured 2026-11-30 20:32 IST.
 
 **The scale is right. The vertical position is not.**
 

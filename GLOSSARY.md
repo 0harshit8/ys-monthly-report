@@ -78,13 +78,22 @@ Monthly Report is read from it, and the Monthly Run does not depend on it.
 _Avoid_: keyword tracker, rank sheet, master keyword list
 
 **Blog Ranking**:
-Where a Yellow Slate blog article itself sits in Google's results for a keyword,
-written in the Monthly Report as plain text such as "Top 1". The only part of the report
-that comes from Google rather than from the Master Report or Yellow Slate's own site.
-_Avoid_: SERP position, search rank
+How a Yellow Slate blog article appears in Google's results for a keyword, written in the
+Monthly Report as a label beside the keyword, not as a number: `( AI Overview )` when
+Yellow Slate is cited in Google's AI Overview, or `( After School's Website )` when the
+blog is the organic result below the school's own site. The only part of the report that
+comes from Google rather than from the Master Report or Yellow Slate's own site.
+_Avoid_: SERP position, search rank, "Top 1", any position number
+
+**crops file**:
+The file that carries one entry per Ranking Screenshot between the two halves of a
+Monthly Run: where to cut it, which label it gets, and where its two arrows point. Written
+blank by the fetch half, filled in by the `crop-ranking-screenshots` agent, read by the
+build half. Every number in it is a fraction of its picture, never a pixel.
+_Avoid_: crop manifest, crop config
 
 **Ranking Screenshot**:
 The picture of the Google results page that evidences a Blog Ranking, cropped to run from
-the search box down to the Yellow Slate result, with both marked by arrows. One per
-Campus Block.
+the search box down to the Yellow Slate mention, with both marked by arrows. One per
+Blog Ranking slide, so one per Reported Keyword.
 _Avoid_: SERP screenshot, Google screenshot

@@ -10,6 +10,9 @@ from pptx import Presentation
 TESTS = Path(__file__).resolve().parent
 REPO = TESTS.parent
 SEED_DECK = TESTS / "fixtures" / "seeds" / "kairos-international-school.pptx"
+# A genuine Decodo screenshot of a Google results page, saved during the ADR 0015
+# measurements. Nothing in the suite contacts Decodo; this stands in for it.
+RECORDED_SCREENSHOT = TESTS / "fixtures" / "screenshots" / "decodo-google-results.png"
 REAL_EXPORT = TESTS / "fixtures" / "master-reports" / "kairos-international-school.csv"
 FIELD_MAP = REPO / "context" / "field-maps" / "kairos-international-school.json"
 
@@ -73,8 +76,13 @@ def make_inputs(
     master_report=True,
     field_map_json=None,
     master_report_text=None,
+    blog_rankings=False,
 ):
-    """Build a folder of inputs for one Client, the way a person would lay them out."""
+    """Build a folder of inputs for one Client, the way a person would lay them out.
+
+    `blog_rankings` keeps the field map's seven Blog Ranking slides. It is off by
+    default so that a test about Lead numbers stays a test about Lead numbers.
+    """
     folders = Inputs(
         seeds=tmp_path / "seeds",
         master_reports=tmp_path / "master-reports",
@@ -94,7 +102,15 @@ def make_inputs(
             json.dumps(field_map_json), encoding="utf-8"
         )
     elif field_map:
-        shutil.copy(FIELD_MAP, folders.field_maps / f"{SLUG}.json")
+        import json
+
+        written = read_field_map()
+        if not blog_rankings:
+            for campus in written["campuses"]:
+                campus.pop("blog_rankings", None)
+        (folders.field_maps / f"{SLUG}.json").write_text(
+            json.dumps(written), encoding="utf-8"
+        )
     exports = folders.exports_for(month)
     exports.mkdir(parents=True, exist_ok=True)
     if master_report_text is not None:
@@ -153,6 +169,18 @@ def read_field_map():
     import json
 
     return json.loads(FIELD_MAP.read_text(encoding="utf-8"))
+
+
+def lead_field_map():
+    """The field map with its Blog Ranking slides left out.
+
+    A test about Lead numbers should stay a test about Lead numbers: without this it
+    would also carry every complaint about seven uncropped Ranking Screenshots.
+    """
+    field_map = read_field_map()
+    for campus in field_map["campuses"]:
+        campus.pop("blog_rankings", None)
+    return field_map
 
 
 def craft_deck(tmp_path, values, skip=(), name="crafted.pptx"):
@@ -225,3 +253,184 @@ def cell_text(deck_path, slide_number, shape_id, row, column):
         if shape.shape_id == shape_id:
             return shape.table.cell(row, column).text.strip()
     raise AssertionError(f"slide {slide_number} has no shape {shape_id}")
+
+
+def recorded_buy(keyword, geo, folder):
+    """Stand in for Decodo: save the recorded screenshot as if it had just been bought."""
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{keyword.lower().replace(' ', '-')[:40]}.png"
+    shutil.copy(RECORDED_SCREENSHOT, path)
+    return path
+
+
+def rankings_in(field_map=None):
+    """Every Blog Ranking entry in a field map, across all its Campuses."""
+    field_map = field_map or read_field_map()
+    return [
+        ranking
+        for campus in field_map["campuses"]
+        for ranking in campus.get("blog_rankings", [])
+    ]
+
+
+def seed_keywords():
+    """The Reported Keyword on each of the seed's Blog Ranking slides, in order."""
+    from tools import deck as deck_tools
+
+    return [
+        found["values"]["keyword"]
+        for found in deck_tools.read_rankings(SEED_DECK, rankings_in())
+    ]
+
+
+def write_crops(
+    path,
+    folder,
+    slug=SLUG,
+    month=MONTH,
+    label="AI Overview",
+    box=(0.0, 0.0, 1.0, 0.45),
+    arrows=(0.08, 0.85),
+    only=None,
+    found=True,
+    keyword=None,
+):
+    """A crops file filled in the way the crop agent fills one in."""
+    import json
+
+    left, top, right, bottom = box
+    search_box, mention = arrows
+    entries = []
+    for ranking, seeded in zip(rankings_in(), seed_keywords()):
+        if only is not None and ranking["name"] not in only:
+            continue
+        image = recorded_buy(ranking["name"], "Hyderabad,Telangana,India", folder)
+        entries.append(
+            {
+                "client": slug,
+                "ranking": ranking["name"],
+                "keyword": keyword or seeded,
+                "image": image.as_posix(),
+                "found": found,
+                "label": label,
+                "crop": {
+                    "left": left,
+                    "top": top,
+                    "right": right,
+                    "bottom": bottom,
+                },
+                "arrows": {"search_box": search_box, "mention": mention},
+            }
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"month": month, "screenshots": entries}, indent=2), encoding="utf-8"
+    )
+    return path
+
+
+def pictures_in(deck_path, rankings=None):
+    """The image bytes behind each Blog Ranking slide's Ranking Screenshot."""
+    from pptx import Presentation
+
+    presentation = Presentation(deck_path)
+    found = {}
+    for ranking in rankings or rankings_in():
+        slide = presentation.slides[ranking["slide"] - 1]
+        for shape in slide.shapes:
+            if shape.shape_id == ranking["screenshot_shape_id"]:
+                found[ranking["name"]] = shape.image.blob
+    return found
+
+
+def ranking_text_in(deck_path, ranking):
+    """The Blog Ranking line as it reads on the slide."""
+    from pptx import Presentation
+
+    presentation = Presentation(deck_path)
+    for shape in presentation.slides[ranking["slide"] - 1].shapes:
+        if shape.shape_id == ranking["shape_id"]:
+            return shape.text_frame.paragraphs[ranking["paragraph"]].text.strip()
+    raise AssertionError(f"slide {ranking['slide']} has no shape {ranking['shape_id']}")
+
+
+def arrows_in(deck_path, ranking):
+    """Each arrow's centre on a Blog Ranking slide, as a fraction of the picture."""
+    from pptx import Presentation
+
+    presentation = Presentation(deck_path)
+    slide = presentation.slides[ranking["slide"] - 1]
+    shapes = {shape.shape_id: shape for shape in slide.shapes}
+    picture = shapes[ranking["screenshot_shape_id"]]
+    return sorted(
+        (shapes[shape_id].top + shapes[shape_id].height / 2 - picture.top)
+        / picture.height
+        for shape_id in ranking["arrow_shape_ids"]
+    )
+
+
+def craft_ranking_deck(tmp_path, label="AI Overview", skip=(), name="rankings.pptx"):
+    """Copy the seed and give its Blog Ranking slides this month's text and pictures.
+
+    The seam-two equivalent of `craft_deck`: a ranking named in `skip` is left holding
+    the seed's picture, which is what a run that failed to crop it leaves behind.
+    """
+    from tools import crops as crop_tools
+    from tools import deck as deck_tools
+
+    out = deck_tools.copy_seed(SEED_DECK, tmp_path / name)
+    image = RECORDED_SCREENSHOT.read_bytes()
+    writes, placements = [], []
+    for ranking in rankings_in():
+        crop = crop_tools.Crop(
+            image=RECORDED_SCREENSHOT,
+            keyword="a keyword",
+            label=label,
+            left=0.0,
+            top=0.0,
+            right=1.0,
+            bottom=0.45,
+            search_box_arrow=0.08,
+            mention_arrow=0.85,
+        )
+        writes.append((ranking, {"keyword": "a keyword", "label": label}))
+        if ranking["name"] not in skip:
+            placements.append((ranking, crop_tools.cut(image, crop), crop))
+    deck_tools.write_fields(out, writes)
+    deck_tools.place_ranking_screenshots(out, placements)
+    return out
+
+
+def relabel_ranking(deck_path, ranking, label):
+    """Write a different Blog Ranking label, as a wrong run or a person would."""
+    from tools import deck as deck_tools
+
+    deck_tools.write_fields(
+        deck_path, [(ranking, {"keyword": "a keyword", "label": label})]
+    )
+
+
+def drop_arrow(deck_path, ranking):
+    """Take one of a Blog Ranking slide's two arrows away."""
+    from pptx import Presentation
+
+    presentation = Presentation(deck_path)
+    slide = presentation.slides[ranking["slide"] - 1]
+    for shape in slide.shapes:
+        if shape.shape_id == ranking["arrow_shape_ids"][0]:
+            shape._element.getparent().remove(shape._element)
+            break
+    presentation.save(deck_path)
+
+
+def add_picture(deck_path, ranking):
+    """Put a second picture on a Blog Ranking slide."""
+    from pptx import Presentation
+    from pptx.util import Emu
+
+    presentation = Presentation(deck_path)
+    slide = presentation.slides[ranking["slide"] - 1]
+    slide.shapes.add_picture(
+        str(RECORDED_SCREENSHOT), Emu(0), Emu(0), Emu(914400), Emu(914400)
+    )
+    presentation.save(deck_path)

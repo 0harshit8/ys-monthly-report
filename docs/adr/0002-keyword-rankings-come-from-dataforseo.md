@@ -1,8 +1,14 @@
 ---
-status: accepted
+status: superseded by ADR-0016
 ---
 
 # Ranking Screenshots come from DataForSEO, Placement Screenshots are captured by us
+
+**Superseded 2026-12-02. The provider changed, the shape of the decision did not.**
+DataForSEO could not see yellowslate.com results that a real browser sees, so Google
+results are bought from Decodo instead (ADR 0016). Everything below about *why* the run
+buys Google results rather than fetching them, and about Placement Screenshots being
+captured by the pipeline, is still the decision in force.
 
 A Monthly Report contains two kinds of picture, and they come from different places.
 A Placement Screenshot is a Yellow Slate page, so the pipeline opens the URL itself and

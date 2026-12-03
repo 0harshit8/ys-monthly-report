@@ -7,13 +7,18 @@ Every way a field map can fail to match its deck raises `FieldMapProblem`, so a 
 flags or skips one Client instead of stopping a run of sixty.
 """
 
+import hashlib
+import io
 import re
 import shutil
 
 from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 
 DIGITS = re.compile(r"-?\d[\d,]*")
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
+SPLIT_PLACEHOLDER = re.compile(r"(\{\w+\})")
+WHITESPACE = re.compile(r"\s+")
 
 
 class FieldMapProblem(Exception):
@@ -76,6 +81,141 @@ def write_fields(deck_path, writes):
         else:
             _set_text(_paragraph(shape, field), field["template"].format(**wanted))
     deck.save(deck_path)
+
+
+def place_ranking_screenshots(deck_path, placements):
+    """Put this month's cropped pictures and arrows onto the Blog Ranking slides.
+
+    `placements` is a sequence of (ranking, image_bytes, look) triples. The deck is
+    opened and saved once for all of them. The seed's own two arrows are moved rather
+    than replaced, so they keep the shape, size and colour the Client is used to; only
+    their height on the slide is this month's.
+
+    Returns one complaint per slide it could not place, and places the rest. A field map
+    that has lost one arrow would otherwise cost the Client every other slide too.
+    """
+    deck = Presentation(deck_path)
+    problems = []
+    for ranking, image, decided in placements:
+        try:
+            slide = _slide(deck, ranking)
+            picture = _picture(slide, ranking)
+            _set_image(slide, picture, image)
+            _point_arrows(slide, ranking, picture, decided.arrows)
+        except FieldMapProblem as problem:
+            problems.append(str(problem))
+    deck.save(deck_path)
+    return problems
+
+
+def read_rankings(deck_path, rankings):
+    """What a deck holds for each Blog Ranking slide: its text, its picture, its arrows.
+
+    One dict per ranking, in the order given. A ranking the field map cannot find in
+    this deck comes back as a `problem` rather than raising, because a Flagged Report
+    kept for a person beats a run that stopped.
+    """
+    deck = Presentation(deck_path)
+    found = []
+    for ranking in rankings:
+        try:
+            slide = _slide(deck, ranking)
+            picture = _picture(slide, ranking)
+            found.append(
+                {
+                    "problem": None,
+                    "values": _read_template(
+                        ranking["template"],
+                        _paragraph(_find_shape(deck, ranking), ranking).text.strip(),
+                        ranking,
+                    ),
+                    "screenshot": hashlib.sha256(picture.image.blob).hexdigest(),
+                    "pictures": sum(
+                        shape.shape_type == MSO_SHAPE_TYPE.PICTURE
+                        for shape in slide.shapes
+                    ),
+                    "arrows": sum(_is_left_arrow(shape) for shape in slide.shapes),
+                }
+            )
+        except FieldMapProblem as problem:
+            found.append({"problem": str(problem)})
+    return found
+
+
+def _is_left_arrow(shape):
+    if shape.shape_type != MSO_SHAPE_TYPE.AUTO_SHAPE:
+        return False
+    try:
+        return shape.auto_shape_type == MSO_SHAPE.LEFT_ARROW
+    except (NotImplementedError, ValueError):
+        return False
+
+
+def _set_image(slide, picture, image):
+    """Swap the bytes behind a picture, keeping its box, its id and its z-order.
+
+    The old image's relationship is dropped, or last month's screenshot would stay in
+    the file: invisible, but counted against the 25 MB a Client's PDF may weigh.
+    """
+    was = picture._element.blipFill.blip.rEmbed
+    _, now = slide.part.get_or_add_image_part(io.BytesIO(image))
+    picture._element.blipFill.blip.rEmbed = now
+    if was != now:
+        slide.part.drop_rel(was)
+
+
+def _point_arrows(slide, ranking, picture, heights):
+    """Move the slide's two arrows to the heights this month's picture puts them at.
+
+    The arrows are matched to the heights by the order they already sit in, so the
+    upper one stays the upper one. Nothing about them is constant across slides, so
+    neither their x nor their size is touched.
+    """
+    if "arrow_shape_ids" not in ranking:
+        raise FieldMapProblem(
+            f"{ranking['name']} says nothing about the two arrows on slide "
+            f"{ranking['slide']}, so they cannot be pointed at this month's picture"
+        )
+    arrows = sorted(
+        (_arrow(slide, ranking, shape_id) for shape_id in ranking["arrow_shape_ids"]),
+        key=lambda shape: shape.top,
+    )
+    for arrow, height in zip(arrows, sorted(heights)):
+        wanted = picture.top + int(height * picture.height) - arrow.height // 2
+        lowest = picture.top + picture.height - arrow.height
+        arrow.top = max(picture.top, min(wanted, lowest))
+
+
+def _arrow(slide, ranking, shape_id):
+    for shape in slide.shapes:
+        if shape.shape_id == shape_id:
+            return shape
+    raise FieldMapProblem(
+        f"slide {ranking['slide']} has no arrow {shape_id} for {ranking['name']}"
+    )
+
+
+def _picture(slide, ranking):
+    for shape in slide.shapes:
+        if shape.shape_id == ranking["screenshot_shape_id"]:
+            if shape.shape_type != MSO_SHAPE_TYPE.PICTURE:
+                raise FieldMapProblem(
+                    f"{ranking['name']} points at shape "
+                    f"{ranking['screenshot_shape_id']} on slide {ranking['slide']} for "
+                    "its Ranking Screenshot, which is not a picture"
+                )
+            return shape
+    raise FieldMapProblem(
+        f"slide {ranking['slide']} has no shape {ranking['screenshot_shape_id']} for "
+        f"the Ranking Screenshot of {ranking['name']}"
+    )
+
+
+def _slide(deck, field):
+    slide_number = field["slide"]
+    if not 1 <= slide_number <= len(deck.slides):
+        raise FieldMapProblem(f"the deck has no slide {slide_number}")
+    return deck.slides[slide_number - 1]
 
 
 def _values_for(field, values):
@@ -159,6 +299,41 @@ def _keep_padding(original, written):
     return original[: match.start()] + written + original[match.end() :]
 
 
+def _pattern_for(template):
+    """The template as a pattern, forgiving about how much whitespace sits where.
+
+    A hand-made deck spaces its brackets differently on every slide — `( AI Overview )`
+    on one, `(AI Overview )` on the next — and that is not drift worth flagging. The
+    words and their order still have to match exactly.
+    """
+    parts = []
+    for chunk in SPLIT_PLACEHOLDER.split(template):
+        placeholder = PLACEHOLDER.fullmatch(chunk)
+        if placeholder:
+            parts.append(f"(?P<{placeholder.group(1)}>.*?)")
+        else:
+            parts.append(_spacing(chunk))
+    return r"\s*" + "".join(parts) + r"\s*"
+
+
+def _spacing(literal):
+    """One literal chunk of a template, loose about spaces only where a deck varies.
+
+    Beside a bracket the space is optional, which is the drift that is not worth
+    flagging. Between two words it stays required, or the pattern would also match a
+    deck that ran the sentence together.
+    """
+    parts, last = [], 0
+    for gap in WHITESPACE.finditer(literal):
+        parts.append(re.escape(literal[last : gap.start()]))
+        before = literal[gap.start() - 1] if gap.start() else ""
+        after = literal[gap.end()] if gap.end() < len(literal) else ""
+        parts.append(r"\s+" if before.isalnum() and after.isalnum() else r"\s*")
+        last = gap.end()
+    parts.append(re.escape(literal[last:]))
+    return "".join(parts)
+
+
 def _read_template(template, text, field):
     """Pull the values back out of a sentence the template describes."""
     names = PLACEHOLDER.findall(template)
@@ -167,12 +342,7 @@ def _read_template(template, text, field):
             f"{field['name']} uses the same placeholder twice in {template!r}, so the "
             "values cannot be told apart"
         )
-    pattern = re.escape(template)
-    for name in names:
-        pattern = pattern.replace(
-            re.escape("{" + name + "}"), r"(?P<" + name + r">.*?)", 1
-        )
-    match = re.fullmatch(pattern, text)
+    match = re.fullmatch(_pattern_for(template), text)
     if not match:
         raise FieldMapProblem(
             f"{field['name']} no longer reads as {template!r}, the deck says {text!r}"

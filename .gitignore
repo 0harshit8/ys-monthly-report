@@ -6,12 +6,25 @@ __pycache__/
 # but the decks themselves are not source and some run to tens of megabytes.
 monthly-report/output/
 
-# DataForSEO credentials. Never committed.
+# API credentials. Never committed. Decodo's token is not here at all: it is a Windows
+# user-scope environment variable, DECODO_AUTH_TOKEN (ADR 0016).
 .env
 
-# Images and JSON from the one-off rectangle/screenshot experiment (issue 02).
-# The one proof crop is kept: it is the evidence for rejecting ADR 0010, and without it
-# a reviewer would need credentials and another paid call to see what was found.
+# The saved Google pages from the issue 02 experiment, and the local OCR cache beside
+# them. They stay on disk because crop-by-ocr.py re-checks ADR 0015 against them offline,
+# but they are pictures, not source. The DataForSEO responses that used to sit here are
+# deleted (ADR 0016). The proof crops below are committed: they are the evidence for
+# rejecting ADR 0010, and a reviewer would otherwise need a paid call to see it.
 .scratch/monthly-report-pipeline/rectangle-check/*
 !.scratch/monthly-report-pipeline/rectangle-check/proof-at-claimed-rect.png
 !.scratch/monthly-report-pipeline/rectangle-check/fallback-crop.png
+# The ADR 0015 crop and a close-up of where it cut. Same reasoning: this is the evidence
+# for cropping without any provider's coordinates, on the one page where Yellow Slate
+# actually ranks, and that page cannot be fetched again for free.
+!.scratch/monthly-report-pipeline/rectangle-check/ocr-only-crop.png
+!.scratch/monthly-report-pipeline/rectangle-check/ocr-only-crop-boundary.png
+
+# The model comparison for ADR 0017: nine screenshots scored against the delivered
+# crops, on haiku, sonnet and opus. The numbers are written up in the ADR and the
+# ticket; the raw answers and the test images stay on disk but are not source.
+.scratch/monthly-report-pipeline/crop-model-check/

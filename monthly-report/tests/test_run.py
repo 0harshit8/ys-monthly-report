@@ -1,20 +1,30 @@
 """Seam one: the whole run. Point it at a folder of inputs, assert on what comes out."""
 
+import json
 import shutil
+from pathlib import Path
 from datetime import date
 
 from tests.conftest import (
     CLIENT,
+    MONTH,
     REAL_EXPORT,
+    RECORDED_SCREENSHOT,
     REPO,
     SLUG,
+    arrows_in,
     cell_text,
     digest,
     layout_of,
     lead_sentence_in,
     make_inputs,
+    pictures_in,
+    rankings_in,
+    ranking_text_in,
     read_field_map,
+    recorded_buy,
     total_leads_in,
+    write_crops,
 )
 from tools import monthly_report
 
@@ -75,7 +85,7 @@ def test_a_deck_that_fails_a_check_is_kept_and_named_in_the_summary(tmp_path, ca
     assert "flagged" in printed and "total_leads is blank" in printed
 
 
-def test_the_summary_names_the_client_and_says_the_images_are_still_the_seeds(
+def test_the_summary_names_the_client_and_counts_the_screenshots_placed(
     tmp_path, capsys
 ):
     folders = make_inputs(tmp_path)
@@ -85,7 +95,7 @@ def test_the_summary_names_the_client_and_says_the_images_are_still_the_seeds(
     printed = capsys.readouterr().out
     assert f"{CLIENT}: done, no flags" in printed
     assert "1 Client in, 1 done, 0 flagged, 0 skipped" in printed
-    assert "No screenshots were taken" in printed
+    assert "0 Ranking Screenshots placed" in printed
 
 
 def test_the_run_appends_one_row_to_the_run_log(tmp_path):
@@ -110,7 +120,7 @@ def test_a_client_with_no_master_report_is_skipped_and_named(tmp_path, capsys):
     assert "0 done, 0 flagged, 1 skipped" in printed
 
 
-def test_nothing_in_the_run_can_reach_dataforseo_or_the_yellow_slate_site():
+def test_nothing_in_the_run_can_reach_the_network_at_all():
     """No network client exists yet, so no test can contact one by accident."""
     sources = "\n".join(
         path.read_text(encoding="utf-8") for path in (REPO / "tools").glob("*.py")
@@ -214,3 +224,225 @@ def test_last_months_export_is_not_used_for_this_month(tmp_path, capsys):
     assert f"{CLIENT}: skipped" in printed and "no Master Report" in printed
     assert "2026-11" in printed, "the summary says which month it looked in"
     assert not folders.produced_deck(month="2026-11").exists()
+
+
+# --- The Ranking Screenshots -------------------------------------------------
+#
+# The crop itself is not in this suite and cannot be: Claude decides it by looking at
+# the picture (ADR 0017), and two looks at one screenshot need not cut at the same
+# pixel. What is tested is everything around the crop.
+
+
+def build(tmp_path, folders, **crops):
+    """Run the build half against a crops file filled in as the agent fills one in."""
+    path = write_crops(tmp_path / "crops.json", tmp_path / "shots", **crops)
+    return monthly_report.main(folders.argv() + ["--crops", str(path)])
+
+
+def test_the_fetch_half_buys_one_screenshot_per_reported_keyword(tmp_path, capsys):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    asked = []
+
+    def buy(keyword, geo, folder):
+        asked.append((keyword, geo))
+        return recorded_buy(keyword, geo, folder)
+
+    monthly_report.main(folders.argv() + ["--fetch"], buy=buy)
+
+    keywords = [keyword for keyword, _ in asked]
+    assert len(keywords) == 7, "one per Blog Ranking slide in the seed deck"
+    assert "Kairos International School admission" in keywords
+    assert {geo for _, geo in asked} == {"Hyderabad,Telangana,India"}, (
+        "searched from the Campus's own city"
+    )
+    assert "7 Ranking Screenshots waiting to be cropped" in capsys.readouterr().out
+
+
+def test_the_fetch_half_writes_a_crops_file_with_one_blank_entry_per_keyword(tmp_path):
+    import json
+
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    crops_path = tmp_path / "crops.json"
+
+    monthly_report.main(
+        folders.argv() + ["--fetch", "--crops", str(crops_path)], buy=recorded_buy
+    )
+
+    body = json.loads(crops_path.read_text(encoding="utf-8"))
+    assert len(body["screenshots"]) == 7
+    first = body["screenshots"][0]
+    assert first["found"] is None and first["label"] is None
+    assert Path(first["image"]).exists(), "the screenshot is downloaded, never linked to"
+
+
+def test_the_reported_keyword_is_read_from_the_seed_and_never_changed(tmp_path):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    build(tmp_path, folders)
+
+    deck = folders.produced_deck()
+    admission = next(r for r in rankings_in() if r["name"] == "blog_ranking_admission")
+    assert ranking_text_in(deck, admission) == (
+        "Blog ranking for keyword: Kairos International School admission "
+        "( AI Overview )"
+    )
+
+
+def test_the_blog_ranking_reads_as_a_label_never_a_position(tmp_path):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    build(tmp_path, folders, label="After School's Website")
+
+    deck = folders.produced_deck()
+    for ranking in rankings_in():
+        text = ranking_text_in(deck, ranking)
+        assert text.endswith("( After School's Website )")
+        assert "Top 1" not in text and "Top)" not in text
+
+
+def test_the_cropped_image_replaces_the_seeds_ranking_screenshot(tmp_path):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    seeded = pictures_in(folders.seeds / f"{SLUG}.pptx")
+
+    build(tmp_path, folders)
+
+    produced = pictures_in(folders.produced_deck())
+    assert len(produced) == 7
+    for name, image in produced.items():
+        assert image != seeded[name], f"{name} still shows the seed's picture"
+        assert image != RECORDED_SCREENSHOT.read_bytes(), "the picture is cropped"
+
+
+def test_every_blog_ranking_slide_keeps_exactly_two_arrows(tmp_path):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    build(tmp_path, folders)
+
+    for ranking in rankings_in():
+        assert len(arrows_in(folders.produced_deck(), ranking)) == 2
+
+
+def test_the_arrows_move_to_the_heights_the_crop_decided(tmp_path):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    build(tmp_path, folders, arrows=(0.10, 0.70))
+
+    for ranking in rankings_in():
+        upper, lower = arrows_in(folders.produced_deck(), ranking)
+        assert abs(upper - 0.10) < 0.03, "the search box arrow"
+        assert abs(lower - 0.70) < 0.03, "the Yellow Slate arrow"
+
+
+def test_a_keyword_claude_could_not_find_yellow_slate_in_is_flagged_not_cropped(
+    tmp_path, capsys
+):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    seeded = pictures_in(folders.seeds / f"{SLUG}.pptx")
+
+    build(tmp_path, folders, only={"blog_ranking_fee"})
+
+    printed = capsys.readouterr().out
+    assert "flagged" in printed and "was not cropped" in printed
+    produced = pictures_in(folders.produced_deck())
+    assert produced["blog_ranking_fee"] != seeded["blog_ranking_fee"]
+    assert produced["blog_ranking_reviews"] == seeded["blog_ranking_reviews"], (
+        "an uncropped keyword keeps the seed's picture rather than getting a wrong one"
+    )
+    assert "1 Ranking Screenshot placed" in printed
+
+
+def test_a_crop_outside_the_picture_flags_that_keyword_and_the_run_carries_on(
+    tmp_path, capsys
+):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    assert build(tmp_path, folders, box=(0.0, 0.0, 1.4, 0.5)) == 0
+
+    printed = capsys.readouterr().out
+    assert "unusable" in printed and "outside the picture" in printed
+    assert "0 Ranking Screenshots placed" in printed
+
+
+def test_a_crop_that_cuts_off_the_google_logo_is_refused(tmp_path, capsys):
+    """Every hand-made crop starts at the page's top-left corner."""
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    build(tmp_path, folders, box=(0.10, 0.0, 1.0, 0.5))
+
+    assert "top-left corner" in capsys.readouterr().out
+
+
+def test_the_produced_deck_keeps_the_seeds_layout_apart_from_the_arrows(tmp_path):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    build(tmp_path, folders)
+
+    moved = {
+        shape_id
+        for ranking in rankings_in()
+        for shape_id in ranking["arrow_shape_ids"]
+    }
+    before = layout_of(folders.seeds / f"{SLUG}.pptx")
+    after = layout_of(folders.produced_deck())
+    assert before[:2] == after[:2], "the slide size"
+    for seed_slide, made_slide in zip(before[2], after[2]):
+        assert [s for s in seed_slide if s[0] not in moved] == [
+            s for s in made_slide if s[0] not in moved
+        ]
+
+
+def test_a_keyword_swapped_between_the_two_halves_is_flagged_not_cropped(
+    tmp_path, capsys
+):
+    """A crop belongs to the keyword it was decided for, not to the slide.
+
+    The screenshots are bought in the first half and the decks built in the second. If
+    a person swaps a Reported Keyword in between, the saved picture is of the old
+    search, and placing it would put the wrong page on the slide and say nothing.
+    """
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    seeded = pictures_in(folders.seeds / f"{SLUG}.pptx")
+
+    assert build(tmp_path, folders, keyword="something nobody asked about") == 0
+
+    printed = capsys.readouterr().out
+    assert "does not match" in printed
+    assert "0 Ranking Screenshots placed" in printed
+    assert pictures_in(folders.produced_deck()) == seeded
+
+
+def test_the_build_half_finds_the_crops_file_the_fetch_half_wrote(tmp_path, capsys):
+    """Nothing has to repeat a path the script chose for itself."""
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    monthly_report.main(folders.argv() + ["--fetch"], buy=recorded_buy)
+    written = folders.output / MONTH / "crops.json"
+    body = json.loads(written.read_text(encoding="utf-8"))
+    for entry in body["screenshots"]:
+        entry.update(
+            found=True,
+            label="AI Overview",
+            crop={"left": 0.0, "top": 0.0, "right": 1.0, "bottom": 0.45},
+            arrows={"search_box": 0.08, "mention": 0.85},
+        )
+    written.write_text(json.dumps(body), encoding="utf-8")
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    assert "7 Ranking Screenshots placed" in capsys.readouterr().out
+
+
+def test_a_field_map_that_lost_an_arrow_costs_one_slide_not_the_client(
+    tmp_path, capsys
+):
+    """Six good slides beat none. The seventh is flagged for a person."""
+    field_map = read_field_map()
+    rankings = field_map["campuses"][0]["blog_rankings"]
+    rankings[0]["arrow_shape_ids"] = [rankings[0]["arrow_shape_ids"][0], 9999]
+    folders = make_inputs(tmp_path, blog_rankings=True, field_map_json=field_map)
+
+    assert build(tmp_path, folders) == 0
+
+    printed = capsys.readouterr().out
+    assert "has no arrow 9999" in printed
+    assert "6 Ranking Screenshots placed" in printed
+    assert folders.produced_deck().exists(), "the other six slides are still worth having"
