@@ -30,3 +30,39 @@ Client's map is trusted.
       change to the run
 - [ ] Tests confirm the run refuses to produce a Monthly Report for a Client with no
       field map, and names it in the summary
+
+## Comments
+
+**2026-12-06, the seed Monthly Reports are on disk.** 78 real decks, extracted from the
+two archives the team exported from Drive, renamed to slugs and sorted by the month each
+sat in: `monthly-report/seeds/2026-09/` (39 Clients), `2026-10/` (35) and `2026-11/` (3).
+539 MB, gitignored, with a README beside them saying where they came from and how the
+slugs were made. CGR Academy's Quarterly Report is parked in
+`seeds/not-a-monthly-report/`: out of scope, and its slug would have collided.
+
+This is the input this ticket needs. The slug is the file name and also the field map's
+name; the Client's real name still has to come from the map and match the `School Name`
+column of that Client's Master Report, because several decks were named short by hand
+(`manchester`, `suchitra`, `akshara`, `sagebrook`, `acumen`, `knowledgeum`, `tsus`).
+
+**The one field map that exists does not fit either real Kairos deck.** The committed
+`kairos-international-school.json` was written against
+`tests/fixtures/seeds/kairos-international-school.pptx`, which is 21 slides. It is
+byte-identical to a copy in `D:/Agentic Workflows/N8N Automations/Yellow Slate Deck
+Automation/`, and it is **not** the September or the October Kairos report: both of those
+are 20 slides, with no `Interview: 1` slide, and different figures (Qualified 29, 28
+blogs in October against the fixture's 18 and 26). Checked field by field against both:
+`total_leads` reads (96 in September, 116 in October) and the other eleven mapped fields
+fail — the ranking slides sit one slide earlier, shape ids differ throughout, and there is
+no slide 21 at all. So a real run would skip Kairos and name it, which is the designed
+behaviour, but issue 01's box "the run reads a real seed `.pptx` taken from the October
+reports" is not true of the fixture that shipped.
+
+**Campus Blocks are not uniform, even inside one Client.** Global Edge School's October
+report is 47 slides across four Campuses — Kokapet, KPHB/Kukatpally, Vasanthnagar,
+Madhapur — and Vasanthnagar has **no Lead Generation slide at all**: it goes straight from
+its title slide to Visibility. `GLOSSARY.md` says a Campus Block's "shape is fixed; only
+the number of Placement slides inside it varies". That is wrong against the real deck, and
+a map writer that assumes a Lead slide per Campus will either guess or fail. Each of these
+four blocks carries one Blog Ranking slide and three Placement slides, where Kairos
+carries seven and three.

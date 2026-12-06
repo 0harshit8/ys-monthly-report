@@ -2,6 +2,12 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# The real Monthly Reports a run starts from, one folder per month (ADR 0006). Sixty
+# Clients' actual decks, 539 MB of them, and not source: they are an input a person puts
+# on disk, like the Master Report exports. The README beside them is source.
+monthly-report/seeds/*
+!monthly-report/seeds/README.md
+
 # Produced Monthly Reports. The month's output folder says which Clients are finished,
 # but the decks themselves are not source and some run to tens of megabytes.
 monthly-report/output/
