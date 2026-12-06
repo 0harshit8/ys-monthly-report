@@ -22,6 +22,15 @@ class MasterReportProblem(Exception):
     """The Master Report cannot be read, or has nothing for this Campus."""
 
 
+class CampusMissing(MasterReportProblem):
+    """The export reads, but carries no row for this one Campus.
+
+    Apart from its parent because the two mean different things to a run: an export
+    that cannot be read costs the whole Client, while one Campus without a row costs
+    that Campus's numbers and flags the Monthly Report for a person.
+    """
+
+
 def read_campus(path, client, campus):
     """The Lead figures for one Campus, as the export wrote them.
 
@@ -51,7 +60,30 @@ def read_campus(path, client, campus):
         if _text(row[CLIENT_COLUMN]) == client and _text(row[CAMPUS_COLUMN]) == campus:
             return {name: _text(row[column]) for name, column in LEAD_COLUMNS.items()}
 
-    raise MasterReportProblem(f"{path.name} has no row for {client} in {campus}")
+    raise CampusMissing(f"{path.name} has no row for {client} in {campus}")
+
+
+def campuses(path, client):
+    """Every Campus this export carries a row for, for one Client, in the file's order.
+
+    What the CRM thinks this Client has. The deck decides what is reported on, so a
+    Campus in here that the deck has no Campus Block for is news for the summary, not
+    a reason to touch the deck (ADR 0006).
+    """
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as handle:
+            rows = list(csv.DictReader(handle))
+    except OSError as problem:
+        raise MasterReportProblem(f"{path.name} cannot be read: {problem}") from problem
+
+    found = []
+    for row in rows:
+        if _text(row.get(CLIENT_COLUMN)) != client:
+            continue
+        campus = _text(row.get(CAMPUS_COLUMN))
+        if campus and campus not in found:
+            found.append(campus)
+    return found
 
 
 def _text(value):

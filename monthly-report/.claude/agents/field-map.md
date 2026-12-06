@@ -37,6 +37,12 @@ the order the deck has them, record:
 - For each Placement slide: the keyword, the Yellow Slate URL, and where its Placement
   Screenshot sits
 
+Give every Blog Ranking and every Placement slide a **name no other slide in that
+Client's file uses**, Campus Blocks included: a Campus's name in the name is the easy
+way, as in `blog_placement_gachibowli`. The run saves each screenshot under that name
+and looks it up by it, so two Campuses sharing one would put one Campus's picture on
+the other's slide. A run that finds a repeat skips that Client and says so.
+
 For every mapped value also record **the label text sitting beside it**. The run compares
 that label each month and flags the deck if it has changed, which is the only guard
 against a map drifting after someone edits a deck by hand.

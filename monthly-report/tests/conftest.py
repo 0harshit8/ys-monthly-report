@@ -1,7 +1,10 @@
 """Helpers shared by the tests: building a folder of inputs, and reading a produced deck."""
 
+import copy
 import csv
+import re
 import shutil
+import zipfile
 
 import pytest
 from dataclasses import dataclass
@@ -29,6 +32,13 @@ KAIROS_SLUG = "kairos-international-school-financial-district"
 CAMPUS = "Financial District"
 SLUG = "kairos-international-school"
 MONTH = "2026-11"
+
+# The second Campus of the two-Campus deck below. Global Edge School is the real
+# worked example, 47 slides across several Campuses, and its October report is not in
+# this repo: `two_campus_seed` builds a stand-in out of the Kairos one instead.
+SECOND_CAMPUS = "Gachibowli"
+SECOND_SLUG = "kairos-international-school-gachibowli"
+SEED_SLIDES = 21
 
 # Named here as well as in tools/master_report.py, on purpose: the tests say which
 # columns the real CRM export carries, so a change to the reader cannot quietly agree
@@ -104,6 +114,8 @@ def make_inputs(
     master_report=True,
     field_map_json=None,
     master_report_text=None,
+    master_report_rows=None,
+    seed_deck=SEED_DECK,
     blog_rankings=False,
     placements=False,
 ):
@@ -124,7 +136,7 @@ def make_inputs(
         folder.mkdir(parents=True, exist_ok=True)
 
     if seed:
-        shutil.copy(SEED_DECK, folders.seeds / f"{SLUG}.pptx")
+        shutil.copy(seed_deck, folders.seeds / f"{SLUG}.pptx")
     if field_map_json is not None:
         import json
 
@@ -147,6 +159,8 @@ def make_inputs(
     exports.mkdir(parents=True, exist_ok=True)
     if master_report_text is not None:
         (exports / f"{SLUG}.csv").write_text(master_report_text, encoding="utf-8")
+    elif master_report_rows is not None:
+        write_master_report_rows(exports / f"{SLUG}.csv", master_report_rows)
     elif master_report:
         write_master_report(
             exports / f"{SLUG}.csv",
@@ -162,39 +176,50 @@ def make_inputs(
 
 
 def write_master_report(path, client=CLIENT, campus=CAMPUS, **numbers):
-    """Write an export shaped like the real CRM one, with chosen Lead figures.
+    """Write an export shaped like the real CRM one, with chosen Lead figures."""
+    write_master_report_rows(path, [dict(campus=campus, **numbers)], client=client)
+
+
+def write_master_report_rows(path, rows, client=CLIENT):
+    """Write an export with one row per Campus, the way the real CRM exports one.
 
     All 33 columns of the real export, so a synthetic case is the same shape as the
-    genuine one; only the five the run reads are changed.
+    genuine one; only the five the run reads are changed. Each row is a dict of a
+    `campus` and whichever Lead figures that Campus should carry.
     """
     with open(REAL_EXPORT, newline="", encoding="utf-8-sig") as handle:
-        row = next(csv.DictReader(handle))
-    row[CLIENT_COLUMN] = client
-    row[CAMPUS_COLUMN] = campus
-    for name, value in numbers.items():
-        row[LEAD_COLUMNS[name]] = value
+        template = next(csv.DictReader(handle))
+    written = []
+    for numbers in rows:
+        row = dict(template)
+        row[CLIENT_COLUMN] = client
+        row[CAMPUS_COLUMN] = numbers["campus"]
+        for name, value in numbers.items():
+            if name != "campus":
+                row[LEAD_COLUMNS[name]] = value
+        written.append(row)
     with open(path, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(row))
+        writer = csv.DictWriter(handle, fieldnames=list(template))
         writer.writeheader()
-        writer.writerow(row)
+        writer.writerows(written)
 
 
-def total_leads_in(deck_path):
+def total_leads_in(deck_path, slide_number=3):
     """The Total Leads figure as it appears in the deck's table on slide 3."""
     deck = Presentation(deck_path)
-    for shape in deck.slides[2].shapes:
+    for shape in deck.slides[slide_number - 1].shapes:
         if shape.shape_id == 67:
             return shape.table.cell(1, 2).text.strip()
-    raise AssertionError("the Total Leads table is not on slide 3")
+    raise AssertionError(f"the Total Leads table is not on slide {slide_number}")
 
 
-def lead_sentence_in(deck_path):
+def lead_sentence_in(deck_path, slide_number=3):
     """The 'We have N Qualified Lead and N New Leads' line as it appears in the deck."""
     deck = Presentation(deck_path)
-    for shape in deck.slides[2].shapes:
+    for shape in deck.slides[slide_number - 1].shapes:
         if shape.shape_id == 69:
             return shape.text_frame.paragraphs[2].text.strip()
-    raise AssertionError("the lead sentence is not on slide 3")
+    raise AssertionError(f"the lead sentence is not on slide {slide_number}")
 
 
 def saved_page(number):
@@ -484,11 +509,13 @@ def placements_in(field_map=None):
     ]
 
 
-def seed_placement_urls():
+def seed_placement_urls(seed_deck=SEED_DECK, field_map=None):
     """The Placement URL on each of the seed's Placement slides, in order."""
     from tools import deck as deck_tools
 
-    return [deck_tools.read_link(SEED_DECK, one) for one in placements_in()]
+    return [
+        deck_tools.read_link(seed_deck, one) for one in placements_in(field_map)
+    ]
 
 
 def recorded_take(page=1, position=4, missing=()):
@@ -513,13 +540,13 @@ def recorded_take(page=1, position=4, missing=()):
     return take
 
 
-def placement_pictures_in(deck_path):
+def placement_pictures_in(deck_path, field_map=None):
     """The image bytes behind each Placement slide's Placement Screenshot."""
     from pptx import Presentation
 
     presentation = Presentation(deck_path)
     found = {}
-    for placement in placements_in():
+    for placement in placements_in(field_map):
         slide = presentation.slides[placement["slide"] - 1]
         for shape in slide.shapes:
             if shape.shape_id == placement["screenshot_shape_id"]:
@@ -555,3 +582,135 @@ def drop_picture(deck_path, placement):
             shape._element.getparent().remove(shape._element)
             break
     presentation.save(deck_path)
+
+
+# --- A Client with two Campuses ----------------------------------------------
+#
+# Global Edge School is the real worked example and its October report is not in this
+# repo. The stand-in is the genuine Kairos October deck with every one of its 21
+# slides duplicated, so the fixture is real slides, real shapes and real pictures: a
+# Campus Block, the Blog Ranking slides inside it and the Placement slides after it,
+# twice over. The field map for it is the real one plus a copy pointing 21 slides
+# further on, which is how a second Campus Block sits in a hand-made deck.
+
+SLIDE_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml"
+SLIDE_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide"
+
+
+def two_campus_seed(tmp_path, name="two-campus.pptx"):
+    """The seed deck with every slide duplicated, so it holds two Campus Blocks.
+
+    Done on the `.pptx` zip rather than through python-pptx, which cannot copy a
+    slide: a copied part keeps the original's shapes, ids and pictures exactly, which
+    is the whole point of using a real deck. Notes are dropped from the copies,
+    because a notes slide points back at the one slide it belongs to.
+    """
+    out_path = tmp_path / name
+    with zipfile.ZipFile(SEED_DECK) as archive:
+        parts = {entry: archive.read(entry) for entry in archive.namelist()}
+
+    slides = sorted(
+        (int(found.group(1)), name)
+        for name in parts
+        if (found := re.fullmatch(r"ppt/slides/slide(\d+)\.xml", name))
+    )
+    presentation = parts["ppt/presentation.xml"].decode("utf-8")
+    rels = parts["ppt/_rels/presentation.xml.rels"].decode("utf-8")
+    types = parts["[Content_Types].xml"].decode("utf-8")
+    next_id = max(int(one) for one in re.findall(r'<p:sldId id="(\d+)"', presentation)) + 1
+
+    new_rels, new_ids, new_types = [], [], []
+    for number, part_name in slides:
+        copied = number + len(slides)
+        parts[f"ppt/slides/slide{copied}.xml"] = parts[part_name]
+        rel_name = f"ppt/slides/_rels/slide{number}.xml.rels"
+        if rel_name in parts:
+            body = parts[rel_name].decode("utf-8")
+            body = re.sub(r"<Relationship[^>]*notesSlide[^>]*/>", "", body)
+            parts[f"ppt/slides/_rels/slide{copied}.xml.rels"] = body.encode("utf-8")
+        rel_id = f"rIdCampus{copied}"
+        new_rels.append(
+            f'<Relationship Id="{rel_id}" Type="{SLIDE_REL}" '
+            f'Target="slides/slide{copied}.xml"/>'
+        )
+        new_ids.append(f'<p:sldId id="{next_id}" r:id="{rel_id}"/>')
+        new_types.append(
+            f'<Override PartName="/ppt/slides/slide{copied}.xml" '
+            f'ContentType="{SLIDE_TYPE}"/>'
+        )
+        next_id += 1
+
+    parts["ppt/presentation.xml"] = presentation.replace(
+        "</p:sldIdLst>", "".join(new_ids) + "</p:sldIdLst>"
+    ).encode("utf-8")
+    parts["ppt/_rels/presentation.xml.rels"] = rels.replace(
+        "</Relationships>", "".join(new_rels) + "</Relationships>"
+    ).encode("utf-8")
+    parts["[Content_Types].xml"] = types.replace(
+        "</Types>", "".join(new_types) + "</Types>"
+    ).encode("utf-8")
+
+    with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for part_name, body in parts.items():
+            archive.writestr(part_name, body)
+    return out_path
+
+
+def two_campus_field_map(blog_rankings=False, placements=False):
+    """The Kairos field map with a second Campus Block 21 slides further on.
+
+    The Lead fields keep their names in both Campuses, because nothing is keyed by a
+    field name. The Blog Ranking and Placement names do not: a picture is saved under
+    its name and looked up by it, so two Campuses sharing one would swap their
+    screenshots.
+    """
+    field_map = read_field_map()
+    first = field_map["campuses"][0]
+    second = copy.deepcopy(first)
+    second["campus"] = SECOND_CAMPUS
+    second["yellowslate_slug"] = SECOND_SLUG
+    for group in ("fields", "blog_rankings", "placements"):
+        for entry in second.get(group, []):
+            entry["slide"] += SEED_SLIDES
+            if group != "fields":
+                entry["name"] += "_gachibowli"
+    field_map["campuses"] = [first, second]
+    for campus in field_map["campuses"]:
+        if not blog_rankings:
+            campus.pop("blog_rankings", None)
+        if not placements:
+            campus.pop("placements", None)
+    return field_map
+
+
+def two_campus_inputs(
+    tmp_path,
+    first=None,
+    second=None,
+    rows=None,
+    field_map=None,
+    **kwargs,
+):
+    """A folder of inputs for one Client whose deck has two Campus Blocks.
+
+    `first` and `second` are the Lead figures for each Campus, deliberately different
+    so that a Campus Block filled from the wrong row shows up as the wrong number.
+    """
+    first = first or {"total_leads": 72, "qualified_leads": 55, "new_leads": 17}
+    second = second or {"total_leads": 50, "qualified_leads": 31, "new_leads": 9}
+    if rows is None:
+        rows = [dict(campus=CAMPUS, **first), dict(campus=SECOND_CAMPUS, **second)]
+    if field_map is None:
+        field_map = two_campus_field_map(
+            blog_rankings=kwargs.get("blog_rankings", False),
+            placements=kwargs.get("placements", False),
+        )
+    kwargs.pop("blog_rankings", None)
+    kwargs.pop("placements", None)
+    return make_inputs(
+        tmp_path,
+        seed_deck=two_campus_seed(tmp_path),
+        field_map_json=field_map,
+        master_report_rows=rows,
+        **kwargs,
+    )

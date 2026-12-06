@@ -30,6 +30,12 @@ from tests.conftest import (
     seed_placement_urls,
     total_leads_in,
     write_crops,
+    CAMPUS,
+    SECOND_CAMPUS,
+    SECOND_SLUG,
+    SEED_SLIDES,
+    two_campus_field_map,
+    two_campus_inputs,
 )
 from tools import monthly_report
 
@@ -571,3 +577,122 @@ def test_a_placement_nobody_looked_at_does_not_read_as_a_campus_that_has_gone(
     assert "no Placement Screenshot was taken" in printed
     assert "was not found on any page" not in printed
     assert "0 Placement Screenshots placed" in printed
+
+
+# --- A Client with several Campuses ------------------------------------------
+#
+# One Monthly Report whose structure repeats once per Campus. The seed decides how
+# many Campus Blocks there are and how many Placement slides sit inside each; the run
+# adds and removes nothing. Every test here uses a deck built out of the genuine
+# October report, with its Campus Block, Blog Ranking slides and Placement slides
+# twice over, and an export carrying a different row per Campus.
+
+
+def test_each_campus_block_is_filled_from_its_own_row_of_the_master_report(tmp_path):
+    """The numbers differ per Campus on purpose: a mix-up shows up as a wrong figure."""
+    folders = two_campus_inputs(
+        tmp_path,
+        first={"total_leads": 72, "qualified_leads": 55, "new_leads": 17},
+        second={"total_leads": 50, "qualified_leads": 31, "new_leads": 9},
+    )
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    deck = folders.produced_deck()
+    assert total_leads_in(deck) == "72"
+    assert lead_sentence_in(deck) == "We have 55 Qualified Lead and 17 New Leads"
+    assert total_leads_in(deck, slide_number=3 + SEED_SLIDES) == "50"
+    assert (
+        lead_sentence_in(deck, slide_number=3 + SEED_SLIDES)
+        == "We have 31 Qualified Lead and 9 New Leads"
+    )
+
+
+def test_a_deck_with_two_campus_blocks_comes_out_with_exactly_the_slides_it_went_in_with(
+    tmp_path,
+):
+    folders = two_campus_inputs(tmp_path)
+    seed = folders.seeds / f"{SLUG}.pptx"
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    assert layout_of(folders.produced_deck()) == layout_of(seed)
+
+
+def test_every_placement_slide_in_both_campus_blocks_gets_its_own_campuss_picture(
+    tmp_path, capsys
+):
+    field_map = two_campus_field_map(placements=True)
+    folders = two_campus_inputs(tmp_path, field_map=field_map)
+    seeded = placement_pictures_in(folders.seeds / f"{SLUG}.pptx", field_map)
+
+    take = take_placements(folders)
+    assert monthly_report.main(folders.argv()) == 0
+
+    assert {slug for _, slug in take.asked} == {KAIROS_SLUG, SECOND_SLUG}, (
+        "each Campus is asked for by its own slug"
+    )
+    produced = placement_pictures_in(folders.produced_deck(), field_map)
+    assert len(produced) == 6, "three Placement slides in each of the two Campus Blocks"
+    for name, image in produced.items():
+        assert image != seeded[name], f"{name} still shows the seed's picture"
+    assert "6 Placement Screenshots placed" in capsys.readouterr().out
+
+
+def test_a_campus_the_master_report_has_no_row_for_is_flagged_and_filled_with_nothing(
+    tmp_path, capsys
+):
+    """The other Campus is still reported. Nothing is borrowed from the row that exists."""
+    folders = two_campus_inputs(
+        tmp_path, rows=[{"campus": CAMPUS, "total_leads": 72}]
+    )
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "flagged" in printed
+    assert f"{SECOND_CAMPUS}: " in printed and f"has no row for {CLIENT}" in printed
+    deck = folders.produced_deck()
+    assert deck.exists(), "a Flagged Report is kept, not deleted"
+    assert total_leads_in(deck) == "72"
+    assert total_leads_in(deck, slide_number=3 + SEED_SLIDES) == "61", (
+        "the Campus with no row keeps the seed's number rather than another Campus's"
+    )
+
+
+def test_a_campus_the_deck_has_no_block_for_is_named_in_the_summary_and_adds_no_slide(
+    tmp_path, capsys
+):
+    folders = two_campus_inputs(
+        tmp_path,
+        rows=[
+            {"campus": CAMPUS, "total_leads": 72},
+            {"campus": SECOND_CAMPUS, "total_leads": 50},
+            {"campus": "Kompally", "total_leads": 31},
+        ],
+    )
+    seed = folders.seeds / f"{SLUG}.pptx"
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert f"{CLIENT}: done, no flags" in printed
+    assert "the Master Report also has Kompally" in printed
+    assert layout_of(folders.produced_deck()) == layout_of(seed), (
+        "a Campus the deck has no block for adds no slide"
+    )
+
+
+def test_two_campuses_sharing_one_slide_name_skips_that_client(tmp_path, capsys):
+    """Rather than quietly putting one Campus's screenshot on another's slide."""
+    field_map = two_campus_field_map(placements=True)
+    for placement in field_map["campuses"][1]["placements"]:
+        placement["name"] = placement["name"].removesuffix("_gachibowli")
+    folders = two_campus_inputs(tmp_path, field_map=field_map)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert f"{CLIENT}: skipped" in printed
+    assert "both named 'blog_placement'" in printed
+    assert not folders.produced_deck().exists()

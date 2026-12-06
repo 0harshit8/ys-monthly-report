@@ -14,24 +14,30 @@ from tools import crops, deck, master_report
 def check(deck_path, seed_path, field_map, export_path):
     """Every complaint about this deck, in plain English. Empty means it passed."""
     flags = []
+    # Which Campus a complaint belongs to is only said when there is more than one:
+    # in a 47-slide deck "total_leads is blank" sends a reviewer nowhere without it.
+    several = len(field_map["campuses"]) > 1
     for campus in field_map["campuses"]:
-        # The slides are checked first because they do not need the export. A Campus
-        # whose numbers cannot be read would otherwise have its pictures unchecked too.
-        flags.extend(
-            _check_rankings(deck_path, seed_path, campus.get("blog_rankings", []))
+        for flag in _check_campus(deck_path, seed_path, field_map, export_path, campus):
+            flags.append(f"{campus['campus']}: {flag}" if several else flag)
+    return flags
+
+
+def _check_campus(deck_path, seed_path, field_map, export_path, campus):
+    """Every complaint about one Campus Block, from its own row of the export."""
+    flags = []
+    # The slides are checked first because they do not need the export. A Campus
+    # whose numbers cannot be read would otherwise have its pictures unchecked too.
+    flags.extend(_check_rankings(deck_path, seed_path, campus.get("blog_rankings", [])))
+    flags.extend(_check_placements(deck_path, seed_path, campus.get("placements", [])))
+    try:
+        expected = master_report.read_campus(
+            export_path, field_map["client"], campus["campus"]
         )
-        flags.extend(
-            _check_placements(deck_path, seed_path, campus.get("placements", []))
-        )
-        try:
-            expected = master_report.read_campus(
-                export_path, field_map["client"], campus["campus"]
-            )
-        except master_report.MasterReportProblem as problem:
-            flags.append(str(problem))
-            continue
-        for field in campus["fields"]:
-            flags.extend(_check_field(deck_path, seed_path, field, expected))
+    except master_report.MasterReportProblem as problem:
+        return flags + [str(problem)]
+    for field in campus["fields"]:
+        flags.extend(_check_field(deck_path, seed_path, field, expected))
     return flags
 
 

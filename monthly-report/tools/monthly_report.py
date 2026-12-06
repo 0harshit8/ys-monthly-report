@@ -30,6 +30,7 @@ class Result:
         self.slug = slug
         self.deck_path = None
         self.flags = []
+        self.notes = []
         self.skipped = None
         self.cropped = 0
         self.placed = 0
@@ -104,6 +105,10 @@ def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None, t
     waiting, taken, lines = [], [], []
     for map_path in _field_maps_to_run(field_maps, client):
         field_map = json.loads(map_path.read_text(encoding="utf-8"))
+        clash = _name_clash(field_map)
+        if clash:
+            lines.append(f"{field_map['client']}: skipped, {clash}")
+            continue
         seed_path = seeds / f"{map_path.stem}.pptx"
         if not seed_path.exists():
             lines.append(
@@ -247,6 +252,11 @@ def _one_client(month, seeds, master_reports, map_path, output, decided, found):
     field_map = json.loads(map_path.read_text(encoding="utf-8"))
     result = Result(field_map["client"], map_path.stem)
 
+    clash = _name_clash(field_map)
+    if clash:
+        result.skipped = clash
+        return result
+
     seed_path = seeds / f"{map_path.stem}.pptx"
     # The month is part of the path on purpose: an export carries no date of its own, so
     # a flat folder would let last month's file be used again without anything noticing.
@@ -256,6 +266,7 @@ def _one_client(month, seeds, master_reports, map_path, output, decided, found):
             result.skipped = f"no {what} at {path}"
             return result
 
+    result.notes = _campuses_with_no_block(field_map, export_path)
     out_path = deck.copy_seed(seed_path, output / month / f"{map_path.stem}.pptx")
     try:
         writes = _writes(field_map, export_path)
@@ -360,14 +371,64 @@ def _placements(field_map, slug, found):
 
 
 def _writes(field_map, export_path):
-    """Every (field, values) pair this Client's deck needs, in field map order."""
+    """Every (field, values) pair this Client's deck needs, in field map order.
+
+    A Campus Block whose Campus has no row in this month's export is written nothing
+    at all: it keeps the seed's numbers and the checking step flags the Monthly Report
+    for a person. Half-filling the block, or filling it from the Campus above it,
+    would both reach a Client looking finished.
+    """
     writes = []
     for campus in field_map["campuses"]:
-        values = master_report.read_campus(
-            export_path, field_map["client"], campus["campus"]
-        )
+        try:
+            values = master_report.read_campus(
+                export_path, field_map["client"], campus["campus"]
+            )
+        except master_report.CampusMissing:
+            continue
         writes.extend((field, values) for field in campus["fields"])
     return writes
+
+
+def _campuses_with_no_block(field_map, export_path):
+    """A note per Campus the export carries that this Client's deck does not report on.
+
+    The seed decides how many Campus Blocks there are and the run adds none, so a
+    branch the CRM has and the deck does not is something for a person to decide
+    about. Saying nothing would let a Client's new campus go unreported for months.
+    """
+    try:
+        carried = master_report.campuses(export_path, field_map["client"])
+    except master_report.MasterReportProblem:
+        return []
+    reported = {campus["campus"] for campus in field_map["campuses"]}
+    return [
+        f"the Master Report also has {campus}, which this deck has no Campus Block "
+        "for, so nothing was reported for it"
+        for campus in carried
+        if campus not in reported
+    ]
+
+
+def _name_clash(field_map):
+    """The complaint about a field map naming two slides alike, or None.
+
+    A Ranking or Placement name is how the two halves of a run find each other's
+    work: the picture is saved under it and looked up by it. Two Campuses sharing a
+    name would quietly put one Campus's screenshot on another Campus's slide, which is
+    the one mistake a Client with several Campuses must not be able to make.
+    """
+    seen = set()
+    for campus in field_map["campuses"]:
+        entries = campus.get("blog_rankings", []) + campus.get("placements", [])
+        for entry in entries:
+            if entry["name"] in seen:
+                return (
+                    f"two slides in the field map are both named {entry['name']!r}, "
+                    "so one Campus's screenshots would land on another Campus's slides"
+                )
+            seen.add(entry["name"])
+    return None
 
 
 def _field_maps_to_run(field_maps, client):
@@ -384,14 +445,15 @@ def summary_lines(results):
     lines = []
     for result in results:
         if result.skipped:
-            lines.append(f"{result.client}: skipped, {result.skipped}")
+            line = f"{result.client}: skipped, {result.skipped}"
         elif result.flags:
-            lines.append(
+            line = (
                 f"{result.client}: flagged, {'; '.join(result.flags)}. "
                 f"Kept at {result.deck_path}"
             )
         else:
-            lines.append(f"{result.client}: done, no flags. {result.deck_path}")
+            line = f"{result.client}: done, no flags. {result.deck_path}"
+        lines.append(" ".join([line] + [f"Also: {note}." for note in result.notes]))
     lines.append(
         f"{_count(len(results), 'Client')} in, {sum(r.done for r in results)} done, "
         f"{sum(r.flagged for r in results)} flagged, "
