@@ -105,7 +105,7 @@ def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None, t
     waiting, taken, lines = [], [], []
     for map_path in _field_maps_to_run(field_maps, client):
         field_map = json.loads(map_path.read_text(encoding="utf-8"))
-        clash = _name_clash(field_map)
+        clash = _name_clash_complaint(field_map)
         if clash:
             lines.append(f"{field_map['client']}: skipped, {clash}")
             continue
@@ -252,7 +252,7 @@ def _one_client(month, seeds, master_reports, map_path, output, decided, found):
     field_map = json.loads(map_path.read_text(encoding="utf-8"))
     result = Result(field_map["client"], map_path.stem)
 
-    clash = _name_clash(field_map)
+    clash = _name_clash_complaint(field_map)
     if clash:
         result.skipped = clash
         return result
@@ -266,7 +266,6 @@ def _one_client(month, seeds, master_reports, map_path, output, decided, found):
             result.skipped = f"no {what} at {path}"
             return result
 
-    result.notes = _campuses_with_no_block(field_map, export_path)
     out_path = deck.copy_seed(seed_path, output / month / f"{map_path.stem}.pptx")
     try:
         writes = _writes(field_map, export_path)
@@ -283,6 +282,7 @@ def _one_client(month, seeds, master_reports, map_path, output, decided, found):
         return result
 
     result.deck_path = out_path
+    result.notes = _campuses_with_no_block(field_map, export_path)
     result.cropped = len(cropped) - len(uncropped)
     result.placed = len(to_place) - len(unplaced)
     result.flags = (
@@ -391,11 +391,12 @@ def _writes(field_map, export_path):
 
 
 def _campuses_with_no_block(field_map, export_path):
-    """A note per Campus the export carries that this Client's deck does not report on.
+    """A note per Campus the export carries that this Client's field map does not cover.
 
-    The seed decides how many Campus Blocks there are and the run adds none, so a
-    branch the CRM has and the deck does not is something for a person to decide
-    about. Saying nothing would let a Client's new campus go unreported for months.
+    The field map says which Campus Blocks a deck has (ADR 0011) and the run adds no
+    slide, so a branch the CRM has and the map does not is something for a person to
+    decide about: either the Client's deck has no block for it, or the map is short one.
+    Saying nothing would let a Campus go unreported for months.
     """
     try:
         carried = master_report.campuses(export_path, field_map["client"])
@@ -403,14 +404,14 @@ def _campuses_with_no_block(field_map, export_path):
         return []
     reported = {campus["campus"] for campus in field_map["campuses"]}
     return [
-        f"the Master Report also has {campus}, which this deck has no Campus Block "
-        "for, so nothing was reported for it"
+        f"the Master Report also has {campus}, which this Client's field map has no "
+        "Campus Block for, so nothing was reported for it"
         for campus in carried
         if campus not in reported
     ]
 
 
-def _name_clash(field_map):
+def _name_clash_complaint(field_map):
     """The complaint about a field map naming two slides alike, or None.
 
     A Ranking or Placement name is how the two halves of a run find each other's
@@ -422,12 +423,15 @@ def _name_clash(field_map):
     for campus in field_map["campuses"]:
         entries = campus.get("blog_rankings", []) + campus.get("placements", [])
         for entry in entries:
-            if entry["name"] in seen:
+            # A slide with no name at all is one of them, and it reads the same way:
+            # two of those would be looked up as each other.
+            name = entry.get("name")
+            if name in seen:
                 return (
-                    f"two slides in the field map are both named {entry['name']!r}, "
-                    "so one Campus's screenshots would land on another Campus's slides"
+                    f"two slides in the field map are both named {name!r}, so one "
+                    "Campus's screenshots would land on another Campus's slides"
                 )
-            seen.add(entry["name"])
+            seen.add(name)
     return None
 
 

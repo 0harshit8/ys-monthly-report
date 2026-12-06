@@ -302,6 +302,13 @@ def layout_of(deck_path):
     return (presentation.slide_width, presentation.slide_height, slides)
 
 
+def slide_count(deck_path):
+    """How many slides a deck has."""
+    from pptx import Presentation
+
+    return len(Presentation(deck_path).slides)
+
+
 def digest(path):
     import hashlib
 
@@ -336,13 +343,13 @@ def rankings_in(field_map=None):
     ]
 
 
-def seed_keywords():
+def seed_keywords(seed_deck=SEED_DECK, field_map=None):
     """The Reported Keyword on each of the seed's Blog Ranking slides, in order."""
     from tools import deck as deck_tools
 
     return [
         found["values"]["keyword"]
-        for found in deck_tools.read_rankings(SEED_DECK, rankings_in())
+        for found in deck_tools.read_rankings(seed_deck, rankings_in(field_map))
     ]
 
 
@@ -357,6 +364,8 @@ def write_crops(
     only=None,
     found=True,
     keyword=None,
+    field_map=None,
+    seed_deck=SEED_DECK,
 ):
     """A crops file filled in the way the crop agent fills one in."""
     import json
@@ -364,7 +373,9 @@ def write_crops(
     left, top, right, bottom = box
     search_box, mention = arrows
     entries = []
-    for ranking, seeded in zip(rankings_in(), seed_keywords()):
+    for ranking, seeded in zip(
+        rankings_in(field_map), seed_keywords(seed_deck, field_map)
+    ):
         if only is not None and ranking["name"] not in only:
             continue
         image = recorded_buy(ranking["name"], "Hyderabad,Telangana,India", folder)
@@ -509,13 +520,11 @@ def placements_in(field_map=None):
     ]
 
 
-def seed_placement_urls(seed_deck=SEED_DECK, field_map=None):
+def seed_placement_urls():
     """The Placement URL on each of the seed's Placement slides, in order."""
     from tools import deck as deck_tools
 
-    return [
-        deck_tools.read_link(seed_deck, one) for one in placements_in(field_map)
-    ]
+    return [deck_tools.read_link(SEED_DECK, one) for one in placements_in()]
 
 
 def recorded_take(page=1, position=4, missing=()):
@@ -597,7 +606,7 @@ SLIDE_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.slide
 SLIDE_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide"
 
 
-def two_campus_seed(tmp_path, name="two-campus.pptx"):
+def two_campus_seed(tmp_path):
     """The seed deck with every slide duplicated, so it holds two Campus Blocks.
 
     Done on the `.pptx` zip rather than through python-pptx, which cannot copy a
@@ -605,7 +614,7 @@ def two_campus_seed(tmp_path, name="two-campus.pptx"):
     is the whole point of using a real deck. Notes are dropped from the copies,
     because a notes slide points back at the one slide it belongs to.
     """
-    out_path = tmp_path / name
+    out_path = tmp_path / "two-campus.pptx"
     with zipfile.ZipFile(SEED_DECK) as archive:
         parts = {entry: archive.read(entry) for entry in archive.namelist()}
 
@@ -689,6 +698,8 @@ def two_campus_inputs(
     second=None,
     rows=None,
     field_map=None,
+    blog_rankings=False,
+    placements=False,
     **kwargs,
 ):
     """A folder of inputs for one Client whose deck has two Campus Blocks.
@@ -702,11 +713,8 @@ def two_campus_inputs(
         rows = [dict(campus=CAMPUS, **first), dict(campus=SECOND_CAMPUS, **second)]
     if field_map is None:
         field_map = two_campus_field_map(
-            blog_rankings=kwargs.get("blog_rankings", False),
-            placements=kwargs.get("placements", False),
+            blog_rankings=blog_rankings, placements=placements
         )
-    kwargs.pop("blog_rankings", None)
-    kwargs.pop("placements", None)
     return make_inputs(
         tmp_path,
         seed_deck=two_campus_seed(tmp_path),

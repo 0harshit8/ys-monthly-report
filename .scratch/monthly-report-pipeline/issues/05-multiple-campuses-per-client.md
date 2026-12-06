@@ -78,3 +78,49 @@ several Clients of different Campus counts in one run — that is issue 08's gro
 two Campus Blocks in the fixture carry the same Placement URLs, because they are copies
 of one block, so nothing asserts that two Campuses on different city listings are each
 fetched from their own URL; the slug is asserted per Campus.
+
+**2026-12-06, after review.** Reviewed on both axes. Seven fixes, one test added, 80
+pass.
+
+**The report rules and the code disagreed.** `context/report-rules.md` said "Nothing is
+carried over", and a Campus Block whose Campus has no row now keeps the seed's figures.
+That is what this ticket asked for, so the rule was amended rather than the code: it
+names the one place a number may be carried over, and says the deck is flagged and read
+in full.
+
+**The note lied in the case that matters.** It said "this deck has no Campus Block for",
+when what the run knows is that the *field map* has none. A map short one Campus Block
+would have shipped that block with last month's numbers while the summary said nothing
+was reported for it. The note now names the field map, so the same line reads as either
+"the deck has no block" or "the map may be short one", which is what a person has to
+decide. The run still does not read the deck to enumerate Campus Blocks: the field map is
+the authority on that (ADR 0011), and recognising a Campus Block in a `.pptx` is the
+thing field maps exist to avoid. Map completeness is issue 09's ground, and the spec
+already requires the first Monthly Report per Client to be reviewed in full.
+
+**A skipped Client printed a note about its own numbers.** `result.notes` was set before
+the writing, so a Client skipped by a field map problem still said "skipped, … Also: the
+Master Report also has …". The notes are now read off a deck that exists.
+
+**A field map entry with no `name` would have aborted a run of sixty.** The clash check
+indexed `entry["name"]` outside any guard. It reads with `.get` now, and two nameless
+slides count as a clash, which they are: they would be looked up as each other.
+
+**Three new rules recorded where they belong.** The naming rule is ADR 0019, not just
+agent prose. `master_report.campuses` was re-parsing the CSV with the column and
+empty-rows checks dropped, so a mis-columned export came back as "no Campuses" instead
+of raising; both readers now go through one `_rows`. And the three parameters added to
+the test helpers that no caller used are gone.
+
+**One more test.** The crops file is keyed by Client and slide name across Campuses,
+which is the one place a mix-up could still happen, and only the Placement half was
+covered. The second Campus Block's seven Blog Ranking slides are now given the other
+label, and each Campus Block has to come out reading its own. Checked by breaking the
+lookup on purpose: the test fails.
+
+**Still not covered.** Seam two gained no test: `verify.check` only grew a Campus prefix
+and a split-out helper. Both Campus Blocks in the fixture are copies of one block, so
+they carry the same Placement URLs and keywords, and nothing proves two Campuses on
+different city listings are each fetched from their own URL. No run mixes several Clients
+of different Campus counts, which is issue 08's. And the two-Campus fixture has not been
+opened in real PowerPoint — python-pptx reads it, and the suite never needs more.

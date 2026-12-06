@@ -4,8 +4,11 @@ Written for whoever or whatever checks a deck. Every rule here is checkable.
 
 ## Numbers
 
-- Every number traces to this month's Master Report for that Client. Nothing is carried
-  over, estimated or typed in.
+- Every number traces to this month's Master Report for that Client. Nothing is
+  estimated or typed in. One number may be carried over, and only this one: a Campus
+  Block whose Campus has no row in this month's export keeps the seed's figures rather
+  than borrowing the Campus above it, and the run flags the Monthly Report by that
+  Campus's name, so a person reads that deck in full before it is sent.
 - Total Leads and the Qualified / New split cover different periods and are not
   expected to add up, so nothing compares them (ADR 0013).
 - No number is negative, blank or non-numeric.

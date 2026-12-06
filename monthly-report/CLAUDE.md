@@ -30,7 +30,7 @@ These are the limits, written before any tool is wired. They are not suggestions
 | Path | What it holds |
 |---|---|
 | `../GLOSSARY.md` | The vocabulary. Use these words, not synonyms. |
-| `../docs/adr/` | The eighteen decisions behind this job. |
+| `../docs/adr/` | The nineteen decisions behind this job. |
 | `context/report-rules.md` | What must be true of a finished Monthly Report. |
 | `context/field-maps/` | One field map per Client. Written once by the `field-map` agent. |
 | `tools/` | The scripts the run uses. No module here imports a network library, and a test enforces that; the fetch half calls into `ranking/` for the one thing that does. |

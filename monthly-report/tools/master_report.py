@@ -42,6 +42,32 @@ def read_campus(path, client, campus):
     The export carries no month of its own. Which month it belongs to is said by the
     folder it sits in, which `monthly_report` builds from the month being run.
     """
+    for row in _rows(path):
+        if _text(row[CLIENT_COLUMN]) == client and _text(row[CAMPUS_COLUMN]) == campus:
+            return {name: _text(row[column]) for name, column in LEAD_COLUMNS.items()}
+
+    raise CampusMissing(f"{path.name} has no row for {client} in {campus}")
+
+
+def campuses(path, client):
+    """Every Campus this export carries a row for, for one Client, in the file's order.
+
+    What the CRM thinks this Client has. The field map decides what is reported on, so
+    a Campus in here with no Campus Block is news for the summary rather than a reason
+    to touch the deck (ADR 0006, ADR 0011).
+    """
+    found = []
+    for row in _rows(path):
+        if _text(row[CLIENT_COLUMN]) != client:
+            continue
+        campus = _text(row[CAMPUS_COLUMN])
+        if campus and campus not in found:
+            found.append(campus)
+    return found
+
+
+def _rows(path):
+    """Every row of one export, once it is known to be an export this run can read."""
     try:
         with open(path, newline="", encoding="utf-8-sig") as handle:
             reader = csv.DictReader(handle)
@@ -55,35 +81,7 @@ def read_campus(path, client, campus):
         raise MasterReportProblem(f"{path.name} has no {', '.join(missing)} column")
     if not rows:
         raise MasterReportProblem(f"{path.name} has its columns but no rows")
-
-    for row in rows:
-        if _text(row[CLIENT_COLUMN]) == client and _text(row[CAMPUS_COLUMN]) == campus:
-            return {name: _text(row[column]) for name, column in LEAD_COLUMNS.items()}
-
-    raise CampusMissing(f"{path.name} has no row for {client} in {campus}")
-
-
-def campuses(path, client):
-    """Every Campus this export carries a row for, for one Client, in the file's order.
-
-    What the CRM thinks this Client has. The deck decides what is reported on, so a
-    Campus in here that the deck has no Campus Block for is news for the summary, not
-    a reason to touch the deck (ADR 0006).
-    """
-    try:
-        with open(path, newline="", encoding="utf-8-sig") as handle:
-            rows = list(csv.DictReader(handle))
-    except OSError as problem:
-        raise MasterReportProblem(f"{path.name} cannot be read: {problem}") from problem
-
-    found = []
-    for row in rows:
-        if _text(row.get(CLIENT_COLUMN)) != client:
-            continue
-        campus = _text(row.get(CAMPUS_COLUMN))
-        if campus and campus not in found:
-            found.append(campus)
-    return found
+    return rows
 
 
 def _text(value):

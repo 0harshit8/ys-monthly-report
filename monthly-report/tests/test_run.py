@@ -28,6 +28,7 @@ from tests.conftest import (
     recorded_buy,
     recorded_take,
     seed_placement_urls,
+    slide_count,
     total_leads_in,
     write_crops,
     CAMPUS,
@@ -634,6 +635,7 @@ def test_every_placement_slide_in_both_campus_blocks_gets_its_own_campuss_pictur
     )
     produced = placement_pictures_in(folders.produced_deck(), field_map)
     assert len(produced) == 6, "three Placement slides in each of the two Campus Blocks"
+    assert slide_count(folders.produced_deck()) == slide_count(folders.seeds / f"{SLUG}.pptx")
     for name, image in produced.items():
         assert image != seeded[name], f"{name} still shows the seed's picture"
     assert "6 Placement Screenshots placed" in capsys.readouterr().out
@@ -696,3 +698,44 @@ def test_two_campuses_sharing_one_slide_name_skips_that_client(tmp_path, capsys)
     assert f"{CLIENT}: skipped" in printed
     assert "both named 'blog_placement'" in printed
     assert not folders.produced_deck().exists()
+
+
+def test_each_campus_blocks_blog_ranking_slides_get_their_own_decided_crops(
+    tmp_path, capsys
+):
+    """The one place a mix-up between two Campuses of one Client could still happen.
+
+    The crops file is keyed by Client and slide name, not by Campus, so the second
+    Campus Block's slides are given the other label here: each Campus Block has to
+    come out reading the label its own entry decided.
+    """
+    field_map = two_campus_field_map(blog_rankings=True)
+    folders = two_campus_inputs(tmp_path, field_map=field_map)
+    seed = folders.seeds / f"{SLUG}.pptx"
+    crops_path = write_crops(
+        tmp_path / "crops.json",
+        tmp_path / "shots",
+        field_map=field_map,
+        seed_deck=seed,
+    )
+    second = {one["name"] for one in field_map["campuses"][1]["blog_rankings"]}
+    body = json.loads(crops_path.read_text(encoding="utf-8"))
+    for entry in body["screenshots"]:
+        if entry["ranking"] in second:
+            entry["label"] = "After School's Website"
+    crops_path.write_text(json.dumps(body), encoding="utf-8")
+
+    assert monthly_report.main(folders.argv() + ["--crops", str(crops_path)]) == 0
+
+    deck = folders.produced_deck()
+    rankings = rankings_in(field_map)
+    assert len(rankings) == 14, "seven Blog Ranking slides in each of the two blocks"
+    for ranking in rankings:
+        expected = (
+            "After School's Website" if ranking["name"] in second else "AI Overview"
+        )
+        assert f"( {expected} )" in ranking_text_in(deck, ranking), (
+            f"{ranking['name']} reads another Campus Block's label"
+        )
+    assert slide_count(deck) == slide_count(seed), "no slide was added or removed"
+    assert "14 Ranking Screenshots placed" in capsys.readouterr().out
