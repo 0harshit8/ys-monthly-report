@@ -9,7 +9,7 @@ inside each. The run adds and removes nothing.
 
 **Blocked by:** 01
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The run finds every Campus Block in the seed deck and the Campus each one belongs
       to
@@ -21,7 +21,7 @@ inside each. The run adds and removes nothing.
       Report rather than being filled with anything
 - [x] A Campus present in the Master Report but absent from the deck is reported in the
       summary, and no slide is added for it
-- [ ] Tests use a real multi-Campus seed deck from the October reports
+- [x] Tests use a real multi-Campus seed deck from the October reports
 - [x] Tests assert that two Campuses in one deck get different numbers, so a mix-up
       would fail
 
@@ -124,3 +124,37 @@ they carry the same Placement URLs and keywords, and nothing proves two Campuses
 different city listings are each fetched from their own URL. No run mixes several Clients
 of different Campus counts, which is issue 08's. And the two-Campus fixture has not been
 opened in real PowerPoint — python-pptx reads it, and the suite never needs more.
+
+**2026-12-06, the real deck is in the suite and the last box is ticked.** Global Edge
+School's October Monthly Report is now `tests/fixtures/seeds/global-edge-school.pptx`:
+47 slides, four Campus Blocks, 10.6 MB. The derived two-Campus deck is deleted — the zip
+surgery that duplicated 21 Kairos slides, the field map that pointed 21 slides on, and
+the helper that built them. Every multi-Campus test runs on the real deck. 81 pass.
+
+**It needed a field map, which is a test fixture and says so.**
+`tests/fixtures/field-maps/global-edge-school.json`, written by reading the deck, covers
+the Lead numbers, the one Blog Ranking slide in each block and all four of its Placement
+slides. It is not in `context/field-maps/`: no person has checked it, the Campus names are
+the deck's own slide titles and the Yellow Slate slugs are a guess, and writing the real
+one is issue 09's. Every one of its 26 mapped things was read back off the deck before the
+tests were written.
+
+**The real deck found a bug the derived one could not.** Vasanthnagar's Campus Block has
+**no Lead Generation slide at all** — title, then Visibility. `_writes` and
+`verify._check_campus` both did `campus["fields"]`, so a Campus Block with none raised
+`KeyError` and took down the whole run of sixty, not one Client. Both read with `.get`
+now. Confirmed by putting the brackets back: two tests fail with `KeyError`.
+
+**`GLOSSARY.md` was wrong about Campus Blocks.** It said "Its shape is fixed; only the
+number of Placement slides inside it varies, one per keyword". Four blocks in one deck,
+one with no Lead slide, one Blog Ranking slide each where Kairos has seven, four
+Placement slides each where Kairos has three. Reworded.
+
+**What the real deck also shows, left for issue 09.** The three Campuses that do have a
+Lead slide word the sentence three different ways ("Out of 74 Lead, we have…", "Out of
+the 124 leads, we have…", "Out of 165 leads, we have…"), so each carries its own
+template and Total Leads appears twice in a block. Every Blog Ranking line reads a
+position, "( Top 1 )", which is not a label the run accepts (issue 03) — harmless here
+only because the run overwrites it with the crop's label. And Vasanthnagar's blog
+Placement URL is Kukatpally's, which is what the deck says and what ADR 0006 means by
+mistakes being sticky.

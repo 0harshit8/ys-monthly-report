@@ -1,0 +1,367 @@
+{
+  "client": "Global Edge School",
+  "covers": "A test fixture, not a production field map: it was written by reading the real October deck, but no person has checked it and issue 09 is where the real one gets written. Covers the Lead numbers, the one Blog Ranking slide in each Campus Block and all four of its Placement slides. Total Visibility, the blog counts and the Blogs/Competitor placement list slides are not mapped.",
+  "read_from": "the Global Edge School October Monthly Report, 47 slides, four Campus Blocks",
+  "notes": [
+    "Vasanthnagar has no Lead Generation slide at all, so its Campus Block has no fields. That is the deck, not an omission.",
+    "The three Campuses that do have one word the sentence differently, so each carries its own template, and Total Leads appears twice in a block.",
+    "Vasanthnagar's blog Placement URL is Kukatpally's. That is what the deck says, and ADR 0006 is why it would repeat every month until a person changes it.",
+    "The Campus names are the deck's own slide titles and the slugs are a guess at the live site's; both need confirming against a real Master Report export and yellowslate.com before this map is used for a real run.",
+    "Each Blog Ranking line reads a position, '( Top 1 )', which is not a label the run accepts (issue 03). The run overwrites it with the label the crop decided, so the seed's wording only has to parse."
+  ],
+  "campuses": [
+    {
+      "campus": "Kokapet",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "global-edge-school-kokapet",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 4,
+          "shape_id": 72,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 4,
+          "shape_id": 74,
+          "paragraph": 1,
+          "template": "Out of {total_leads} Lead, we have {qualified_leads} qualified Lead and {new_leads} new leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_kokapet",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 8,
+          "shape_id": 106,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 109,
+          "arrow_shape_ids": [
+            107,
+            108
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_placement_kokapet",
+          "slide": 10,
+          "shape_id": 125,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 127
+        },
+        {
+          "name": "schools_hyderabad_kokapet",
+          "slide": 11,
+          "shape_id": 133,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 135
+        },
+        {
+          "name": "search_kokapet",
+          "slide": 12,
+          "shape_id": 141,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 143
+        },
+        {
+          "name": "search_cbse_kokapet",
+          "slide": 13,
+          "shape_id": 149,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 151
+        }
+      ]
+    },
+    {
+      "campus": "KPHB, Kukatpally",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "global-edge-school-kphb",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 16,
+          "shape_id": 167,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 16,
+          "shape_id": 169,
+          "paragraph": 1,
+          "template": "Out of the {total_leads} leads, we have {qualified_leads} Qualified Leads and {new_leads} New leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_kphb",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 20,
+          "shape_id": 201,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 204,
+          "arrow_shape_ids": [
+            202,
+            203
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_placement_kphb",
+          "slide": 22,
+          "shape_id": 220,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 222
+        },
+        {
+          "name": "schools_hyderabad_kphb",
+          "slide": 23,
+          "shape_id": 228,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 230
+        },
+        {
+          "name": "search_cbse_kphb",
+          "slide": 24,
+          "shape_id": 236,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 238
+        },
+        {
+          "name": "search_kphb",
+          "slide": 25,
+          "shape_id": 244,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 246
+        }
+      ]
+    },
+    {
+      "campus": "Vasanthnagar",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "global-edge-school-vasanthnagar",
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_vasanthnagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 30,
+          "shape_id": 283,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 286,
+          "arrow_shape_ids": [
+            284,
+            285
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_placement_vasanthnagar",
+          "slide": 32,
+          "shape_id": 302,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 304
+        },
+        {
+          "name": "schools_hyderabad_vasanthnagar",
+          "slide": 33,
+          "shape_id": 310,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 312
+        },
+        {
+          "name": "search_cbse_vasanthnagar",
+          "slide": 34,
+          "shape_id": 318,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 320
+        },
+        {
+          "name": "search_vasanthnagar",
+          "slide": 35,
+          "shape_id": 326,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 328
+        }
+      ]
+    },
+    {
+      "campus": "Madhapur",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "global-edge-school-madhapur",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 38,
+          "shape_id": 344,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 38,
+          "shape_id": 346,
+          "paragraph": 1,
+          "template": "Out of {total_leads} leads, we have {qualified_leads} qualified leads and {new_leads} new leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_madhapur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 42,
+          "shape_id": 377,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 380,
+          "arrow_shape_ids": [
+            378,
+            379
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_placement_madhapur",
+          "slide": 44,
+          "shape_id": 396,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 398
+        },
+        {
+          "name": "schools_hyderabad_madhapur",
+          "slide": 45,
+          "shape_id": 404,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 406
+        },
+        {
+          "name": "search_cbse_madhapur",
+          "slide": 46,
+          "shape_id": 412,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 414
+        },
+        {
+          "name": "search_madhapur",
+          "slide": 47,
+          "shape_id": 420,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 422
+        }
+      ]
+    }
+  ]
+}

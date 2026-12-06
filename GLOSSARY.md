@@ -25,8 +25,10 @@ The slide deck one Client receives each month.
 _Avoid_: deck, presentation, PPT, slides
 
 **Campus Block**:
-The run of slides a Monthly Report devotes to one Campus, repeated once per Campus. Its
-shape is fixed; only the number of Placement slides inside it varies, one per keyword.
+The run of slides a Monthly Report devotes to one Campus, repeated once per Campus. Two
+blocks need not have the same shape, even in one deck: Global Edge School's October
+report has four, and one of them carries no Lead slide at all. The number of Blog Ranking
+and Placement slides varies too, between Clients and between Campuses.
 _Avoid_: section, chapter, campus pages
 
 **Monthly Run**:

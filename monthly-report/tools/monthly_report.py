@@ -386,7 +386,9 @@ def _writes(field_map, export_path):
             )
         except master_report.CampusMissing:
             continue
-        writes.extend((field, values) for field in campus["fields"])
+        # `.get`, because a Campus Block need not have a Lead slide: Global Edge
+        # School's Vasanthnagar block goes straight from its title to Visibility.
+        writes.extend((field, values) for field in campus.get("fields", []))
     return writes
 
 

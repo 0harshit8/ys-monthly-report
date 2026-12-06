@@ -31,12 +31,17 @@ from tests.conftest import (
     slide_count,
     total_leads_in,
     write_crops,
-    CAMPUS,
-    SECOND_CAMPUS,
-    SECOND_SLUG,
-    SEED_SLIDES,
-    two_campus_field_map,
-    two_campus_inputs,
+    GLOBAL_EDGE,
+    GLOBAL_EDGE_LEADS,
+    GLOBAL_EDGE_SLUG,
+    KOKAPET,
+    KPHB,
+    MADHAPUR,
+    VASANTHNAGAR,
+    campus_in,
+    global_edge_field_map,
+    global_edge_inputs,
+    values_in,
 )
 from tools import monthly_report
 
@@ -582,160 +587,183 @@ def test_a_placement_nobody_looked_at_does_not_read_as_a_campus_that_has_gone(
 
 # --- A Client with several Campuses ------------------------------------------
 #
-# One Monthly Report whose structure repeats once per Campus. The seed decides how
-# many Campus Blocks there are and how many Placement slides sit inside each; the run
-# adds and removes nothing. Every test here uses a deck built out of the genuine
-# October report, with its Campus Block, Blog Ranking slides and Placement slides
-# twice over, and an export carrying a different row per Campus.
+# Global Edge School's real October Monthly Report: 47 slides, four Campus Blocks, and
+# every row of this month's export carrying a different set of figures, so a Campus
+# Block filled from the wrong row comes out as the wrong number rather than passing.
+
+
+def produced(folders):
+    return folders.produced_deck(slug=GLOBAL_EDGE_SLUG)
 
 
 def test_each_campus_block_is_filled_from_its_own_row_of_the_master_report(tmp_path):
-    """The numbers differ per Campus on purpose: a mix-up shows up as a wrong figure."""
-    folders = two_campus_inputs(
-        tmp_path,
-        first={"total_leads": 72, "qualified_leads": 55, "new_leads": 17},
-        second={"total_leads": 50, "qualified_leads": 31, "new_leads": 9},
-    )
+    field_map = global_edge_field_map()
+    folders = global_edge_inputs(tmp_path, field_map=field_map)
 
     assert monthly_report.main(folders.argv()) == 0
 
-    deck = folders.produced_deck()
-    assert total_leads_in(deck) == "72"
-    assert lead_sentence_in(deck) == "We have 55 Qualified Lead and 17 New Leads"
-    assert total_leads_in(deck, slide_number=3 + SEED_SLIDES) == "50"
-    assert (
-        lead_sentence_in(deck, slide_number=3 + SEED_SLIDES)
-        == "We have 31 Qualified Lead and 9 New Leads"
-    )
+    deck = produced(folders)
+    for campus in (KOKAPET, KPHB, MADHAPUR):
+        wanted = {
+            name: str(value) for name, value in GLOBAL_EDGE_LEADS[campus].items()
+        }
+        assert values_in(deck, field_map, campus, "total_leads") == {
+            "total_leads": wanted["total_leads"]
+        }, f"{campus} has another Campus's Total Leads"
+        assert values_in(deck, field_map, campus, "leads_sentence") == wanted, (
+            f"{campus}'s Lead sentence does not read its own row"
+        )
 
 
-def test_a_deck_with_two_campus_blocks_comes_out_with_exactly_the_slides_it_went_in_with(
-    tmp_path,
-):
-    folders = two_campus_inputs(tmp_path)
-    seed = folders.seeds / f"{SLUG}.pptx"
+def test_a_campus_block_with_no_lead_slide_costs_nothing(tmp_path, capsys):
+    """Vasanthnagar's Campus Block has no Lead Generation slide at all.
+
+    The deck decides what a Campus Block holds and the run adds nothing, so a block
+    with no Lead slide is not a gap to fill or a thing to complain about.
+    """
+    folders = global_edge_inputs(tmp_path)
 
     assert monthly_report.main(folders.argv()) == 0
 
-    assert layout_of(folders.produced_deck()) == layout_of(seed)
+    printed = capsys.readouterr().out
+    assert f"{GLOBAL_EDGE}: done, no flags" in printed
+    assert VASANTHNAGAR not in printed, "there is nothing to say about it"
 
 
-def test_every_placement_slide_in_both_campus_blocks_gets_its_own_campuss_picture(
+def test_a_four_campus_deck_comes_out_with_exactly_the_slides_it_went_in_with(tmp_path):
+    folders = global_edge_inputs(tmp_path)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    assert slide_count(produced(folders)) == 47
+    assert layout_of(produced(folders)) == layout_of(
+        folders.seeds / f"{GLOBAL_EDGE_SLUG}.pptx"
+    )
+
+
+def test_every_placement_slide_in_every_campus_block_gets_its_own_campuss_picture(
     tmp_path, capsys
 ):
-    field_map = two_campus_field_map(placements=True)
-    folders = two_campus_inputs(tmp_path, field_map=field_map)
-    seeded = placement_pictures_in(folders.seeds / f"{SLUG}.pptx", field_map)
+    field_map = global_edge_field_map(placements=True)
+    folders = global_edge_inputs(tmp_path, field_map=field_map)
+    seed = folders.seeds / f"{GLOBAL_EDGE_SLUG}.pptx"
+    seeded = placement_pictures_in(seed, field_map)
 
     take = take_placements(folders)
     assert monthly_report.main(folders.argv()) == 0
 
-    assert {slug for _, slug in take.asked} == {KAIROS_SLUG, SECOND_SLUG}, (
-        "each Campus is asked for by its own slug"
-    )
-    produced = placement_pictures_in(folders.produced_deck(), field_map)
-    assert len(produced) == 6, "three Placement slides in each of the two Campus Blocks"
-    assert slide_count(folders.produced_deck()) == slide_count(folders.seeds / f"{SLUG}.pptx")
-    for name, image in produced.items():
+    assert {slug for _, slug in take.asked} == {
+        campus_in(field_map, campus)["yellowslate_slug"]
+        for campus in (KOKAPET, KPHB, VASANTHNAGAR, MADHAPUR)
+    }, "each Campus is asked for by its own slug"
+    pictures = placement_pictures_in(produced(folders), field_map)
+    assert len(pictures) == 16, "four Placement slides in each of the four blocks"
+    for name, image in pictures.items():
         assert image != seeded[name], f"{name} still shows the seed's picture"
-    assert "6 Placement Screenshots placed" in capsys.readouterr().out
+    assert slide_count(produced(folders)) == slide_count(seed)
+    assert "16 Placement Screenshots placed" in capsys.readouterr().out
+
+
+def test_each_campus_blocks_blog_ranking_slide_gets_its_own_decided_crop(
+    tmp_path, capsys
+):
+    """The one place a mix-up between two Campuses of one Client could still happen.
+
+    The crops file is keyed by Client and slide name, not by Campus, so two of the four
+    Campus Blocks are given the other label here: each has to come out reading the
+    label its own entry decided.
+    """
+    field_map = global_edge_field_map(blog_rankings=True)
+    folders = global_edge_inputs(tmp_path, field_map=field_map)
+    seed = folders.seeds / f"{GLOBAL_EDGE_SLUG}.pptx"
+    crops_path = write_crops(
+        tmp_path / "crops.json",
+        tmp_path / "shots",
+        slug=GLOBAL_EDGE_SLUG,
+        field_map=field_map,
+        seed_deck=seed,
+    )
+    other = {"blog_ranking_kphb", "blog_ranking_madhapur"}
+    body = json.loads(crops_path.read_text(encoding="utf-8"))
+    for entry in body["screenshots"]:
+        if entry["ranking"] in other:
+            entry["label"] = "After School's Website"
+    crops_path.write_text(json.dumps(body), encoding="utf-8")
+
+    assert monthly_report.main(folders.argv() + ["--crops", str(crops_path)]) == 0
+
+    deck = produced(folders)
+    rankings = rankings_in(field_map)
+    assert len(rankings) == 4, "one Blog Ranking slide in each of the four blocks"
+    for ranking in rankings:
+        expected = (
+            "After School's Website" if ranking["name"] in other else "AI Overview"
+        )
+        assert f"( {expected} )" in ranking_text_in(deck, ranking), (
+            f"{ranking['name']} reads another Campus Block's label"
+        )
+    assert slide_count(deck) == slide_count(seed), "no slide was added or removed"
+    assert "4 Ranking Screenshots placed" in capsys.readouterr().out
 
 
 def test_a_campus_the_master_report_has_no_row_for_is_flagged_and_filled_with_nothing(
     tmp_path, capsys
 ):
-    """The other Campus is still reported. Nothing is borrowed from the row that exists."""
-    folders = two_campus_inputs(
-        tmp_path, rows=[{"campus": CAMPUS, "total_leads": 72}]
+    """The other Campuses are still reported. Nothing is borrowed from a row that exists."""
+    field_map = global_edge_field_map()
+    folders = global_edge_inputs(
+        tmp_path,
+        field_map=field_map,
+        rows=[
+            dict(campus=campus, **GLOBAL_EDGE_LEADS[campus])
+            for campus in (KOKAPET, VASANTHNAGAR, MADHAPUR)
+        ],
     )
 
     assert monthly_report.main(folders.argv()) == 0
 
     printed = capsys.readouterr().out
     assert "flagged" in printed
-    assert f"{SECOND_CAMPUS}: " in printed and f"has no row for {CLIENT}" in printed
-    deck = folders.produced_deck()
+    assert f"{KPHB}: " in printed and f"has no row for {GLOBAL_EDGE}" in printed
+    deck = produced(folders)
     assert deck.exists(), "a Flagged Report is kept, not deleted"
-    assert total_leads_in(deck) == "72"
-    assert total_leads_in(deck, slide_number=3 + SEED_SLIDES) == "61", (
+    assert values_in(deck, field_map, KOKAPET, "total_leads") == {"total_leads": "80"}
+    assert values_in(deck, field_map, KPHB, "total_leads") == {"total_leads": "124"}, (
         "the Campus with no row keeps the seed's number rather than another Campus's"
     )
 
 
-def test_a_campus_the_deck_has_no_block_for_is_named_in_the_summary_and_adds_no_slide(
+def test_a_campus_with_no_campus_block_is_named_in_the_summary_and_adds_no_slide(
     tmp_path, capsys
 ):
-    folders = two_campus_inputs(
-        tmp_path,
-        rows=[
-            {"campus": CAMPUS, "total_leads": 72},
-            {"campus": SECOND_CAMPUS, "total_leads": 50},
-            {"campus": "Kompally", "total_leads": 31},
-        ],
+    rows = [
+        dict(campus=campus, **numbers) for campus, numbers in GLOBAL_EDGE_LEADS.items()
+    ]
+    rows.append(
+        {"campus": "Bachupally", "total_leads": 31, "qualified_leads": 2, "new_leads": 29}
     )
-    seed = folders.seeds / f"{SLUG}.pptx"
+    folders = global_edge_inputs(tmp_path, rows=rows)
 
     assert monthly_report.main(folders.argv()) == 0
 
     printed = capsys.readouterr().out
-    assert f"{CLIENT}: done, no flags" in printed
-    assert "the Master Report also has Kompally" in printed
-    assert layout_of(folders.produced_deck()) == layout_of(seed), (
-        "a Campus the deck has no block for adds no slide"
-    )
+    assert f"{GLOBAL_EDGE}: done, no flags" in printed
+    assert "the Master Report also has Bachupally" in printed
+    assert layout_of(produced(folders)) == layout_of(
+        folders.seeds / f"{GLOBAL_EDGE_SLUG}.pptx"
+    ), "a Campus with no Campus Block adds no slide"
 
 
 def test_two_campuses_sharing_one_slide_name_skips_that_client(tmp_path, capsys):
     """Rather than quietly putting one Campus's screenshot on another's slide."""
-    field_map = two_campus_field_map(placements=True)
-    for placement in field_map["campuses"][1]["placements"]:
-        placement["name"] = placement["name"].removesuffix("_gachibowli")
-    folders = two_campus_inputs(tmp_path, field_map=field_map)
+    field_map = global_edge_field_map(placements=True)
+    for placement in campus_in(field_map, KPHB)["placements"]:
+        placement["name"] = placement["name"].replace("_kphb", "_kokapet")
+    folders = global_edge_inputs(tmp_path, field_map=field_map)
 
     assert monthly_report.main(folders.argv()) == 0
 
     printed = capsys.readouterr().out
-    assert f"{CLIENT}: skipped" in printed
-    assert "both named 'blog_placement'" in printed
-    assert not folders.produced_deck().exists()
-
-
-def test_each_campus_blocks_blog_ranking_slides_get_their_own_decided_crops(
-    tmp_path, capsys
-):
-    """The one place a mix-up between two Campuses of one Client could still happen.
-
-    The crops file is keyed by Client and slide name, not by Campus, so the second
-    Campus Block's slides are given the other label here: each Campus Block has to
-    come out reading the label its own entry decided.
-    """
-    field_map = two_campus_field_map(blog_rankings=True)
-    folders = two_campus_inputs(tmp_path, field_map=field_map)
-    seed = folders.seeds / f"{SLUG}.pptx"
-    crops_path = write_crops(
-        tmp_path / "crops.json",
-        tmp_path / "shots",
-        field_map=field_map,
-        seed_deck=seed,
-    )
-    second = {one["name"] for one in field_map["campuses"][1]["blog_rankings"]}
-    body = json.loads(crops_path.read_text(encoding="utf-8"))
-    for entry in body["screenshots"]:
-        if entry["ranking"] in second:
-            entry["label"] = "After School's Website"
-    crops_path.write_text(json.dumps(body), encoding="utf-8")
-
-    assert monthly_report.main(folders.argv() + ["--crops", str(crops_path)]) == 0
-
-    deck = folders.produced_deck()
-    rankings = rankings_in(field_map)
-    assert len(rankings) == 14, "seven Blog Ranking slides in each of the two blocks"
-    for ranking in rankings:
-        expected = (
-            "After School's Website" if ranking["name"] in second else "AI Overview"
-        )
-        assert f"( {expected} )" in ranking_text_in(deck, ranking), (
-            f"{ranking['name']} reads another Campus Block's label"
-        )
-    assert slide_count(deck) == slide_count(seed), "no slide was added or removed"
-    assert "14 Ranking Screenshots placed" in capsys.readouterr().out
+    assert f"{GLOBAL_EDGE}: skipped" in printed
+    assert "both named 'blog_placement_kokapet'" in printed
+    assert not produced(folders).exists()

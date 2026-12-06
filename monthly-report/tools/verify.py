@@ -35,7 +35,8 @@ def _check_campus(deck_path, seed_path, export_path, client, campus):
         expected = master_report.read_campus(export_path, client, campus["campus"])
     except master_report.MasterReportProblem as problem:
         return flags + [str(problem)]
-    for field in campus["fields"]:
+    # `.get`, because a Campus Block need not have a Lead slide at all.
+    for field in campus.get("fields", []):
         flags.extend(_check_field(deck_path, seed_path, field, expected))
     return flags
 

@@ -1,10 +1,8 @@
 """Helpers shared by the tests: building a folder of inputs, and reading a produced deck."""
 
-import copy
 import csv
-import re
+import json
 import shutil
-import zipfile
 
 import pytest
 from dataclasses import dataclass
@@ -32,13 +30,6 @@ KAIROS_SLUG = "kairos-international-school-financial-district"
 CAMPUS = "Financial District"
 SLUG = "kairos-international-school"
 MONTH = "2026-11"
-
-# The second Campus of the two-Campus deck below. Global Edge School is the real
-# worked example, 47 slides across several Campuses, and its October report is not in
-# this repo: `two_campus_seed` builds a stand-in out of the Kairos one instead.
-SECOND_CAMPUS = "Gachibowli"
-SECOND_SLUG = "kairos-international-school-gachibowli"
-SEED_SLIDES = 21
 
 # Named here as well as in tools/master_report.py, on purpose: the tests say which
 # columns the real CRM export carries, so a change to the reader cannot quietly agree
@@ -105,6 +96,8 @@ class Inputs:
 
 def make_inputs(
     tmp_path,
+    slug=SLUG,
+    client=CLIENT,
     total_leads=72,
     qualified_leads=55,
     new_leads=17,
@@ -136,34 +129,33 @@ def make_inputs(
         folder.mkdir(parents=True, exist_ok=True)
 
     if seed:
-        shutil.copy(seed_deck, folders.seeds / f"{SLUG}.pptx")
+        shutil.copy(seed_deck, folders.seeds / f"{slug}.pptx")
     if field_map_json is not None:
-        import json
-
-        (folders.field_maps / f"{SLUG}.json").write_text(
+        (folders.field_maps / f"{slug}.json").write_text(
             json.dumps(field_map_json), encoding="utf-8"
         )
     elif field_map:
-        import json
-
         written = read_field_map()
         for campus in written["campuses"]:
             if not blog_rankings:
                 campus.pop("blog_rankings", None)
             if not placements:
                 campus.pop("placements", None)
-        (folders.field_maps / f"{SLUG}.json").write_text(
+        (folders.field_maps / f"{slug}.json").write_text(
             json.dumps(written), encoding="utf-8"
         )
     exports = folders.exports_for(month)
     exports.mkdir(parents=True, exist_ok=True)
     if master_report_text is not None:
-        (exports / f"{SLUG}.csv").write_text(master_report_text, encoding="utf-8")
+        (exports / f"{slug}.csv").write_text(master_report_text, encoding="utf-8")
     elif master_report_rows is not None:
-        write_master_report_rows(exports / f"{SLUG}.csv", master_report_rows)
+        write_master_report_rows(
+            exports / f"{slug}.csv", master_report_rows, client=client
+        )
     elif master_report:
         write_master_report(
-            exports / f"{SLUG}.csv",
+            exports / f"{slug}.csv",
+            client=client,
             total_leads=total_leads,
             qualified_leads=qualified_leads,
             new_leads=new_leads,
@@ -204,22 +196,22 @@ def write_master_report_rows(path, rows, client=CLIENT):
         writer.writerows(written)
 
 
-def total_leads_in(deck_path, slide_number=3):
+def total_leads_in(deck_path):
     """The Total Leads figure as it appears in the deck's table on slide 3."""
     deck = Presentation(deck_path)
-    for shape in deck.slides[slide_number - 1].shapes:
+    for shape in deck.slides[2].shapes:
         if shape.shape_id == 67:
             return shape.table.cell(1, 2).text.strip()
-    raise AssertionError(f"the Total Leads table is not on slide {slide_number}")
+    raise AssertionError("the Total Leads table is not on slide 3")
 
 
-def lead_sentence_in(deck_path, slide_number=3):
+def lead_sentence_in(deck_path):
     """The 'We have N Qualified Lead and N New Leads' line as it appears in the deck."""
     deck = Presentation(deck_path)
-    for shape in deck.slides[slide_number - 1].shapes:
+    for shape in deck.slides[2].shapes:
         if shape.shape_id == 69:
             return shape.text_frame.paragraphs[2].text.strip()
-    raise AssertionError(f"the lead sentence is not on slide {slide_number}")
+    raise AssertionError("the lead sentence is not on slide 3")
 
 
 def saved_page(number):
@@ -228,8 +220,6 @@ def saved_page(number):
 
 
 def read_field_map():
-    import json
-
     return json.loads(FIELD_MAP.read_text(encoding="utf-8"))
 
 
@@ -368,8 +358,6 @@ def write_crops(
     seed_deck=SEED_DECK,
 ):
     """A crops file filled in the way the crop agent fills one in."""
-    import json
-
     left, top, right, bottom = box
     search_box, mention = arrows
     entries = []
@@ -593,97 +581,39 @@ def drop_picture(deck_path, placement):
     presentation.save(deck_path)
 
 
-# --- A Client with two Campuses ----------------------------------------------
+# --- A Client with several Campuses ------------------------------------------
 #
-# Global Edge School is the real worked example and its October report is not in this
-# repo. The stand-in is the genuine Kairos October deck with every one of its 21
-# slides duplicated, so the fixture is real slides, real shapes and real pictures: a
-# Campus Block, the Blog Ranking slides inside it and the Placement slides after it,
-# twice over. The field map for it is the real one plus a copy pointing 21 slides
-# further on, which is how a second Campus Block sits in a hand-made deck.
+# Global Edge School's real October Monthly Report, 47 slides across four Campus
+# Blocks: Kokapet, KPHB/Kukatpally, Vasanthnagar and Madhapur. Its field map is a test
+# fixture rather than a production one, written by reading the deck; the real map for
+# this Client is issue 09's. The deck is what makes these tests worth running: the four
+# blocks are not alike. Vasanthnagar has no Lead Generation slide at all, the three that
+# do word their Lead sentence differently, and each block carries one Blog Ranking slide
+# and four Placement slides where Kairos carries seven and three.
 
-SLIDE_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml"
-SLIDE_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide"
-
-
-def two_campus_seed(tmp_path):
-    """The seed deck with every slide duplicated, so it holds two Campus Blocks.
-
-    Done on the `.pptx` zip rather than through python-pptx, which cannot copy a
-    slide: a copied part keeps the original's shapes, ids and pictures exactly, which
-    is the whole point of using a real deck. Notes are dropped from the copies,
-    because a notes slide points back at the one slide it belongs to.
-    """
-    out_path = tmp_path / "two-campus.pptx"
-    with zipfile.ZipFile(SEED_DECK) as archive:
-        parts = {entry: archive.read(entry) for entry in archive.namelist()}
-
-    slides = sorted(
-        (int(found.group(1)), name)
-        for name in parts
-        if (found := re.fullmatch(r"ppt/slides/slide(\d+)\.xml", name))
-    )
-    presentation = parts["ppt/presentation.xml"].decode("utf-8")
-    rels = parts["ppt/_rels/presentation.xml.rels"].decode("utf-8")
-    types = parts["[Content_Types].xml"].decode("utf-8")
-    next_id = max(int(one) for one in re.findall(r'<p:sldId id="(\d+)"', presentation)) + 1
-
-    new_rels, new_ids, new_types = [], [], []
-    for number, part_name in slides:
-        copied = number + len(slides)
-        parts[f"ppt/slides/slide{copied}.xml"] = parts[part_name]
-        rel_name = f"ppt/slides/_rels/slide{number}.xml.rels"
-        if rel_name in parts:
-            body = parts[rel_name].decode("utf-8")
-            body = re.sub(r"<Relationship[^>]*notesSlide[^>]*/>", "", body)
-            parts[f"ppt/slides/_rels/slide{copied}.xml.rels"] = body.encode("utf-8")
-        rel_id = f"rIdCampus{copied}"
-        new_rels.append(
-            f'<Relationship Id="{rel_id}" Type="{SLIDE_REL}" '
-            f'Target="slides/slide{copied}.xml"/>'
-        )
-        new_ids.append(f'<p:sldId id="{next_id}" r:id="{rel_id}"/>')
-        new_types.append(
-            f'<Override PartName="/ppt/slides/slide{copied}.xml" '
-            f'ContentType="{SLIDE_TYPE}"/>'
-        )
-        next_id += 1
-
-    parts["ppt/presentation.xml"] = presentation.replace(
-        "</p:sldIdLst>", "".join(new_ids) + "</p:sldIdLst>"
-    ).encode("utf-8")
-    parts["ppt/_rels/presentation.xml.rels"] = rels.replace(
-        "</Relationships>", "".join(new_rels) + "</Relationships>"
-    ).encode("utf-8")
-    parts["[Content_Types].xml"] = types.replace(
-        "</Types>", "".join(new_types) + "</Types>"
-    ).encode("utf-8")
-
-    with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as archive:
-        for part_name, body in parts.items():
-            archive.writestr(part_name, body)
-    return out_path
+GLOBAL_EDGE_SEED = TESTS / "fixtures" / "seeds" / "global-edge-school.pptx"
+GLOBAL_EDGE_MAP = TESTS / "fixtures" / "field-maps" / "global-edge-school.json"
+GLOBAL_EDGE = "Global Edge School"
+GLOBAL_EDGE_SLUG = "global-edge-school"
+KOKAPET, KPHB, VASANTHNAGAR, MADHAPUR = (
+    "Kokapet",
+    "KPHB, Kukatpally",
+    "Vasanthnagar",
+    "Madhapur",
+)
+# This month's figures, a different set per Campus on purpose: a Campus Block filled
+# from the wrong row then shows up as the wrong number rather than passing.
+GLOBAL_EDGE_LEADS = {
+    KOKAPET: {"total_leads": 80, "qualified_leads": 6, "new_leads": 74},
+    KPHB: {"total_leads": 130, "qualified_leads": 5, "new_leads": 125},
+    VASANTHNAGAR: {"total_leads": 44, "qualified_leads": 7, "new_leads": 37},
+    MADHAPUR: {"total_leads": 170, "qualified_leads": 3, "new_leads": 167},
+}
 
 
-def two_campus_field_map(blog_rankings=False, placements=False):
-    """The Kairos field map with a second Campus Block 21 slides further on.
-
-    The Lead fields keep their names in both Campuses, because nothing is keyed by a
-    field name. The Blog Ranking and Placement names do not: a picture is saved under
-    its name and looked up by it, so two Campuses sharing one would swap their
-    screenshots.
-    """
-    field_map = read_field_map()
-    first = field_map["campuses"][0]
-    second = copy.deepcopy(first)
-    second["campus"] = SECOND_CAMPUS
-    second["yellowslate_slug"] = SECOND_SLUG
-    for group in ("fields", "blog_rankings", "placements"):
-        for entry in second.get(group, []):
-            entry["slide"] += SEED_SLIDES
-            if group != "fields":
-                entry["name"] += "_gachibowli"
-    field_map["campuses"] = [first, second]
+def global_edge_field_map(blog_rankings=False, placements=False):
+    """Global Edge School's field map, with the picture slides left out by default."""
+    field_map = json.loads(GLOBAL_EDGE_MAP.read_text(encoding="utf-8"))
     for campus in field_map["campuses"]:
         if not blog_rankings:
             campus.pop("blog_rankings", None)
@@ -692,33 +622,37 @@ def two_campus_field_map(blog_rankings=False, placements=False):
     return field_map
 
 
-def two_campus_inputs(
-    tmp_path,
-    first=None,
-    second=None,
-    rows=None,
-    field_map=None,
-    blog_rankings=False,
-    placements=False,
-    **kwargs,
+def global_edge_inputs(
+    tmp_path, rows=None, field_map=None, blog_rankings=False, placements=False, **kwargs
 ):
-    """A folder of inputs for one Client whose deck has two Campus Blocks.
-
-    `first` and `second` are the Lead figures for each Campus, deliberately different
-    so that a Campus Block filled from the wrong row shows up as the wrong number.
-    """
-    first = first or {"total_leads": 72, "qualified_leads": 55, "new_leads": 17}
-    second = second or {"total_leads": 50, "qualified_leads": 31, "new_leads": 9}
+    """A folder of inputs for the Client whose deck has four Campus Blocks."""
     if rows is None:
-        rows = [dict(campus=CAMPUS, **first), dict(campus=SECOND_CAMPUS, **second)]
+        rows = [dict(campus=campus, **numbers) for campus, numbers in GLOBAL_EDGE_LEADS.items()]
     if field_map is None:
-        field_map = two_campus_field_map(
+        field_map = global_edge_field_map(
             blog_rankings=blog_rankings, placements=placements
         )
     return make_inputs(
         tmp_path,
-        seed_deck=two_campus_seed(tmp_path),
+        slug=GLOBAL_EDGE_SLUG,
+        client=GLOBAL_EDGE,
+        seed_deck=GLOBAL_EDGE_SEED,
         field_map_json=field_map,
         master_report_rows=rows,
         **kwargs,
     )
+
+
+def campus_in(field_map, campus):
+    """One Campus Block of a field map, by the Campus it belongs to."""
+    return next(one for one in field_map["campuses"] if one["campus"] == campus)
+
+
+def values_in(deck_path, field_map, campus, field_name):
+    """What one Campus Block holds for one of its mapped fields."""
+    from tools import deck as deck_tools
+
+    field = next(
+        one for one in campus_in(field_map, campus)["fields"] if one["name"] == field_name
+    )
+    return deck_tools.read_values(deck_path, field)
