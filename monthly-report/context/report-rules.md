@@ -37,12 +37,20 @@ Written for whoever or whatever checks a deck. Every rule here is checkable.
   label in brackets, `AI Overview` or `After School's Website`. Never a position.
 - A Placement Screenshot is cropped to the part of the Yellow Slate page that shows the
   Campus, located by its slug in the page.
+- A finished Monthly Report has the PDF a person sends beside it, `<client-slug>.pdf`
+  in the same folder, exported from that deck by PowerPoint (ADR 0012). A deck without
+  one is not finished, whatever else is right about it.
+- That PDF is newer than the deck beside it. An older one was exported from some
+  earlier version, so it is not this Monthly Report and nothing may treat it as proof
+  the deck was exported.
 - The PDF exported from the finished deck is under 25 MB, so it can be emailed as an
   attachment.
 
 ## Honesty
 
-- A Campus that has slipped to a later page of a listing is shown where it now is.
-  The deck tells the truth and the run flags the slip.
+- A Campus that has slipped to a later page of a listing, or down the same page, is
+  shown where it now is. The deck tells the truth and the run flags the slip.
+- A Blog Ranking that has gone from being cited in Google's AI Overview to sitting
+  below the school's own website is reported as it is, and flagged.
 - A keyword Yellow Slate no longer ranks for is reported as it is. Only a person may
   swap it, in a later month.

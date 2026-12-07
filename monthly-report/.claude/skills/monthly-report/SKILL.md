@@ -28,12 +28,19 @@ anywhere else: they live in the script, in one place, so they cannot drift.
    step yourself inline and do not edit the crops file by hand: one place decides crops,
    and it is that agent (ADR 0017).
 4. **Build the decks.** The same command again, with `--master-reports <folder>` and
-   `--crops <the file from step 2>`, or `--client <name>` to redo one Client. Let it
-   finish; it is meant to take a while.
+   `--crops <the file from step 2>`. Let it finish; it is meant to take a while. It
+   writes each Client's `.pptx` and the `.pdf` beside it, which is the file a person
+   sends (ADR 0012), so PowerPoint has to be installed on this machine.
+   - A Client that already has this month's Monthly Report is left alone, so a run that
+     stopped half way is carried on by typing the same command again.
+   - `--client <name>` redoes that one Client and writes over its deck. That is the way
+     back in for a deck that failed review, and the only thing that writes over one.
 5. **Read what it printed**, including how many Ranking and Placement Screenshots it
-   placed and anything it skipped. A Campus that was not found on any page of its
-   Yellow Slate listing is a flag, not a failure: it means the Campus has dropped off
-   that page since last month, and a person needs to see that.
+   placed, what the month spent at Decodo, and anything it skipped. A deck that came
+   out without its PDF is flagged: that Client has nothing to send until it is redone,
+   and the next run will redo it on its own. A Campus that was not found on any page
+   of its Yellow Slate listing is a flag, not a failure: it means the Campus has
+   dropped off that page since last month, and a person needs to see that.
 6. **Explain it in plain English.** How many Monthly Reports were produced, which are
    Flagged Reports and why, which Clients were skipped and what was missing for them.
    Say the numbers plainly. Do not soften a failure.

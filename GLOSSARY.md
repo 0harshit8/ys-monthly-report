@@ -94,6 +94,13 @@ blank by the fetch half, filled in by the `crop-ranking-screenshots` agent, read
 build half. Every number in it is a fraction of its picture, never a pixel.
 _Avoid_: crop manifest, crop config
 
+**spend record**:
+The file that carries what a Monthly Run's fetch half spent at Decodo through to the
+build half, which is the half that prints the summary: one line per fetch, a count of
+requests, in that month's output folder. A month that needed a second fetch spent what
+both of them spent, so the lines add up rather than replace each other.
+_Avoid_: spend log, budget file, ledger
+
 **placements file**:
 The file that carries one entry per Placement slide between the two halves of a Monthly
 Run: the Placement URL, the Campus's slug, whether it was found, the picture taken of

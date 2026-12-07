@@ -1,12 +1,20 @@
 """Seam two: the checking step. Hand it a broken deck, assert it complains correctly."""
 
+import os
+
 import pytest
 
 from tests.conftest import (
     CLIENT,
+    GLOBAL_EDGE,
+    GLOBAL_EDGE_LEADS,
+    GLOBAL_EDGE_SEED,
+    KPHB,
     MONTH,
     REAL_EXPORT,
     SEED_DECK,
+    campus_in,
+    global_edge_field_map,
     add_picture,
     craft_deck,
     craft_placement_deck,
@@ -75,6 +83,94 @@ def test_a_number_that_does_not_match_this_months_master_report_is_flagged(tmp_p
     assert len(flags) == 1
     assert "new_leads" in flags[0]
     assert "99" in flags[0] and "17" in flags[0]
+
+
+# --- This month against last month -------------------------------------------
+#
+# The seed Monthly Report is last month's deck, so it is also last month's figures:
+# the Kairos seed says 61 Total Leads for Financial District.
+
+
+@pytest.mark.parametrize(
+    "now, says",
+    [
+        (200, "227.9% up from last month's 61"),
+        (20, "67.2% down from last month's 61"),
+    ],
+)
+def test_a_lead_count_more_than_half_away_from_last_months_is_flagged(
+    tmp_path, now, says
+):
+    deck_path = craft_deck(tmp_path, {**THIS_MONTH, "total_leads": str(now)})
+
+    flags = flags_for(deck_path, export(tmp_path, total_leads=now))
+
+    assert len(flags) == 1
+    assert f"the Lead count is {now}" in flags[0]
+    assert says in flags[0]
+    assert "more than the 50%" in flags[0]
+
+
+def test_a_lead_count_that_moved_less_than_half_is_not_flagged(tmp_path):
+    """90 against last month's 61 is a 48% rise: a busy month, not a broken export."""
+    deck_path = craft_deck(tmp_path, {**THIS_MONTH, "total_leads": "90"})
+
+    assert flags_for(deck_path, export(tmp_path, total_leads=90)) == []
+
+
+def test_a_lead_count_moving_is_one_flag_however_many_slides_print_it(tmp_path):
+    """Global Edge School prints its Total Leads in a table and again in a sentence."""
+    field_map = global_edge_field_map()
+    campus = campus_in(field_map, KPHB)
+    export_path = tmp_path / "global-edge.csv"
+    write_master_report(
+        export_path, client=GLOBAL_EDGE, campus=KPHB, **{**GLOBAL_EDGE_LEADS[KPHB], "total_leads": 400}
+    )
+    field_map["campuses"] = [campus]
+
+    flags = verify.check(GLOBAL_EDGE_SEED, GLOBAL_EDGE_SEED, field_map, export_path)
+
+    assert sum("more than the 50%" in flag for flag in flags) == 1
+    assert any("400" in flag and "last month's 124" in flag for flag in flags)
+
+
+@pytest.mark.parametrize("weighs, says", [(25_000_000, "25.0 MB"), (24_000_000, None)])
+def test_a_pdf_too_heavy_to_email_is_flagged(tmp_path, weighs, says):
+    """25 MB is the most a mail server carries before turning it into a link, counted
+    the way a mail client counts it: 25 million bytes, not 25 MiB."""
+    deck_path = craft_deck(tmp_path, THIS_MONTH)
+    deck_path.with_suffix(".pdf").write_bytes(b"0" * weighs)
+
+    flags = flags_for(deck_path, export(tmp_path))
+
+    if says is None:
+        assert flags == []
+    else:
+        assert len(flags) == 1
+        assert says in flags[0] and "cannot be emailed" in flags[0]
+
+
+def test_a_pdf_older_than_the_deck_is_not_weighed_as_this_decks(tmp_path):
+    """ADR 0012: a PDF beside a deck is no proof it was exported from that deck.
+
+    A reviewer who corrects a Flagged Report by hand leaves last build's PDF sitting
+    there, and so does a redo of one Client. Weighing it would flag the new deck for
+    the weight of a file nobody is going to send.
+    """
+    deck_path = craft_deck(tmp_path, THIS_MONTH)
+    pdf = deck_path.with_suffix(".pdf")
+    pdf.write_bytes(b"0" * 30_000_000)
+    stale = deck_path.stat().st_mtime - 60
+    os.utime(pdf, (stale, stale))
+
+    assert flags_for(deck_path, export(tmp_path)) == []
+
+
+def test_a_deck_with_no_pdf_beside_it_yet_is_not_flagged_for_its_weight(tmp_path):
+    """Exporting the PDF is the run's job, and a run that could not says so itself."""
+    deck_path = craft_deck(tmp_path, THIS_MONTH)
+
+    assert flags_for(deck_path, export(tmp_path)) == []
 
 
 def test_a_reworded_label_beside_a_mapped_field_is_flagged(tmp_path):
@@ -190,6 +286,26 @@ def test_a_blog_ranking_written_as_a_position_is_flagged(tmp_path, label):
     flags = ranking_flags(deck_path, tmp_path)
 
     assert any(repr(label) in flag and "which is not" in flag for flag in flags)
+
+
+def test_a_blog_ranking_worse_than_last_months_is_flagged(tmp_path):
+    """The seed has four slides reading "AI Overview". Being below the school's own
+    website is worse than being cited in Google's AI Overview, and that is news."""
+    deck_path = craft_ranking_deck(tmp_path, label="After School's Website")
+
+    flags = [flag for flag in ranking_flags(deck_path, tmp_path) if "slipped" in flag]
+
+    assert len(flags) == 4
+    assert "the Blog Ranking for blog_ranking_fee has slipped from" in flags[0]
+    assert "'AI Overview' to" in flags[0]
+    assert "After School's Website" in flags[0]
+    assert "since last month" in flags[0]
+
+
+def test_a_blog_ranking_as_good_as_last_months_is_not_flagged(tmp_path):
+    deck_path = craft_ranking_deck(tmp_path, label="AI Overview")
+
+    assert [flag for flag in ranking_flags(deck_path, tmp_path) if "slipped" in flag] == []
 
 
 def test_the_seeds_own_labels_do_not_pass_the_check(tmp_path):

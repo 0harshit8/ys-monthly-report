@@ -30,6 +30,9 @@ KAIROS_SLUG = "kairos-international-school-financial-district"
 CAMPUS = "Financial District"
 SLUG = "kairos-international-school"
 MONTH = "2026-11"
+# The month before MONTH, which is where last month's record of where each Campus sat
+# on its Yellow Slate page is: last month's run left it in last month's output folder.
+LAST_MONTH = "2026-10"
 
 # Named here as well as in tools/master_report.py, on purpose: the tests say which
 # columns the real CRM export carries, so a change to the reader cannot quietly agree
@@ -60,6 +63,26 @@ def never_open_yellowslate(monkeypatch):
         )
 
     monkeypatch.setattr(yellowslate, "sync_playwright", refuse)
+
+
+@pytest.fixture(autouse=True)
+def never_open_powerpoint(monkeypatch):
+    """Export the PDF without PowerPoint, everywhere in the suite.
+
+    The build half exports each finished deck through PowerPoint's own COM interface
+    (ADR 0012), so a test that passed nothing in its place would open PowerPoint sixty
+    times. This writes a file where the real one would and nothing else. Patched in
+    the module that owns it, so a test calling `to_pdf` straight cannot escape it
+    either. A test about exporting passes its own `export=`.
+    """
+    from export import powerpoint
+
+    def stub(deck_path):
+        pdf_path = deck_path.with_suffix(".pdf")
+        pdf_path.write_bytes(b"%PDF-1.4 not really a PDF")
+        return pdf_path
+
+    monkeypatch.setattr(powerpoint, "to_pdf", stub)
 
 
 @dataclass

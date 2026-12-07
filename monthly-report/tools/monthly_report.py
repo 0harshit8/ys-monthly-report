@@ -8,6 +8,8 @@ import json
 from datetime import date
 from pathlib import Path
 
+from export import powerpoint
+from ranking.decodo import PRICE_PER_REQUEST
 from tools import crops, deck, master_report, placements, verify
 
 HERE = Path(__file__).resolve().parent
@@ -16,10 +18,48 @@ DEFAULT_RUN_LOG = HERE.parent / "memory" / "run-log.md"
 RUN_LOG_HEADER = (
     "| date | clients in | done | flagged | failed | note |\n|---|---|---|---|---|---|\n"
 )
+# Two dollars a run, not five. Decodo's free five dollars is the whole calendar month
+# where DataForSEO's was a balance that got topped up (ADR 0016), so a five dollar run
+# could eat the month in one go. A run that goes wrong at two dollars has burnt well
+# under half of it, and the plan's own ceiling is the backstop: it stops serving rather
+# than billing, which is why nothing here tracks spend across runs. Expected spend for
+# a whole month is $0.31 to $0.70, so this is a guard against a loop, not a budget.
+SPEND_CAP = 2.00
+# One line per fetch, in that month's output folder. The half that spends is not the
+# half that prints the run's summary, and the summary has to end with what the month
+# cost, so the number is written down where the month's other paperwork already is.
+SPEND_FILE = "decodo-requests.txt"
 
 
 class UnknownClient(Exception):
     """A Client was named that has no field map."""
+
+
+class Spend:
+    """What this run has spent at Decodo, and the stop before it spends more.
+
+    Counted per request attempted, not per screenshot received. The thing a cap exists
+    to stop is a loop, and a loop of failing requests that counted nothing would spin
+    past any cap for ever. One request buys both the search and the picture (ADR 0016),
+    so there is one price and nothing else to add up.
+    """
+
+    def __init__(self, cap=SPEND_CAP, price=PRICE_PER_REQUEST):
+        self.cap = cap
+        self.price = price
+        self.requests = 0
+        self.capped = False
+
+    @property
+    def total(self):
+        return self.requests * self.price
+
+    def room_for_one_more(self):
+        """True while one more request would still leave the run inside its cap."""
+        return self.total + self.price <= self.cap
+
+    def count_one(self):
+        self.requests += 1
 
 
 class Result:
@@ -29,9 +69,11 @@ class Result:
         self.client = client
         self.slug = slug
         self.deck_path = None
+        self.pdf_path = None
         self.flags = []
         self.notes = []
         self.skipped = None
+        self.already = None
         self.cropped = 0
         self.placed = 0
 
@@ -44,7 +86,7 @@ class Result:
         return self.deck_path is not None and bool(self.flags)
 
 
-def main(argv=None, buy=None, take=None):
+def main(argv=None, buy=None, take=None, cap=SPEND_CAP, export=None):
     args = _parse_args(argv)
     if not args.fetch and args.master_reports is None:
         print("--master-reports is needed to build decks; --fetch does not use it")
@@ -61,6 +103,7 @@ def main(argv=None, buy=None, take=None):
                 client=args.client,
                 buy=buy,
                 take=take,
+                cap=cap,
             ):
                 print(line)
             return 0
@@ -76,6 +119,7 @@ def main(argv=None, buy=None, take=None):
             # would be no way to finish a run except by repeating a path the script
             # chose itself. An explicit --crops that is not there still complains.
             crops_path=crops_path if args.crops or crops_path.exists() else None,
+            export=export,
         )
     except UnknownClient as problem:
         print(problem)
@@ -84,13 +128,23 @@ def main(argv=None, buy=None, take=None):
         print(problem)
         return 2
 
-    for line in summary_lines(results):
+    for line in summary_lines(results, _requests_this_month(args.output, args.month)):
         print(line)
     append_run_log(args.run_log, args.month, results)
     return 0
 
 
-def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None, take=None):
+def fetch(
+    month,
+    seeds,
+    field_maps,
+    output,
+    crops_path,
+    client=None,
+    buy=None,
+    take=None,
+    cap=SPEND_CAP,
+):
     """The first half of a run: buy this month's Ranking Screenshots.
 
     One screenshot per Reported Keyword, and the keywords are read out of each Client's
@@ -102,8 +156,10 @@ def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None, t
     if take is None:
         from placements.yellowslate import screenshot as take
 
-    waiting, taken, lines = [], [], []
-    for map_path in _field_maps_to_run(field_maps, client):
+    spend = Spend(cap=cap)
+    waiting, taken, lines, finished = [], [], [], []
+    to_run = _field_maps_to_run(field_maps, client)
+    for index, map_path in enumerate(to_run):
         field_map = json.loads(map_path.read_text(encoding="utf-8"))
         clash = _name_clash_complaint(field_map)
         if clash:
@@ -117,8 +173,17 @@ def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None, t
             continue
         folder = output / month / "screenshots" / map_path.stem
         lines.extend(
-            _fetch_one_client(field_map, map_path.stem, seed_path, folder, buy, waiting)
+            _fetch_one_client(
+                field_map, map_path.stem, seed_path, folder, buy, waiting, spend
+            )
         )
+        if spend.capped:
+            lines.extend(
+                _cap_lines(
+                    spend, field_map["client"], finished, to_run[index + 1 :], waiting
+                )
+            )
+            break
         lines.extend(
             _take_placements(
                 field_map,
@@ -129,15 +194,89 @@ def fetch(month, seeds, field_maps, output, crops_path, client=None, buy=None, t
                 taken,
             )
         )
+        finished.append(field_map["client"])
 
+    # Written even on a capped run: the screenshots already paid for are on disk, and a
+    # crops file without them would mean buying them a second time.
     crops.write_blanks(crops_path, month, waiting)
     placements.write(_placements_path(output, month), month, taken)
+    _record_requests(output, month, spend.requests)
     lines.append(
         f"{_count(len(waiting), 'Ranking Screenshot')} waiting to be cropped. Next: "
         f"the crop-ranking-screenshots agent fills in {crops_path}, then run again "
         f"with --crops {crops_path}."
     )
+    lines.append(
+        f"Spent ${spend.total:.2f} of the ${spend.cap:.2f} one run may spend, over "
+        f"{_count(spend.requests, 'Decodo request')}."
+    )
     return lines
+
+
+def _spend_path(output, month):
+    """Where a fetch writes down what it spent, for the build half to read back."""
+    return output / month / SPEND_FILE
+
+
+def _record_requests(output, month, requests):
+    """Write down how many Decodo requests this fetch made, for the build's summary.
+
+    Appended rather than written over: a month that needed a second fetch, after a cap
+    or a provider outage, spent what both of them spent.
+    """
+    path = _spend_path(output, month)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as handle:
+        print(requests, file=handle)
+
+
+def _requests_this_month(output, month):
+    """Decodo requests across every fetch this month, or None if none is recorded.
+
+    None and zero are different things and the summary says them differently: one is a
+    build whose screenshots came from somewhere this run cannot see, the other is a
+    fetch that bought nothing. A file nobody can read counts as the first: a run of
+    sixty must not stop over the note it keeps about its own spend.
+    """
+    path = _spend_path(output, month)
+    try:
+        return sum(int(line) for line in path.read_text(encoding="utf-8").split())
+    except (OSError, ValueError):
+        return None
+
+
+def _cap_lines(spend, stopped_in, finished, not_started, waiting):
+    """What a run says when it stops because one more request would pass the cap.
+
+    It names the Client it was in the middle of as well as the ones either side of it,
+    because a Client half fetched is neither done nor untouched and whoever reads this
+    has to know which it was.
+    """
+    return [
+        f"Stopped: this run has spent ${spend.total:.2f} of the ${spend.cap:.2f} one "
+        f"run may spend, over {_count(spend.requests, 'Decodo request')}, so it did "
+        "not make the next one.",
+        f"Finished: {_names(finished)}. Stopped part way through: {stopped_in}. "
+        f"Not started: {_names([_client_name(path) for path in not_started])}.",
+        f"The {_count(len(waiting), 'Ranking Screenshot')} already bought are kept and "
+        "are in the crops file, so none of that money is spent twice.",
+    ]
+
+
+def _names(clients):
+    return ", ".join(clients) or "none"
+
+
+def _client_name(map_path):
+    """A Client's own name, read from a field map this run never got to.
+
+    Falls back to the field map's filename, which is also what `--client` takes, rather
+    than letting a map it never read turn a clean stop into a traceback.
+    """
+    try:
+        return json.loads(map_path.read_text(encoding="utf-8"))["client"]
+    except (OSError, ValueError, KeyError):
+        return map_path.stem
 
 
 def _placements_path(output, month):
@@ -200,7 +339,7 @@ def _take_placements(field_map, slug, seed_path, folder, take, taken):
     return lines
 
 
-def _fetch_one_client(field_map, slug, seed_path, folder, buy, waiting):
+def _fetch_one_client(field_map, slug, seed_path, folder, buy, waiting, spend):
     lines, bought = [], 0
     for campus in field_map["campuses"]:
         rankings = campus.get("blog_rankings", [])
@@ -218,6 +357,13 @@ def _fetch_one_client(field_map, slug, seed_path, folder, buy, waiting):
                 lines.append(f"{field_map['client']}: {found['problem']}")
                 continue
             keyword = found["values"]["keyword"]
+            if not spend.room_for_one_more():
+                spend.capped = True
+                break
+            # Counted before the request, not after it: a request that fails may still
+            # have been billed, and a failing one that counted nothing would let a loop
+            # run for ever inside a cap it never moved.
+            spend.count_one()
             try:
                 image_path = buy(keyword, geo, folder)
             # Any failure at the provider costs one keyword, never the other 124.
@@ -229,6 +375,8 @@ def _fetch_one_client(field_map, slug, seed_path, folder, buy, waiting):
                 continue
             waiting.append((slug, ranking["name"], keyword, image_path))
             bought += 1
+        if spend.capped:
+            break
     lines.append(
         f"{field_map['client']}: {_count(bought, 'Ranking Screenshot')} fetched"
     )
@@ -236,25 +384,92 @@ def _fetch_one_client(field_map, slug, seed_path, folder, buy, waiting):
 
 
 def run(
-    month, seeds, master_reports, field_maps, output, client=None, crops_path=None
+    month,
+    seeds,
+    master_reports,
+    field_maps,
+    output,
+    client=None,
+    crops_path=None,
+    export=None,
 ):
     """Produce one Monthly Report per Client and check each one."""
     decided = crops.read(crops_path) if crops_path else {}
     record_path = _placements_path(output, month)
     found = placements.read(record_path) if record_path.exists() else {}
+    last_month = _last_months_placements(output, month)
     return [
-        _one_client(month, seeds, master_reports, map_path, output, decided, found)
+        _one_client(
+            month,
+            seeds,
+            master_reports,
+            map_path,
+            output,
+            decided,
+            found,
+            last_month,
+            export or powerpoint.to_pdf,
+            # Naming one Client is how a deck that failed review is redone, so it is
+            # the one run that writes over a Monthly Report already on disk.
+            redo=bool(client),
+        )
         for map_path in _field_maps_to_run(field_maps, client)
     ]
 
 
-def _one_client(month, seeds, master_reports, map_path, output, decided, found):
+def _last_months_placements(output, month):
+    """Where each Campus sat on its Yellow Slate page last month, to compare against.
+
+    Last month's run left it in last month's output folder, so there is nothing to keep
+    in sync and nothing extra to pass in: a first run has nothing to compare with and
+    says nothing about slips. Missing or unreadable costs the comparison and not the
+    run, because sixty Monthly Reports must not wait on last month's paperwork.
+    """
+    try:
+        return placements.read(_placements_path(output, _previous_month(month)))
+    except (ValueError, placements.PlacementsProblem):
+        return {}
+
+
+def _previous_month(month):
+    """The month before this one, as YYYY-MM."""
+    year, number = (int(part) for part in month.split("-"))
+    return f"{year - 1}-12" if number == 1 else f"{year}-{number - 1:02d}"
+
+
+def _one_client(
+    month,
+    seeds,
+    master_reports,
+    map_path,
+    output,
+    decided,
+    found,
+    last_month,
+    export,
+    redo=False,
+):
     field_map = json.loads(map_path.read_text(encoding="utf-8"))
     result = Result(field_map["client"], map_path.stem)
 
     clash = _name_clash_complaint(field_map)
     if clash:
         result.skipped = clash
+        return result
+
+    out_path = output / month / f"{map_path.stem}.pptx"
+    # Asked before the inputs are, because a Client that already has this month's
+    # Monthly Report needs none of them: a run of sixty that stopped half way is
+    # carried on by typing the same command again, and nothing already produced and
+    # perhaps already reviewed is written over. `--client` is the way back in.
+    #
+    # Both files, because a deck whose export failed has nothing anybody can send, and
+    # a run that called it done would hide the one thing the last run flagged. A PDF
+    # merely older than its deck is left alone on purpose: that is a reviewer who has
+    # corrected a Flagged Report by hand and has still to export it (ADR 0012), and
+    # rebuilding from the seed would throw their work away.
+    if out_path.exists() and out_path.with_suffix(".pdf").exists() and not redo:
+        result.already = out_path
         return result
 
     seed_path = seeds / f"{map_path.stem}.pptx"
@@ -266,13 +481,15 @@ def _one_client(month, seeds, master_reports, map_path, output, decided, found):
             result.skipped = f"no {what} at {path}"
             return result
 
-    out_path = deck.copy_seed(seed_path, output / month / f"{map_path.stem}.pptx")
+    out_path = deck.copy_seed(seed_path, out_path)
     try:
         writes = _writes(field_map, export_path)
         ranking_writes, cropped, flags = _rankings(
             out_path, field_map, map_path.stem, decided
         )
-        to_place, placement_flags = _placements(field_map, map_path.stem, found)
+        to_place, placement_flags = _placements(
+            field_map, map_path.stem, found, last_month
+        )
         deck.write_fields(out_path, writes + ranking_writes)
         uncropped = deck.place_ranking_screenshots(out_path, cropped)
         unplaced = deck.place_placement_screenshots(out_path, to_place)
@@ -285,14 +502,41 @@ def _one_client(month, seeds, master_reports, map_path, output, decided, found):
     result.notes = _campuses_with_no_block(field_map, export_path)
     result.cropped = len(cropped) - len(uncropped)
     result.placed = len(to_place) - len(unplaced)
+    result.pdf_path, export_flags = _export(out_path, export)
     result.flags = (
         flags
         + placement_flags
         + uncropped
         + unplaced
+        + export_flags
         + verify.check(out_path, seed_path, field_map, export_path)
     )
     return result
+
+
+def _export(deck_path, export):
+    """The PDF a person sends, and a flag for a deck that did not get one (ADR 0012).
+
+    A run that produced the deck but could not export it is flagged rather than left
+    quietly without the only file anybody is going to send. The file is looked for
+    afterwards as well, because last build's PDF sitting beside the deck is not proof
+    this build exported one, and a reviewer sending that would send last month's.
+    """
+    try:
+        export(deck_path)
+    # Whatever PowerPoint does wrong costs one Client's PDF, never the other 59.
+    except Exception as problem:  # noqa: BLE001
+        return None, [
+            f"the deck was produced but could not be exported to PDF, "
+            f"{type(problem).__name__}: {problem}, so there is no file to send"
+        ]
+    pdf_path = verify.this_decks_pdf(deck_path)
+    if pdf_path is None:
+        return None, [
+            "the deck was produced but no PDF of it appeared beside it, so there is "
+            "no file to send"
+        ]
+    return pdf_path, []
 
 
 def _rankings(deck_path, field_map, slug, decided):
@@ -312,11 +556,22 @@ def _rankings(deck_path, field_map, slug, decided):
             flags.append(found["problem"])
             continue
         keyword = found["values"]["keyword"]
-        crop = decided.get((slug, ranking["name"]))
-        if crop is None:
+        where = (slug, ranking["name"])
+        if where not in decided:
             flags.append(
                 f"the Ranking Screenshot for {keyword!r} was not cropped, so that "
                 "slide still shows the seed's picture"
+            )
+            continue
+        crop = decided[where]
+        # Said apart from a crop nobody got to, because this one is not work left
+        # undone: Yellow Slate has gone from the results for a keyword the Client is
+        # still reported on, which is a person's cue to consider swapping it.
+        if crop is None:
+            flags.append(
+                f"Yellow Slate is not in this month's Google results for {keyword!r}, "
+                "so there was nothing to crop and that slide still shows the seed's "
+                "picture"
             )
             continue
         # The crops file was written by an earlier half of this run. If someone swapped a
@@ -338,11 +593,12 @@ def _rankings(deck_path, field_map, slug, decided):
     return writes, cropped, flags
 
 
-def _placements(field_map, slug, found):
-    """This month's Placement Screenshots, plus a flag per Campus that was not found.
+def _placements(field_map, slug, found, last_month):
+    """This month's Placement Screenshots, plus a flag per Campus worth looking at.
 
     A Campus the browser could not find on any page of its Yellow Slate page keeps the
-    seed's picture: a slide showing some other school would say less than nothing.
+    seed's picture: a slide showing some other school would say less than nothing. One
+    that was found, but lower than last month, gets this month's picture and a flag.
     """
     to_place, flags = [], []
     for campus in field_map["campuses"]:
@@ -350,8 +606,8 @@ def _placements(field_map, slug, found):
             where = found.get((slug, placement["name"]))
             if where is None:
                 flags.append(
-                    f"no Placement Screenshot was taken for {placement['name']}, so "
-                    "that slide still shows the seed's picture"
+                    f"no Placement Screenshot was taken for {campus['campus']} on the "
+                    f"{placement['name']} slide, so it still shows the seed's picture"
                 )
                 continue
             if not where.found:
@@ -360,6 +616,13 @@ def _placements(field_map, slug, found):
                     f"the slide for {placement['name']} still shows the seed's picture"
                 )
                 continue
+            flags.extend(
+                _slip_complaints(
+                    campus["campus"],
+                    where,
+                    last_month.get((slug, placement["name"])),
+                )
+            )
             try:
                 to_place.append((placement, where.image.read_bytes()))
             except OSError as problem:
@@ -368,6 +631,31 @@ def _placements(field_map, slug, found):
                     f"{problem}"
                 )
     return to_place, flags
+
+
+def _slip_complaints(campus, now, before):
+    """What has got worse about where this Campus sits on its Yellow Slate page.
+
+    Only a move for the worse is said. A Campus that has climbed, or sits exactly where
+    it did, needs nobody to look at it, and a flag per Campus per month that said so
+    would bury the sixty that matter.
+
+    A Placement whose URL changed between the two months is not compared: page three of
+    one listing says nothing about page one of another.
+    """
+    if before is None or not before.found or before.url != now.url:
+        return []
+    if now.page > before.page:
+        return [
+            f"{campus} has slipped to page {now.page} of {now.url}, from page "
+            f"{before.page} last month"
+        ]
+    if now.page == before.page and now.position > before.position:
+        return [
+            f"{campus} has slipped from position {before.position} to position "
+            f"{now.position} on page {now.page} of {now.url}"
+        ]
+    return []
 
 
 def _writes(field_map, export_path):
@@ -446,12 +734,17 @@ def _field_maps_to_run(field_maps, client):
     return sorted(field_maps.glob("*.json"))
 
 
-def summary_lines(results):
-    """One plain-English line per Client, then one line for the run."""
+def summary_lines(results, requests=None):
+    """One plain-English line per Client, then the run's totals, then its spend."""
     lines = []
     for result in results:
         if result.skipped:
             line = f"{result.client}: skipped, {result.skipped}"
+        elif result.already:
+            line = (
+                f"{result.client}: left alone, this month's Monthly Report is already "
+                f"at {result.already}. Redo it with --client {result.slug}"
+            )
         elif result.flags:
             line = (
                 f"{result.client}: flagged, {'; '.join(result.flags)}. "
@@ -463,22 +756,46 @@ def summary_lines(results):
     lines.append(
         f"{_count(len(results), 'Client')} in, {sum(r.done for r in results)} done, "
         f"{sum(r.flagged for r in results)} flagged, "
-        f"{sum(bool(r.skipped) for r in results)} skipped. "
+        f"{sum(bool(r.skipped) for r in results)} skipped, "
+        f"{sum(bool(r.already) for r in results)} already done. "
         f"{_count(sum(r.cropped for r in results), 'Ranking Screenshot')} placed, "
         f"{_count(sum(r.placed for r in results), 'Placement Screenshot')} placed."
     )
+    if requests is None:
+        lines.append(
+            "No Decodo spend is recorded for this month: no --fetch has written a "
+            "readable record to this output folder."
+        )
+    else:
+        lines.append(
+            f"Spent ${requests * PRICE_PER_REQUEST:.2f} at Decodo this month, over "
+            f"{_count(requests, 'Decodo request')}."
+        )
     return lines
 
 
 def append_run_log(run_log, month, results):
-    """One row per run: date, clients in, done, flagged, failed, note."""
+    """One row per run: date, clients in, done, flagged, failed, note.
+
+    The note says what broke and what the next run should do differently, and nothing
+    else. What came out is in the output folder and in the summary the run just
+    printed, and a log that repeated those would be read every month for news it does
+    not carry.
+    """
     skipped = [r for r in results if r.skipped]
-    note = (
-        f"{month}: {sum(r.cropped for r in results)} Ranking Screenshots and "
-        f"{sum(r.placed for r in results)} Placement Screenshots placed"
-    )
-    if skipped:
-        note += ". Skipped " + "; ".join(f"{r.client} ({r.skipped})" for r in skipped)
+    no_pdf = [r for r in results if r.deck_path and r.pdf_path is None]
+    broke = [
+        f"{r.client}: {r.skipped}, so redo it with --client {r.slug} once that is "
+        "sorted out"
+        for r in skipped
+    ]
+    if no_pdf:
+        broke.append(
+            f"{_count(len(no_pdf), 'deck')} came out with no PDF to send "
+            f"({_names([r.client for r in no_pdf])}): check PowerPoint is installed on "
+            "this machine and can open a deck, then redo those Clients"
+        )
+    note = f"{month}: " + (". ".join(broke) if broke else "nothing broke")
     row = (
         f"| {date.today().isoformat()} | {len(results)} | "
         f"{sum(r.done for r in results)} | {sum(r.flagged for r in results)} | "

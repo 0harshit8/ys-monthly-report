@@ -16,6 +16,11 @@ import subprocess
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 LOCALE = "en-IN"
 TIMEOUT_SECONDS = 180
+# $1.50 per 1,000 requests: Decodo's published rate for a premium request with
+# JavaScript, which is what rendering a results page to PNG is (ADR 0016). It is the
+# dearest of the three rates this call could be billed at, so a run never counts its
+# own spend lower than the bill.
+PRICE_PER_REQUEST = 0.0015
 
 
 class DecodoProblem(Exception):

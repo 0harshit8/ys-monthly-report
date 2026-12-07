@@ -43,6 +43,7 @@ These are the limits, written before any tool is wired. They are not suggestions
 | `tools/placements.py` | The placements file: where each Campus was found, written by the fetch half and read by the build half. Paperwork only. |
 | `ranking/decodo.py` | Buying one Google results screenshot. Outside `tools/` because it reaches the network, which a test forbids there. |
 | `placements/yellowslate.py` | Taking one Placement Screenshot off Yellow Slate's own site, with the run's own headless browser. Outside `tools/` for the same reason. |
+| `export/powerpoint.py` | Exporting one finished deck to the PDF a Client is sent, through the PowerPoint on this machine (ADR 0012). Needs `pywin32`, and it is the first thing to check when a run fails on a new machine. Outside `tools/` because it drives software that is not Python. |
 | `tools/verify.py` | The checks. |
 | `tools/verify_monthly-report.py` | Checks one produced deck on its own. A shim over `tools/verify.py`. |
 | `tests/` | The suite. Offline: nothing in it contacts Decodo or yellowslate.com. The browser tests run against saved copies of real listing pages in `tests/fixtures/pages/`. |

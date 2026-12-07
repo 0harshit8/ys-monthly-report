@@ -97,9 +97,12 @@ def write_blanks(path, month, waiting):
 def read(path):
     """Every decided crop, keyed by (client slug, ranking name).
 
-    A keyword whose entry says `found: false`, or that was never filled in, is absent
-    from the result. That is how a run learns to flag it rather than crop it: a
-    half-finished crops file still produces fifty-nine good decks.
+    A keyword nobody has filled in is absent from the result; one whose entry says
+    `found: false` is in it with no crop. Both get flagged rather than cropped, but
+    they are different news. The first means the look has not happened yet. The second
+    means whoever looked saw that Yellow Slate is not in this month's results at all,
+    which is a person's cue to think about swapping that keyword. A half-finished
+    crops file still produces fifty-nine good decks either way.
     """
     try:
         body = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -111,7 +114,10 @@ def read(path):
     for entry in entries:
         try:
             where = (entry["client"], entry["ranking"])
-            if entry.get("found") is False or _unfilled(entry):
+            if entry.get("found") is False:
+                decided[where] = None
+                continue
+            if _unfilled(entry):
                 continue
             decided[where] = _one(entry)
         except (KeyError, TypeError, ValueError) as problem:

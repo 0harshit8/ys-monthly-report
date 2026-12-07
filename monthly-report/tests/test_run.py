@@ -1,13 +1,16 @@
 """Seam one: the whole run. Point it at a folder of inputs, assert on what comes out."""
 
 import json
+import os
 import shutil
 from pathlib import Path
 from datetime import date
 
 from tests.conftest import (
+    CAMPUS,
     CLIENT,
     KAIROS_SLUG,
+    LAST_MONTH,
     MONTH,
     REAL_EXPORT,
     RECORDED_SCREENSHOT,
@@ -27,6 +30,7 @@ from tests.conftest import (
     read_field_map,
     recorded_buy,
     recorded_take,
+    seed_keywords,
     seed_placement_urls,
     slide_count,
     total_leads_in,
@@ -43,6 +47,7 @@ from tests.conftest import (
     global_edge_inputs,
     values_in,
 )
+from ranking.decodo import PRICE_PER_REQUEST, DecodoProblem
 from tools import monthly_report
 
 
@@ -138,7 +143,12 @@ def test_a_client_with_no_master_report_is_skipped_and_named(tmp_path, capsys):
 
 
 def test_nothing_in_the_run_can_reach_the_network_at_all():
-    """No network client exists yet, so no test can contact one by accident."""
+    """No network client is imported, so no test can contact one by accident.
+
+    Looked for as an import rather than anywhere in the text: this half of the run
+    buys Decodo requests, so its own prose says "request" and "requests" and must be
+    allowed to.
+    """
     sources = "\n".join(
         path.read_text(encoding="utf-8") for path in (REPO / "tools").glob("*.py")
     )
@@ -152,7 +162,8 @@ def test_nothing_in_the_run_can_reach_the_network_at_all():
         "playwright",
         "selenium",
     ):
-        assert forbidden not in sources, f"the run reaches for {forbidden}"
+        for how in (f"import {forbidden}", f"from {forbidden}"):
+            assert how not in sources, f"the run reaches for {forbidden}"
 
 
 def test_naming_one_client_runs_only_that_client(tmp_path, capsys):
@@ -585,6 +596,105 @@ def test_a_placement_nobody_looked_at_does_not_read_as_a_campus_that_has_gone(
     assert "0 Placement Screenshots placed" in printed
 
 
+# --- This month against last month -------------------------------------------
+#
+# Last month's run wrote down which page and which position each Campus was found at,
+# in last month's output folder. This month's run compares against it, and says only
+# what has got worse.
+
+
+def last_month_found(folders, page=1, position=4):
+    """Run last month's fetch half, so this month has a record to compare against."""
+    monthly_report.main(
+        folders.argv(month=LAST_MONTH) + ["--fetch"],
+        buy=recorded_buy,
+        take=recorded_take(page=page, position=position),
+    )
+
+
+def test_a_campus_on_a_later_listing_page_than_last_month_is_flagged(tmp_path, capsys):
+    folders = make_inputs(tmp_path, placements=True)
+    last_month_found(folders, page=1, position=4)
+    take_placements(folders, page=3, position=1)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "flagged" in printed
+    assert (
+        f"{CAMPUS} has slipped to page 3 of "
+        "https://yellowslate.com/schools/hyderabad, from page 1 last month"
+    ) in printed
+    assert "3 Placement Screenshots placed" in printed, (
+        "a slip is a reason to look, not a reason to leave the picture off the slide"
+    )
+
+
+def test_a_campus_at_a_worse_position_on_the_same_page_is_flagged(tmp_path, capsys):
+    folders = make_inputs(tmp_path, placements=True)
+    last_month_found(folders, page=1, position=2)
+    take_placements(folders, page=1, position=7)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "flagged" in printed
+    assert (
+        f"{CAMPUS} has slipped from position 2 to position 7 on page 1 of "
+        "https://yellowslate.com/schools/hyderabad"
+    ) in printed
+
+
+def test_a_campus_that_has_climbed_since_last_month_is_not_flagged(tmp_path, capsys):
+    """A Monthly Report with nothing wrong with it comes out clean and says so."""
+    folders = make_inputs(tmp_path, placements=True)
+    last_month_found(folders, page=3, position=5)
+    take_placements(folders, page=1, position=1)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert f"{CLIENT}: done, no flags" in printed
+    assert "slipped" not in printed
+    assert "1 Client in, 1 done, 0 flagged, 0 skipped" in printed
+
+
+def test_a_keyword_yellow_slate_has_gone_from_is_not_read_as_work_left_undone(
+    tmp_path, capsys
+):
+    """A keyword to think about swapping and a crop nobody got to are different news.
+
+    One means Yellow Slate is no longer in Google's results for a keyword the Client
+    is still reported on. The other means the looking has not happened yet.
+    """
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    seeded = pictures_in(folders.seeds / f"{SLUG}.pptx")
+
+    assert build(tmp_path, folders, found=False) == 0
+
+    printed = capsys.readouterr().out
+    assert "flagged" in printed
+    assert "Yellow Slate is not in this month's Google results for" in printed
+    assert "was not cropped" not in printed
+    assert pictures_in(folders.produced_deck()) == seeded, (
+        "a keyword Yellow Slate has gone from keeps the seed's picture"
+    )
+    assert "0 Ranking Screenshots placed" in printed
+
+
+def test_a_flag_changes_no_reported_keyword_and_no_figure(tmp_path, capsys):
+    """A flag is a reason for a person to look, never for the run to put it right."""
+    folders = make_inputs(tmp_path, total_leads=200, blog_rankings=True)
+
+    assert build(tmp_path, folders) == 0
+
+    printed = capsys.readouterr().out
+    assert "flagged" in printed and "more than the 50%" in printed
+    deck = folders.produced_deck()
+    assert total_leads_in(deck) == "200", "the figure stands as the export had it"
+    assert seed_keywords(deck) == seed_keywords(), "no Reported Keyword was swapped"
+
+
 # --- A Client with several Campuses ------------------------------------------
 #
 # Global Edge School's real October Monthly Report: 47 slides, four Campus Blocks, and
@@ -706,6 +816,23 @@ def test_each_campus_blocks_blog_ranking_slide_gets_its_own_decided_crop(
     assert "4 Ranking Screenshots placed" in capsys.readouterr().out
 
 
+def test_the_summary_names_the_client_and_the_campus_a_flag_belongs_to(tmp_path, capsys):
+    """One of four Campus Blocks has a Lead count that trebled. The other three are
+    fine, and "total_leads is 400" on its own sends a reviewer into 47 slides blind."""
+    rows = [
+        dict(campus=campus, **{**numbers, **({"total_leads": 400} if campus == KPHB else {})})
+        for campus, numbers in GLOBAL_EDGE_LEADS.items()
+    ]
+    folders = global_edge_inputs(tmp_path, rows=rows)
+
+    monthly_report.main(folders.argv())
+
+    printed = capsys.readouterr().out
+    assert f"{GLOBAL_EDGE}: flagged, {KPHB}: the Lead count is 400" in printed
+    assert "222.6% up from last month's 124" in printed
+    assert KOKAPET not in printed and MADHAPUR not in printed
+
+
 def test_a_campus_the_master_report_has_no_row_for_is_flagged_and_filled_with_nothing(
     tmp_path, capsys
 ):
@@ -767,3 +894,410 @@ def test_two_campuses_sharing_one_slide_name_skips_that_client(tmp_path, capsys)
     assert f"{GLOBAL_EDGE}: skipped" in printed
     assert "both named 'blog_placement_kokapet'" in printed
     assert not produced(folders).exists()
+
+
+# The spend cap, and what a failure at Decodo costs ---------------------------------
+#
+# Every penny this pipeline spends is spent in the fetch half, one Decodo request per
+# Reported Keyword. The Placement Screenshots are taken off Yellow Slate's own site by
+# the run's own browser and cost nothing, and the build half buys nothing at all, so a
+# cap belongs here and nowhere else.
+
+
+def two_clients(tmp_path):
+    """Inputs for both Clients in one folder, so one run does them in turn.
+
+    Global Edge School sorts first and has four Reported Keywords; Kairos follows with
+    seven. Eleven paid requests in all, which is what the cap gets to interrupt.
+    """
+    make_inputs(tmp_path, blog_rankings=True)
+    return global_edge_inputs(tmp_path, blog_rankings=True)
+
+
+def test_the_fetch_half_always_says_what_it_spent(tmp_path, capsys):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    monthly_report.main(folders.argv() + ["--fetch"], buy=recorded_buy)
+
+    assert (
+        "Spent $0.01 of the $2.00 one run may spend, over 7 Decodo requests."
+        in capsys.readouterr().out
+    ), "the spend is stated whether or not the cap was anywhere near"
+
+
+def test_the_run_stops_before_the_request_that_would_pass_the_cap(tmp_path, capsys):
+    folders = two_clients(tmp_path)
+    asked = []
+
+    def buy(keyword, geo, folder):
+        asked.append(keyword)
+        return recorded_buy(keyword, geo, folder)
+
+    # Room for five: Global Edge School's four keywords and one of Kairos's seven.
+    monthly_report.main(
+        folders.argv() + ["--fetch"], buy=buy, cap=5 * PRICE_PER_REQUEST
+    )
+
+    assert len(asked) == 5, "it stopped rather than buying the other six"
+    printed = capsys.readouterr().out
+    assert "Stopped: this run has spent $0.01 of the $0.01 one run may spend" in printed
+    assert "over 5 Decodo requests, so it did not make the next one." in printed
+    assert "Finished: Global Edge School." in printed
+    assert "Stopped part way through: Kairos International School." in printed
+    assert "Not started: none." in printed
+
+
+def test_the_clients_the_cap_never_reached_are_named(tmp_path, capsys):
+    folders = two_clients(tmp_path)
+
+    monthly_report.main(
+        folders.argv() + ["--fetch"], buy=recorded_buy, cap=2 * PRICE_PER_REQUEST
+    )
+
+    printed = capsys.readouterr().out
+    assert "Finished: none." in printed
+    assert "Stopped part way through: Global Edge School." in printed
+    assert "Not started: Kairos International School." in printed
+
+
+def test_requests_that_fail_still_count_towards_the_cap(tmp_path, capsys):
+    folders = two_clients(tmp_path)
+    asked = []
+
+    def buy(keyword, geo, folder):
+        asked.append(keyword)
+        raise DecodoProblem("Decodo refused the search")
+
+    monthly_report.main(
+        folders.argv() + ["--fetch"], buy=buy, cap=3 * PRICE_PER_REQUEST
+    )
+
+    assert len(asked) == 3, (
+        "a provider that fails every time is exactly what the cap is for, so a failed "
+        "request has to count: one that did not would loop for ever inside any cap"
+    )
+    assert "Stopped: this run has spent" in capsys.readouterr().out
+
+
+def test_the_screenshots_bought_before_the_cap_are_kept(tmp_path, capsys):
+    folders = two_clients(tmp_path)
+    crops_path = tmp_path / "crops.json"
+
+    monthly_report.main(
+        folders.argv() + ["--fetch", "--crops", str(crops_path)],
+        buy=recorded_buy,
+        cap=4 * PRICE_PER_REQUEST,
+    )
+
+    body = json.loads(crops_path.read_text(encoding="utf-8"))
+    assert len(body["screenshots"]) == 4, "what was paid for is not thrown away"
+    assert {entry["client"] for entry in body["screenshots"]} == {GLOBAL_EDGE_SLUG}
+    assert all(Path(entry["image"]).exists() for entry in body["screenshots"])
+    assert "4 Ranking Screenshots already bought are kept" in capsys.readouterr().out
+
+
+def test_a_capped_run_still_produces_a_deck_for_every_client(tmp_path, capsys):
+    folders = two_clients(tmp_path)
+    crops_path = tmp_path / "crops.json"
+    monthly_report.main(
+        folders.argv() + ["--fetch", "--crops", str(crops_path)],
+        buy=recorded_buy,
+        cap=2 * PRICE_PER_REQUEST,
+    )
+    capsys.readouterr()
+
+    assert monthly_report.main(folders.argv() + ["--crops", str(crops_path)]) == 0
+
+    assert folders.produced_deck(slug=GLOBAL_EDGE_SLUG).exists()
+    assert folders.produced_deck(slug=SLUG).exists(), (
+        "the cap costs a Client its pictures and a flag, never its Monthly Report"
+    )
+    assert "flagged" in capsys.readouterr().out
+
+
+def test_a_decodo_failure_costs_one_keyword_and_not_the_run(tmp_path, capsys):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    crops_path = tmp_path / "crops.json"
+    refused = seed_keywords()[2]
+
+    def buy(keyword, geo, folder):
+        if keyword == refused:
+            raise DecodoProblem("Decodo refused the search")
+        return recorded_buy(keyword, geo, folder)
+
+    code = monthly_report.main(
+        folders.argv() + ["--fetch", "--crops", str(crops_path)], buy=buy
+    )
+
+    assert code == 0, "the run finishes"
+    printed = capsys.readouterr().out
+    assert f"no screenshot for {refused!r}, DecodoProblem" in printed
+    assert "6 Ranking Screenshots waiting to be cropped" in printed
+    body = json.loads(crops_path.read_text(encoding="utf-8"))
+    # Absent from the crops file is how the build half comes to flag that deck: there
+    # is nothing to crop for that keyword, so the slide keeps the seed's picture and
+    # says so.
+    assert refused not in [entry["keyword"] for entry in body["screenshots"]]
+
+
+def test_a_screenshot_that_cannot_be_read_flags_the_report(tmp_path, capsys):
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    crops_path = write_crops(tmp_path / "crops.json", tmp_path / "shots")
+    body = json.loads(crops_path.read_text(encoding="utf-8"))
+    missing = Path(body["screenshots"][0]["image"])
+    missing.unlink()
+
+    assert monthly_report.main(folders.argv() + ["--crops", str(crops_path)]) == 0
+
+    printed = capsys.readouterr().out
+    assert "unusable" in printed, (
+        "a download that left nothing readable is said, not left as the seed's picture"
+    )
+    assert folders.produced_deck().exists()
+
+
+# The whole run: every Client in one command, the PDF a person sends, and a redo of one.
+
+
+def test_every_finished_deck_is_exported_to_the_pdf_a_person_sends(tmp_path):
+    """ADR 0012: the deck is the working file and the PDF is what the Client gets."""
+    folders = make_inputs(tmp_path)
+
+    monthly_report.main(folders.argv())
+
+    assert folders.produced_deck().with_suffix(".pdf").exists(), (
+        "a deck with no PDF beside it is not something anybody can send"
+    )
+
+
+def test_a_deck_that_could_not_be_exported_is_flagged_and_kept(tmp_path, capsys):
+    folders = make_inputs(tmp_path)
+
+    def refuse(deck_path):
+        raise RuntimeError("PowerPoint is not installed on this machine")
+
+    assert monthly_report.main(folders.argv(), export=refuse) == 0
+
+    printed = capsys.readouterr().out
+    assert folders.produced_deck().exists(), "the deck is kept; only the PDF is missing"
+    assert "could not be exported to PDF" in printed
+    assert "PowerPoint is not installed on this machine" in printed
+    assert "0 done, 1 flagged" in printed, (
+        "a run that produced the deck but no PDF is flagged, not silently left alone"
+    )
+
+
+def test_an_export_that_writes_no_pdf_is_flagged_rather_than_believed(tmp_path, capsys):
+    """A PDF left over from an earlier build is not proof this build exported one."""
+    folders = make_inputs(tmp_path)
+    stale = folders.produced_deck().with_suffix(".pdf")
+    stale.parent.mkdir(parents=True, exist_ok=True)
+    stale.write_bytes(b"%PDF-1.4 last build's")
+    os.utime(stale, (0, 0))
+
+    monthly_report.main(folders.argv(), export=lambda deck_path: None)
+
+    printed = capsys.readouterr().out
+    assert "no PDF of it appeared beside it" in printed
+    assert "1 flagged" in printed
+
+
+def test_a_client_that_already_has_this_months_report_is_left_alone(tmp_path, capsys):
+    """Run the same command twice and the second run does not rebuild what is done."""
+    folders = make_inputs(tmp_path)
+    monthly_report.main(folders.argv())
+    capsys.readouterr()
+    deck = folders.produced_deck()
+    os.utime(deck, (0, 0))
+
+    monthly_report.main(folders.argv())
+
+    printed = capsys.readouterr().out
+    assert deck.stat().st_mtime == 0, "the deck already there was not written over"
+    assert f"{CLIENT}: left alone" in printed
+    assert "already at" in printed and str(deck) in printed
+    assert "1 Client in, 0 done, 0 flagged, 0 skipped, 1 already done" in printed
+
+
+def test_redoing_one_client_leaves_the_other_decks_untouched(tmp_path, capsys):
+    """The path for a deck that failed review: redo that Client and nothing else."""
+    folders = make_inputs(tmp_path)
+    global_edge_inputs(tmp_path)
+    monthly_report.main(folders.argv())
+    capsys.readouterr()
+    redone = folders.produced_deck()
+    others = folders.produced_deck(slug=GLOBAL_EDGE_SLUG)
+    for deck in (redone, others):
+        os.utime(deck, (0, 0))
+
+    monthly_report.main(folders.argv(client=SLUG))
+
+    printed = capsys.readouterr().out
+    assert redone.stat().st_mtime > 0, "the Client named is built again"
+    assert others.stat().st_mtime == 0, "and no other Client's deck is touched"
+    assert GLOBAL_EDGE not in printed
+    assert "1 Client in, 1 done" in printed
+
+
+def test_the_summary_ends_with_the_totals_and_what_the_month_spent(tmp_path, capsys):
+    """The half that spends is not the half that prints, so the number is written down."""
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    monthly_report.main(folders.argv() + ["--fetch"], buy=recorded_buy)
+    capsys.readouterr()
+
+    monthly_report.main(folders.argv())
+
+    lines = capsys.readouterr().out.strip().split("\n")
+    assert "1 Client in" in lines[-2]
+    assert lines[-1] == "Spent $0.01 at Decodo this month, over 7 Decodo requests."
+
+
+def test_a_build_with_no_fetch_behind_it_says_no_spend_is_recorded(tmp_path, capsys):
+    folders = make_inputs(tmp_path)
+
+    monthly_report.main(folders.argv())
+
+    assert "No Decodo spend is recorded for this month" in capsys.readouterr().out, (
+        "silence would read as a month that cost nothing"
+    )
+
+
+def another_client(tmp_path, slug, client, **kwargs):
+    """One more Client in the same folder of inputs, built from the same seed deck.
+
+    Its field map is the Kairos one under the other Client's name, with the Blog
+    Ranking and Placement slides dropped, so a test about a run of several Clients
+    stays a test about the run.
+    """
+    field_map = read_field_map()
+    for campus in field_map["campuses"]:
+        campus.pop("blog_rankings", None)
+        campus.pop("placements", None)
+    field_map["client"] = client
+    return make_inputs(
+        tmp_path, slug=slug, client=client, field_map_json=field_map, **kwargs
+    )
+
+
+def test_the_run_log_says_what_broke_and_what_to_do_about_it(tmp_path):
+    """The log is read for news: what came out is in the output folder already."""
+    folders = make_inputs(tmp_path)
+    another_client(tmp_path, "sunrise-school", "Sunrise School", master_report=False)
+
+    monthly_report.main(folders.argv())
+
+    row = folders.run_log.read_text(encoding="utf-8").strip().split("\n")[-1]
+    assert row.startswith(f"| {date.today().isoformat()} | 2 | 1 | 0 | 1 |")
+    assert "Sunrise School: no Master Report" in row
+    assert "redo it with --client sunrise-school" in row
+    assert "Screenshots" not in row, "the output folder already says how many were placed"
+
+
+def test_the_run_log_says_when_a_deck_came_out_with_no_pdf(tmp_path):
+    folders = make_inputs(tmp_path)
+
+    def refuse(deck_path):
+        raise RuntimeError("PowerPoint said no")
+
+    monthly_report.main(folders.argv(), export=refuse)
+
+    row = folders.run_log.read_text(encoding="utf-8").strip().split("\n")[-1]
+    assert "no PDF to send" in row and "PowerPoint" in row
+
+
+def test_a_run_where_nothing_broke_says_so_in_the_log(tmp_path):
+    folders = make_inputs(tmp_path)
+
+    monthly_report.main(folders.argv())
+
+    row = folders.run_log.read_text(encoding="utf-8").strip().split("\n")[-1]
+    assert "nothing broke" in row
+
+
+def test_one_run_over_several_clients_says_what_happened_to_each(tmp_path, capsys):
+    """Five Clients, five outcomes, one command: the run a person actually types."""
+    folders = make_inputs(tmp_path)
+    another_client(tmp_path, "sunrise-school", "Sunrise School", total_leads="")
+    another_client(tmp_path, "harbour-school", "Harbour School", master_report=False)
+    another_client(
+        tmp_path,
+        "fairview-school",
+        "Fairview School",
+        master_report_text=(
+            "School ID,School Name,City,Total Leads,Qualified Leads,Total New Leads\n"
+            "13941,Fairview School,Hyderabad,72,55,17\n"
+        ),
+    )
+    another_client(tmp_path, "lakeview-school", "Lakeview School")
+    another_client(tmp_path, "westwood-school", "Westwood School")
+    done_already = folders.produced_deck(slug="westwood-school")
+    done_already.parent.mkdir(parents=True, exist_ok=True)
+    done_already.write_bytes(b"last night's deck")
+    done_already.with_suffix(".pdf").write_bytes(b"%PDF-1.4 last night's")
+
+    def export_all_but_lakeview(deck_path):
+        if deck_path.stem == "lakeview-school":
+            raise RuntimeError("PowerPoint said no")
+        deck_path.with_suffix(".pdf").write_bytes(b"%PDF-1.4 stand-in")
+
+    assert monthly_report.main(folders.argv(), export=export_all_but_lakeview) == 0
+
+    printed = capsys.readouterr().out
+    assert f"{CLIENT}: done, no flags" in printed
+    assert "Sunrise School: flagged, total_leads is blank" in printed
+    assert "Harbour School: skipped, no Master Report at" in printed
+    assert "Fairview School: skipped," in printed and "has no Area column" in printed
+    assert "Lakeview School: flagged," in printed
+    assert "could not be exported to PDF" in printed
+    assert "Westwood School: left alone" in printed
+    assert (
+        "6 Clients in, 1 done, 2 flagged, 2 skipped, 1 already done." in printed
+    ), "the totals add up to the Clients that went in"
+    assert done_already.read_bytes() == b"last night's deck"
+    assert folders.produced_deck().with_suffix(".pdf").exists()
+    assert not folders.produced_deck(slug="harbour-school").exists()
+
+    row = folders.run_log.read_text(encoding="utf-8").strip().split("\n")[-1]
+    assert row.startswith(f"| {date.today().isoformat()} | 6 | 1 | 2 | 2 |")
+    assert "Harbour School: no Master Report at" in row
+    assert "Fairview School:" in row and "redo it with --client fairview-school" in row
+    assert "no PDF to send (Lakeview School)" in row
+
+
+def test_a_deck_whose_pdf_never_appeared_is_not_called_done_next_run(tmp_path, capsys):
+    """A Client with nothing to send is not finished, so the next run finishes it."""
+    folders = make_inputs(tmp_path)
+
+    def refuse(deck_path):
+        raise RuntimeError("PowerPoint said no")
+
+    monthly_report.main(folders.argv(), export=refuse)
+    capsys.readouterr()
+    deck = folders.produced_deck()
+    os.utime(deck, (0, 0))
+
+    monthly_report.main(folders.argv())
+
+    printed = capsys.readouterr().out
+    assert deck.stat().st_mtime > 0, "the Client is built again, not left unsendable"
+    assert deck.with_suffix(".pdf").exists()
+    assert "1 Client in, 1 done, 0 flagged, 0 skipped, 0 already done" in printed
+
+
+def test_a_deck_corrected_by_hand_is_not_rebuilt_from_the_seed(tmp_path, capsys):
+    """ADR 0012: a reviewer corrects a Flagged Report in PowerPoint and exports again.
+
+    Between those two steps the deck is newer than the PDF beside it, which is the one
+    state that must not read as a failed export: rebuilding from the seed would throw
+    the correction away.
+    """
+    folders = make_inputs(tmp_path)
+    monthly_report.main(folders.argv())
+    capsys.readouterr()
+    deck = folders.produced_deck()
+    deck.write_bytes(b"corrected by hand")
+
+    monthly_report.main(folders.argv())
+
+    assert deck.read_bytes() == b"corrected by hand"
+    assert f"{CLIENT}: left alone" in capsys.readouterr().out
