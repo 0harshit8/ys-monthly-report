@@ -1,0 +1,375 @@
+{
+  "client": "Vishwa Vidyapeeth",
+  "covers": "The Lead numbers of 2 Campus Blocks, 12 Blog Ranking slides and 9 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 41 slides, 2 Campus Blocks",
+  "notes": [
+    "Slides that would have been named alike — blog_ranking_vishwa_vidyapeeth_vikramashila_school_reviews_vikramashila — carry their slide number in the name as well, because the name is how the two halves of a run find each other's pictures.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: the Leads tables of this deck name 'Vishwa Vidyapeeth Vikramashila', 'Vishwa Vidyapeeth Takshashila', so 'Vishwa Vidyapeeth' was taken as the Client. A deck whose Campuses are differently named schools needs a person: one field map carries one Client name, and the Master Report is looked up by it"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Vikramashila",
+      "search_location": "Bengaluru,Karnataka,India",
+      "yellowslate_slug": "vishwa-vidyapeeth-vikramashila",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 4,
+          "shape_id": 73,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 4,
+          "shape_id": 74,
+          "paragraph": 1,
+          "template": "Out of {total_leads} Leads, {qualified_leads} are qualified leads and {new_leads} is New Lead."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_schools_in_yelahanka_vikramashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 124,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 127,
+          "arrow_shape_ids": [
+            125,
+            126
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_vikramashila_school_reviews_vikramashila_s12",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 132,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 135,
+          "arrow_shape_ids": [
+            133,
+            134
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_vikramashila_school_reviews_vikramashila_s13",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 140,
+          "paragraph": 0,
+          "template": "Video ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 143,
+          "arrow_shape_ids": [
+            141,
+            142
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_vikramashila_school_infrastruc_vikramashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 148,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 151,
+          "arrow_shape_ids": [
+            149,
+            150
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_vikramashila_school_fee_vikramashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 156,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 159,
+          "arrow_shape_ids": [
+            157,
+            158
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_vikramashila_school_facilities_vikramashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 16,
+          "shape_id": 164,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 167,
+          "arrow_shape_ids": [
+            165,
+            166
+          ]
+        },
+        {
+          "name": "blog_ranking_is_vishwa_vidyapeeth_vikramashila_school_good_vikramashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 17,
+          "shape_id": 172,
+          "paragraph": 0,
+          "template": "Video ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 175,
+          "arrow_shape_ids": [
+            173,
+            174
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_yelahanka_bangalore_vikramashila",
+          "slide": 19,
+          "shape_id": 190,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 192
+        },
+        {
+          "name": "schools_bengaluru_vikramashila",
+          "slide": 20,
+          "shape_id": 198,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 200
+        },
+        {
+          "name": "search_board_igcse_vikramashila",
+          "slide": 21,
+          "shape_id": 206,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 208
+        },
+        {
+          "name": "search_collection_public_schools_vikramashila",
+          "slide": 22,
+          "shape_id": 214,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 216
+        }
+      ]
+    },
+    {
+      "campus": "Takshashila",
+      "search_location": "Bengaluru,Karnataka,India",
+      "yellowslate_slug": "vishwa-vidyapeeth-takshashila",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 25,
+          "shape_id": 232,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 25,
+          "shape_id": 235,
+          "paragraph": 1,
+          "template": "Out of {total_leads} Leads, {qualified_leads} are qualified leads and {new_leads} is New Lead."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_takshashila_school_review_takshashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 31,
+          "shape_id": 279,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 282,
+          "arrow_shape_ids": [
+            280,
+            281
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_takshashila_school_facilities_takshashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 32,
+          "shape_id": 287,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 290,
+          "arrow_shape_ids": [
+            288,
+            289
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_takshashila_school_fee_takshashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 33,
+          "shape_id": 295,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 298,
+          "arrow_shape_ids": [
+            296,
+            297
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_takshashila_school_admission_takshashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 34,
+          "shape_id": 303,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 306,
+          "arrow_shape_ids": [
+            304,
+            305
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwa_vidyapeeth_takshashila_school_infrastruct_takshashila",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 35,
+          "shape_id": 311,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 314,
+          "arrow_shape_ids": [
+            312,
+            313
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_yelahanka_bangalore_takshashila",
+          "slide": 37,
+          "shape_id": 329,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 331
+        },
+        {
+          "name": "schools_bengaluru_takshashila",
+          "slide": 38,
+          "shape_id": 337,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 339
+        },
+        {
+          "name": "search_board_cbse_takshashila",
+          "slide": 39,
+          "shape_id": 345,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 347
+        },
+        {
+          "name": "search_board_icse_takshashila",
+          "slide": 40,
+          "shape_id": 353,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 355
+        },
+        {
+          "name": "search_collection_public_schools_takshashila",
+          "slide": 41,
+          "shape_id": 361,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 363
+        }
+      ]
+    }
+  ]
+}

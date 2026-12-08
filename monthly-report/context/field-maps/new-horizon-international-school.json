@@ -1,0 +1,207 @@
+{
+  "client": "New Horizon International School",
+  "covers": "The Lead numbers of 1 Campus Block, 6 Blog Ranking slides and 6 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 21 slides, 1 Campus Block",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": null,
+      "search_location": "Bengaluru,Karnataka,India",
+      "yellowslate_slug": "new-horizon-international-school",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "new_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 0,
+          "template": "Out of {total_leads} Leads, all {new_leads} are in “New Lead” status"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_hybrid_cbse_schools_in_bangalore",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 112,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 115,
+          "arrow_shape_ids": [
+            113,
+            114
+          ]
+        },
+        {
+          "name": "blog_ranking_new_horizon_international_school_reviews",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 120,
+          "paragraph": 0,
+          "template": "Blog ranking for Blog keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 123,
+          "arrow_shape_ids": [
+            121,
+            122
+          ]
+        },
+        {
+          "name": "blog_ranking_is_new_horizon_international_school_bangalore_wo",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 128,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 131,
+          "arrow_shape_ids": [
+            129,
+            130
+          ]
+        },
+        {
+          "name": "blog_ranking_is_new_horizon_international_school_bangalore_go",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 136,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 139,
+          "arrow_shape_ids": [
+            137,
+            138
+          ]
+        },
+        {
+          "name": "blog_ranking_new_horizon_international_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 144,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 147,
+          "arrow_shape_ids": [
+            145,
+            146
+          ]
+        },
+        {
+          "name": "blog_ranking_new_horizon_international_school_academics",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 152,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 155,
+          "arrow_shape_ids": [
+            153,
+            154
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_hennur",
+          "slide": 16,
+          "shape_id": 169,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 170
+        },
+        {
+          "name": "blog_best_international_schools_in_bangalore",
+          "slide": 17,
+          "shape_id": 176,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 178
+        },
+        {
+          "name": "blog_best_cbse_schools_in_bangalore",
+          "slide": 18,
+          "shape_id": 184,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 186
+        },
+        {
+          "name": "schools_bengaluru",
+          "slide": 19,
+          "shape_id": 193,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 194
+        },
+        {
+          "name": "search_collection_international_schools",
+          "slide": 20,
+          "shape_id": 200,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 202
+        },
+        {
+          "name": "search_board_cbse",
+          "slide": 21,
+          "shape_id": 208,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 210
+        }
+      ]
+    }
+  ]
+}

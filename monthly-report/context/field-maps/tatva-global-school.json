@@ -1,0 +1,172 @@
+{
+  "client": "Tatva Global School",
+  "covers": "The Lead numbers of 1 Campus Block, 5 Blog Ranking slides and 4 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 18 slides, 1 Campus Block",
+  "notes": [
+    "The Campus name 'Bachupally' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Bachupally",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "tatva-global-school-bachupally",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 0,
+          "template": "Out of {total_leads} Leads, {qualified_leads} are qualified and {new_leads} Leads are in new lead status"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_tatva_global_school_parent_reviews",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 112,
+          "paragraph": 0,
+          "template": "Video ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 115,
+          "arrow_shape_ids": [
+            113,
+            114
+          ]
+        },
+        {
+          "name": "blog_ranking_tatva_global_school_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 120,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 123,
+          "arrow_shape_ids": [
+            121,
+            122
+          ]
+        },
+        {
+          "name": "blog_ranking_tatva_global_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 128,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 131,
+          "arrow_shape_ids": [
+            129,
+            130
+          ]
+        },
+        {
+          "name": "blog_ranking_is_tatva_global_school_worth_the_money",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 136,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 139,
+          "arrow_shape_ids": [
+            137,
+            138
+          ]
+        },
+        {
+          "name": "blog_ranking_is_tatva_global_school_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 144,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 147,
+          "arrow_shape_ids": [
+            145,
+            146
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_bachupally_hyderabad",
+          "slide": 15,
+          "shape_id": 161,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 163
+        },
+        {
+          "name": "schools_hyderabad",
+          "slide": 16,
+          "shape_id": 169,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 171
+        },
+        {
+          "name": "search_q_bachupally",
+          "slide": 17,
+          "shape_id": 177,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 179
+        },
+        {
+          "name": "search_board_cbse",
+          "slide": 18,
+          "shape_id": 185,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 187
+        }
+      ]
+    }
+  ]
+}

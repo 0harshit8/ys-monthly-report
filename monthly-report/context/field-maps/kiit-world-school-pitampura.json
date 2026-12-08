@@ -1,0 +1,155 @@
+{
+  "client": "KIIT Pitampura",
+  "covers": "The Lead numbers of 1 Campus Block, 4 Blog Ranking slides and 4 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 17 slides, 1 Campus Block",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": null,
+      "search_location": "Delhi,Delhi,India",
+      "yellowslate_slug": "kiit-world-school-pitampura",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "new_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 0,
+          "template": "Out of {total_leads} leads, all {new_leads} are under “New Lead” status."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_kiit_world_school_pitampura_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 112,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 115,
+          "arrow_shape_ids": [
+            113,
+            114
+          ]
+        },
+        {
+          "name": "blog_ranking_kiit_world_school_pitampura_school_review",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 120,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 123,
+          "arrow_shape_ids": [
+            121,
+            122
+          ]
+        },
+        {
+          "name": "blog_ranking_kiit_world_school_pitampura_school_infrastructur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 128,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 131,
+          "arrow_shape_ids": [
+            129,
+            130
+          ]
+        },
+        {
+          "name": "blog_ranking_is_kiit_world_school_pitampura_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 136,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 139,
+          "arrow_shape_ids": [
+            137,
+            138
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_pitampura_new_delhi",
+          "slide": 14,
+          "shape_id": 155,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 157
+        },
+        {
+          "name": "schools_delhi",
+          "slide": 15,
+          "shape_id": 163,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 165
+        },
+        {
+          "name": "delhi_pitampura",
+          "slide": 16,
+          "shape_id": 171,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 173
+        },
+        {
+          "name": "search_collection_public_schools",
+          "slide": 17,
+          "shape_id": 179,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 181
+        }
+      ]
+    }
+  ]
+}

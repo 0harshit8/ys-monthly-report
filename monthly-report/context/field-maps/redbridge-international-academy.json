@@ -1,0 +1,201 @@
+{
+  "client": "Redbridge International School",
+  "covers": "The Lead numbers of 1 Campus Block, 5 Blog Ranking slides and 7 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 20 slides, 1 Campus Block",
+  "notes": [
+    "The Campus name 'Electronic City' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Electronic City",
+      "search_location": "Bengaluru,Karnataka,India",
+      "yellowslate_slug": "redbridge-international-academy-electronic-city",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 0,
+          "template": "Out of {total_leads} leads, {qualified_leads} are qualified."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_redbridge_international_academy_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 8,
+          "shape_id": 105,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 108,
+          "arrow_shape_ids": [
+            106,
+            107
+          ]
+        },
+        {
+          "name": "blog_ranking_redbridge_international_academy_review",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 113,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 116,
+          "arrow_shape_ids": [
+            114,
+            115
+          ]
+        },
+        {
+          "name": "blog_ranking_redbridge_international_academy_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 121,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 124,
+          "arrow_shape_ids": [
+            122,
+            123
+          ]
+        },
+        {
+          "name": "blog_ranking_redbridge_international_academy_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 129,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 132,
+          "arrow_shape_ids": [
+            130,
+            131
+          ]
+        },
+        {
+          "name": "blog_ranking_is_redbridge_international_academy_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 137,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 140,
+          "arrow_shape_ids": [
+            138,
+            139
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_residential_schools_in_karnataka",
+          "slide": 14,
+          "shape_id": 156,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 157
+        },
+        {
+          "name": "blog_best_igcse_schools_in_bangalore",
+          "slide": 15,
+          "shape_id": 164,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 165
+        },
+        {
+          "name": "blog_schools_in_electronic_city_bangalore",
+          "slide": 16,
+          "shape_id": 172,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 173
+        },
+        {
+          "name": "schools_bengaluru",
+          "slide": 17,
+          "shape_id": 179,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 181
+        },
+        {
+          "name": "search_q_electronic_city",
+          "slide": 18,
+          "shape_id": 187,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 189
+        },
+        {
+          "name": "search_board_ib_2cicse_2cigcse",
+          "slide": 19,
+          "shape_id": 195,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 197
+        },
+        {
+          "name": "search_collection_boarding_schools",
+          "slide": 20,
+          "shape_id": 203,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 205
+        }
+      ]
+    }
+  ]
+}

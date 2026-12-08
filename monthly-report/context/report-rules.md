@@ -46,6 +46,17 @@ Written for whoever or whatever checks a deck. Every rule here is checkable.
 - The PDF exported from the finished deck is under 25 MB, so it can be emailed as an
   attachment.
 
+## The field map it was built from
+
+- Every Client with a seed Monthly Report has a field map. A Client whose deck is on
+  disk and whose map has not been written yet is skipped and named, not passed over.
+- A Monthly Report built from a field map nobody has checked is flagged. The run trusts
+  the map, so a confidently wrong one reaches a school every month and nothing
+  downstream notices (ADR 0011): the one guard is a person reading that first report in
+  full and writing their name into the map's `reviewed`.
+- A deck that does not fit the shape a field map has is skipped with the reason, rather
+  than given a guessed map.
+
 ## Honesty
 
 - A Campus that has slipped to a later page of a listing, or down the same page, is

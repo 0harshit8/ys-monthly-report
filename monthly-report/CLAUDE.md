@@ -20,24 +20,26 @@ These are the limits, written before any tool is wired. They are not suggestions
   pictures either way.
 - No model decides a number. Every value in a Monthly Report is produced by a
   deterministic script with exactly one correct answer (ADR 0003). Two steps are outside
-  that, and both are visual judgement rather than arithmetic: Claude writes a Client's
-  field map once at onboarding (ADR 0011), and Claude crops each Ranking Screenshot
-  during the run (ADR 0017). The second one makes the run's cost grow with the number of
-  Campuses, about 125 model calls a month, which was accepted knowingly.
+  that, and both are visual judgement rather than arithmetic: Claude settles a Client's
+  field map once at onboarding (ADR 0011, drafted by a script since ADR 0020), and Claude
+  crops each Ranking Screenshot during the run (ADR 0017). The second one makes the
+  run's cost grow with the number of Campuses, about 125 model calls a month, which was
+  accepted knowingly.
 
 ## Where things live
 
 | Path | What it holds |
 |---|---|
 | `../GLOSSARY.md` | The vocabulary. Use these words, not synonyms. |
-| `../docs/adr/` | The nineteen decisions behind this job. |
+| `../docs/adr/` | The twenty decisions behind this job. |
 | `seeds/` | The real Monthly Reports a run starts from, one folder per month. Not in git; see its README. |
 | `context/report-rules.md` | What must be true of a finished Monthly Report. |
-| `context/field-maps/` | One field map per Client. Written once by the `field-map` agent. |
+| `context/field-maps/` | One file per Client, 45 of them: 42 field maps, and 3 saying the deck needs a person. Drafted once by `tools/draft_field_map.py` and settled by the `field-map` agent; see the README beside them. |
 | `tools/` | The scripts the run uses. No module here imports a network library, and a test enforces that; the fetch half calls into `ranking/` for the one thing that does. |
 | `tools/run_monthly-report.py` | Starts a run. A shim over `tools/monthly_report.py`. |
 | `tools/monthly_report.py` | The run itself: inputs in, decks out, summary, run log. |
 | `tools/deck.py` | Reading and writing the values a field map points at, in a `.pptx`. |
+| `tools/draft_field_map.py` | Printing one deck's slides and shapes, and drafting a candidate field map from them (ADR 0020). Onboarding only; no run touches it. |
 | `tools/master_report.py` | Reading this month's numbers out of the CRM export. |
 | `tools/crops.py` | The crops file: write it blank, read it back, check a box, cut it. |
 | `tools/placements.py` | The placements file: where each Campus was found, written by the fetch half and read by the build half. Paperwork only. |
@@ -62,9 +64,13 @@ Then the same script runs again with `--crops <path>` and builds the decks. Ever
 either side of that is deterministic. The `monthly-report` skill drives all three steps
 and explains what came back.
 
-**Writing a field map** is the other job here that needs a model, because a hand-made deck
-has to be understood before it can be edited. It happens once per Client, at onboarding,
-on the most capable model, and a human checks the first one. It is a separate agent so
-that it never runs as part of a Monthly Run.
+**Settling a field map** is the other job here that needs a model, because a hand-made
+deck has to be understood before it can be edited. `tools/draft_field_map.py` drafts the
+map and names what it could not read out of the deck; the `field-map` agent checks the
+draft against the deck and settles those (ADR 0020). It happens once per Client, at
+onboarding, on the most capable model, and a person reads the first Monthly Report built
+from it in full — the run flags every deck whose map says nobody has. It is a separate
+agent so that it never runs as part of a Monthly Run.
 
-Both model steps are visual judgement about a picture. Neither produces a number.
+Neither model step produces a number. The one inside a run is judgement about a picture;
+the one at onboarding is judgement about a file.

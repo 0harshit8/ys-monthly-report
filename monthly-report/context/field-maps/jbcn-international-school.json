@@ -1,0 +1,825 @@
+{
+  "client": "JBCN International School",
+  "covers": "The Lead numbers of 5 Campus Blocks, 25 Blog Ranking slides and 24 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 91 slides, 5 Campus Blocks",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: the Leads tables of this deck name 'JBCN International School Parel', 'JBCN International School Borivali', 'JBCN International School Chembur', 'JBCN International School Oshiwara', 'JBCN International School Mulund', so 'JBCN International School' was taken as the Client. A deck whose Campuses are differently named schools needs a person: one field map carries one Client name, and the Master Report is looked up by it"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Parel",
+      "search_location": "Mumbai,Maharashtra,India",
+      "yellowslate_slug": "jbcn-international-school-parel",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 4,
+          "shape_id": 72,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "new_leads"
+          ],
+          "slide": 4,
+          "shape_id": 74,
+          "paragraph": 0,
+          "template": "All {new_leads} Leads are New Leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_ib_schools_in_mumbai_parel",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 117,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 120,
+          "arrow_shape_ids": [
+            118,
+            119
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_parel_review_parel",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 125,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 128,
+          "arrow_shape_ids": [
+            126,
+            127
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_parel_curriculum_parel",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 133,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 136,
+          "arrow_shape_ids": [
+            134,
+            135
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_parel_facilities_parel",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 141,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 144,
+          "arrow_shape_ids": [
+            142,
+            143
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_parel_fee_parel",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 149,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 152,
+          "arrow_shape_ids": [
+            150,
+            151
+          ]
+        },
+        {
+          "name": "blog_ranking_is_jbcn_international_school_parel_good_parel",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 157,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 160,
+          "arrow_shape_ids": [
+            158,
+            159
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_ib_schools_in_mumbai_parel",
+          "slide": 17,
+          "shape_id": 176,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 178
+        },
+        {
+          "name": "schools_mumbai_parel",
+          "slide": 18,
+          "shape_id": 184,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 186
+        },
+        {
+          "name": "search_q_parel_parel",
+          "slide": 19,
+          "shape_id": 192,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 194
+        },
+        {
+          "name": "search_collection_international_schools_parel",
+          "slide": 20,
+          "shape_id": 200,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 202
+        },
+        {
+          "name": "search_board_ib_parel",
+          "slide": 21,
+          "shape_id": 208,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 210
+        }
+      ]
+    },
+    {
+      "campus": "Borivali",
+      "search_location": "Mumbai,Maharashtra,India",
+      "yellowslate_slug": "jbcn-international-school-borivali",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 24,
+          "shape_id": 226,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "new_leads"
+          ],
+          "slide": 24,
+          "shape_id": 228,
+          "paragraph": 0,
+          "template": "Out of {total_leads}, {new_leads} are New lead."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_jbcn_international_school_borivali_fee_borivali",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 29,
+          "shape_id": 263,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 266,
+          "arrow_shape_ids": [
+            264,
+            265
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_borivali_review_borivali",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 30,
+          "shape_id": 271,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 274,
+          "arrow_shape_ids": [
+            272,
+            273
+          ]
+        },
+        {
+          "name": "blog_ranking__borivali",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 31,
+          "shape_id": 279,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 282,
+          "arrow_shape_ids": [
+            280,
+            281
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_borivali_facilities_borivali",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 32,
+          "shape_id": 287,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 290,
+          "arrow_shape_ids": [
+            288,
+            289
+          ]
+        },
+        {
+          "name": "blog_ranking_is_jbcn_international_school_borivali_good_borivali",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 33,
+          "shape_id": 295,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 298,
+          "arrow_shape_ids": [
+            296,
+            297
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "schools_mumbai_borivali",
+          "slide": 35,
+          "shape_id": 312,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 314
+        },
+        {
+          "name": "search_q_borivali_borivali",
+          "slide": 36,
+          "shape_id": 320,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 322
+        },
+        {
+          "name": "search_collection_international_schools_borivali",
+          "slide": 37,
+          "shape_id": 328,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 330
+        },
+        {
+          "name": "search_board_icse_borivali",
+          "slide": 38,
+          "shape_id": 336,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 338
+        },
+        {
+          "name": "search_board_cambridge_aie_borivali",
+          "slide": 39,
+          "shape_id": 344,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 346
+        }
+      ]
+    },
+    {
+      "campus": "Chembur",
+      "search_location": "Mumbai,Maharashtra,India",
+      "yellowslate_slug": "jbcn-international-school-chembur",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 42,
+          "shape_id": 362,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_international_schools_in_mumbai_chembur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 47,
+          "shape_id": 401,
+          "paragraph": 0,
+          "template": "Blog Ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 404,
+          "arrow_shape_ids": [
+            402,
+            403
+          ]
+        },
+        {
+          "name": "blog_ranking_is_jbcn_international_school_chembur_good_chembur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 48,
+          "shape_id": 409,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 412,
+          "arrow_shape_ids": [
+            410,
+            411
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_chembur_review_chembur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 49,
+          "shape_id": 417,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 420,
+          "arrow_shape_ids": [
+            418,
+            419
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_chembur_curriculum_chembur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 50,
+          "shape_id": 425,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 428,
+          "arrow_shape_ids": [
+            426,
+            427
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_chembur_admission_chembur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 51,
+          "shape_id": 433,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 436,
+          "arrow_shape_ids": [
+            434,
+            435
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_international_schools_in_mumbai_chembur",
+          "slide": 53,
+          "shape_id": 452,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 454
+        },
+        {
+          "name": "schools_mumbai_chembur",
+          "slide": 54,
+          "shape_id": 460,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 462
+        },
+        {
+          "name": "search_q_chembur_chembur",
+          "slide": 55,
+          "shape_id": 468,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 470
+        },
+        {
+          "name": "search_collection_international_schools_chembur",
+          "slide": 56,
+          "shape_id": 476,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 478
+        },
+        {
+          "name": "search_board_ib_chembur",
+          "slide": 57,
+          "shape_id": 484,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 486
+        }
+      ]
+    },
+    {
+      "campus": "Oshiwara",
+      "search_location": "Mumbai,Maharashtra,India",
+      "yellowslate_slug": "jbcn-international-school-oshiwara",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 60,
+          "shape_id": 502,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 60,
+          "shape_id": 504,
+          "paragraph": 0,
+          "template": "Out of {total_leads}, We have {qualified_leads} qualified leads & {new_leads} New leads"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_schools_in_mumbai_oshiwara",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 65,
+          "shape_id": 541,
+          "paragraph": 0,
+          "template": "Blog Ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 544,
+          "arrow_shape_ids": [
+            542,
+            543
+          ]
+        },
+        {
+          "name": "blog_ranking_is_jbcn_international_school_oshiwara_good_oshiwara",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 66,
+          "shape_id": 549,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 552,
+          "arrow_shape_ids": [
+            550,
+            551
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_oshiwara_review_oshiwara",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 67,
+          "shape_id": 557,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 560,
+          "arrow_shape_ids": [
+            558,
+            559
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_oshiwara_curriculum_oshiwara",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 68,
+          "shape_id": 565,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 568,
+          "arrow_shape_ids": [
+            566,
+            567
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_oshiwara_admission_oshiwara",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 69,
+          "shape_id": 573,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 576,
+          "arrow_shape_ids": [
+            574,
+            575
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_mumbai_oshiwara",
+          "slide": 71,
+          "shape_id": 592,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 594
+        },
+        {
+          "name": "schools_mumbai_oshiwara",
+          "slide": 72,
+          "shape_id": 600,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 602
+        },
+        {
+          "name": "search_q_andheri_west_oshiwara",
+          "slide": 73,
+          "shape_id": 608,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 610
+        },
+        {
+          "name": "search_collection_international_schools_oshiwara",
+          "slide": 74,
+          "shape_id": 616,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 618
+        },
+        {
+          "name": "search_board_ib_oshiwara",
+          "slide": 75,
+          "shape_id": 624,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 626
+        }
+      ]
+    },
+    {
+      "campus": "Mulund",
+      "search_location": "Mumbai,Maharashtra,India",
+      "yellowslate_slug": "jbcn-international-school-mulund",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 78,
+          "shape_id": 642,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_is_jbcn_international_school_mulund_good_mulund",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 83,
+          "shape_id": 679,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 682,
+          "arrow_shape_ids": [
+            680,
+            681
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_mulund_review_mulund",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 84,
+          "shape_id": 687,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 690,
+          "arrow_shape_ids": [
+            688,
+            689
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_mulund_infrastructure_mulund",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 85,
+          "shape_id": 695,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 698,
+          "arrow_shape_ids": [
+            696,
+            697
+          ]
+        },
+        {
+          "name": "blog_ranking_jbcn_international_school_mulund_admission_mulund",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 86,
+          "shape_id": 703,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 706,
+          "arrow_shape_ids": [
+            704,
+            705
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "schools_mumbai_mulund",
+          "slide": 88,
+          "shape_id": 719,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 721
+        },
+        {
+          "name": "search_q_mulund_east_mulund",
+          "slide": 89,
+          "shape_id": 727,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 729
+        },
+        {
+          "name": "search_collection_international_schools_mulund",
+          "slide": 90,
+          "shape_id": 735,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 737
+        },
+        {
+          "name": "search_board_icse_mulund",
+          "slide": 91,
+          "shape_id": 743,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 745
+        }
+      ]
+    }
+  ]
+}

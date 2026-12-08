@@ -1301,3 +1301,74 @@ def test_a_deck_corrected_by_hand_is_not_rebuilt_from_the_seed(tmp_path, capsys)
 
     assert deck.read_bytes() == b"corrected by hand"
     assert f"{CLIENT}: left alone" in capsys.readouterr().out
+
+
+# Who the Clients are -------------------------------------------------------------
+#
+# The seeds are the roster, not the field maps (issue 09). Until that was true a
+# Client whose deck was on disk but whose field map had not been written yet was not
+# skipped, it was unseen: the only list of Clients this repo had was the field maps
+# themselves, so there was nothing for one to be missing from.
+
+
+def test_a_client_with_a_seed_but_no_field_map_is_skipped_and_named(tmp_path, capsys):
+    folders = make_inputs(tmp_path, field_map=False)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert f"{SLUG}: skipped" in printed and "no field map" in printed
+    assert not folders.produced_deck().exists()
+    assert "1 Client in, 0 done, 0 flagged, 1 skipped" in printed
+
+
+def test_a_field_map_saying_its_deck_needs_a_person_is_skipped_and_named(
+    tmp_path, capsys
+):
+    """Three of the real forty-five decks are like this (issue 09).
+
+    A map that says why beats a map that guesses: a guess repeats itself every month
+    and nothing downstream can catch it (ADR 0011).
+    """
+    folders = make_inputs(
+        tmp_path,
+        field_map_json={
+            "client": CLIENT,
+            "needs_a_person": "its three Campus Blocks name two different schools",
+        },
+    )
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert f"{CLIENT}: skipped, its field map says this deck needs a person" in printed
+    assert "name two different schools" in printed
+    assert not folders.produced_deck().exists()
+    assert "0 done, 0 flagged, 1 skipped" in printed
+
+
+def test_a_powerpoint_lock_file_in_the_seeds_folder_is_not_a_client(tmp_path, capsys):
+    """`~$...pptx` is what PowerPoint leaves beside a deck somebody has open.
+
+    The seeds folder holds real Monthly Reports and people do open them, so without
+    this every run while one is open would name an invented Client in its summary.
+    """
+    folders = make_inputs(tmp_path)
+    (folders.seeds / f"~${SLUG}.pptx").write_bytes(b"a lock file")
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "~$" not in printed
+    assert "1 Client in" in printed
+
+
+def test_naming_one_client_whose_field_map_is_missing_is_an_error(tmp_path, capsys):
+    """A bulk run names a skipped Client and carries on; `--client X` has nothing else
+    to do, so the skip is the whole result and the exit code has to say so."""
+    folders = make_inputs(tmp_path, field_map=False)
+
+    assert monthly_report.main(folders.argv(client=SLUG)) == 2
+
+    printed = capsys.readouterr().out
+    assert f"{SLUG}: skipped" in printed and "no field map" in printed

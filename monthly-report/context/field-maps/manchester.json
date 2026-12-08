@@ -1,0 +1,223 @@
+{
+  "client": "Manchester Global School",
+  "covers": "The Lead numbers of 1 Campus Block, 7 Blog Ranking slides and 6 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 22 slides, 1 Campus Block",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": null,
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "manchester",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 0,
+          "template": "Out of {total_leads} leads, {qualified_leads} leads are qualified."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_is_manchester_global_school_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 112,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 115,
+          "arrow_shape_ids": [
+            113,
+            114
+          ]
+        },
+        {
+          "name": "blog_ranking_is_manchester_global_school_worth_the_money",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 120,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 123,
+          "arrow_shape_ids": [
+            121,
+            122
+          ]
+        },
+        {
+          "name": "blog_ranking_manchester_global_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 128,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 131,
+          "arrow_shape_ids": [
+            129,
+            130
+          ]
+        },
+        {
+          "name": "blog_ranking_manchester_global_school_reviews",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 136,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 139,
+          "arrow_shape_ids": [
+            137,
+            138
+          ]
+        },
+        {
+          "name": "blog_ranking_manchester_global_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 144,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 147,
+          "arrow_shape_ids": [
+            145,
+            146
+          ]
+        },
+        {
+          "name": "blog_ranking_manchester_global_school_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 152,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 155,
+          "arrow_shape_ids": [
+            153,
+            154
+          ]
+        },
+        {
+          "name": "blog_ranking_best_international_schools_in_hyderabad",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 160,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 163,
+          "arrow_shape_ids": [
+            161,
+            162
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_international_schools_in_hyderabad",
+          "slide": 17,
+          "shape_id": 178,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 180
+        },
+        {
+          "name": "blog_best_schools_in_hyderabad",
+          "slide": 18,
+          "shape_id": 186,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 188
+        },
+        {
+          "name": "blog_best_ib_schools_in_hyderabad",
+          "slide": 19,
+          "shape_id": 194,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 196
+        },
+        {
+          "name": "schools_hyderabad",
+          "slide": 20,
+          "shape_id": 202,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 204
+        },
+        {
+          "name": "search_collection_international_schools",
+          "slide": 21,
+          "shape_id": 210,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 212
+        },
+        {
+          "name": "search_collection_boarding_schools",
+          "slide": 22,
+          "shape_id": 218,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 220
+        }
+      ]
+    }
+  ]
+}

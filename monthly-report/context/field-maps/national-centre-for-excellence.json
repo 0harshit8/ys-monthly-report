@@ -1,0 +1,511 @@
+{
+  "client": "NCFE",
+  "covers": "The Lead numbers of 2 Campus Blocks, 22 Blog Ranking slides and 7 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-09 Monthly Report, 57 slides, 3 Campus Blocks",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: Indira Nagar: its own links name no city, so the search location is not in the deck and is left out, which costs this Campus its Ranking Screenshots until a person fills it in",
+    "To confirm: the Leads tables of this deck name 'NCFE CV Raman Nagar', 'NCFE Madur', so 'NCFE' was taken as the Client. A deck whose Campuses are differently named schools needs a person: one field map carries one Client name, and the Master Report is looked up by it"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "CV Raman Nagar",
+      "search_location": "Bengaluru,Karnataka,India",
+      "yellowslate_slug": "national-centre-for-excellence-cv-raman-nagar",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 4,
+          "shape_id": 74,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads"
+          ],
+          "slide": 4,
+          "shape_id": 76,
+          "paragraph": 0,
+          "template": "Out of {total_leads} Leads, {qualified_leads} are Qualified Leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_is_national_centre_for_excellence_cv_raman_nagar_cv_raman_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 125,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 128,
+          "arrow_shape_ids": [
+            126,
+            127
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_cv_raman_nagar_fe_cv_raman_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 133,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 136,
+          "arrow_shape_ids": [
+            134,
+            135
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_cv_raman_nagar_cu_cv_raman_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 141,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 144,
+          "arrow_shape_ids": [
+            142,
+            143
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_cv_raman_nagar_re_cv_raman_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 149,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 152,
+          "arrow_shape_ids": [
+            150,
+            151
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_cv_raman_nagar_ad_cv_raman_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 157,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 160,
+          "arrow_shape_ids": [
+            158,
+            159
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_cv_raman_nagar_fa_cv_raman_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 16,
+          "shape_id": 165,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 168,
+          "arrow_shape_ids": [
+            166,
+            167
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_cv_raman_nagar_in_cv_raman_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 17,
+          "shape_id": 173,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 176,
+          "arrow_shape_ids": [
+            174,
+            175
+          ]
+        },
+        {
+          "name": "blog_ranking_best_schools_in_cv_raman_nagar_cv_raman_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 18,
+          "shape_id": 181,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 184,
+          "arrow_shape_ids": [
+            182,
+            183
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_cv_raman_nagar_bangalore_cv_raman_nagar",
+          "slide": 19,
+          "shape_id": 190,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 192
+        },
+        {
+          "name": "bengaluru_c_v_raman_nagar_cv_raman_nagar",
+          "slide": 21,
+          "shape_id": 205,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 207
+        },
+        {
+          "name": "search_board_cbse_cv_raman_nagar",
+          "slide": 22,
+          "shape_id": 213,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 215
+        }
+      ]
+    },
+    {
+      "campus": "Mandur",
+      "search_location": "Bengaluru,Karnataka,India",
+      "yellowslate_slug": "national-centre-for-excellence-mandur",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 25,
+          "shape_id": 231,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_is_national_centre_for_excellence_mandur_worth_t_mandur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 32,
+          "shape_id": 282,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 285,
+          "arrow_shape_ids": [
+            283,
+            284
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_mandur_reviews_mandur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 33,
+          "shape_id": 290,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 293,
+          "arrow_shape_ids": [
+            291,
+            292
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_mandur_fee_mandur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 34,
+          "shape_id": 298,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 301,
+          "arrow_shape_ids": [
+            299,
+            300
+          ]
+        },
+        {
+          "name": "blog_ranking_is_national_centre_for_excellence_mandur_good_mandur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 35,
+          "shape_id": 306,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 309,
+          "arrow_shape_ids": [
+            307,
+            308
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_mandur_infrastruc_mandur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 36,
+          "shape_id": 314,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 317,
+          "arrow_shape_ids": [
+            315,
+            316
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_mandur_admission_mandur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 37,
+          "shape_id": 322,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 325,
+          "arrow_shape_ids": [
+            323,
+            324
+          ]
+        },
+        {
+          "name": "blog_ranking_best_schools_in_mandur_mandur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 38,
+          "shape_id": 330,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 333,
+          "arrow_shape_ids": [
+            331,
+            332
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_mandur_bangalore_mandur",
+          "slide": 39,
+          "shape_id": 339,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 341
+        },
+        {
+          "name": "bengaluru_mandur_mandur",
+          "slide": 41,
+          "shape_id": 354,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 356
+        }
+      ]
+    },
+    {
+      "campus": "Indira Nagar",
+      "search_location": null,
+      "yellowslate_slug": "national-centre-for-excellence-indira-nagar",
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_is_national_centre_for_excellence_indiranagar_go_indira_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 48,
+          "shape_id": 404,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 407,
+          "arrow_shape_ids": [
+            405,
+            406
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_indira_nagar_fee_indira_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 49,
+          "shape_id": 412,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 415,
+          "arrow_shape_ids": [
+            413,
+            414
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_indiranagar_admis_indira_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 50,
+          "shape_id": 420,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 423,
+          "arrow_shape_ids": [
+            421,
+            422
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_school_indiranaga_indira_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 51,
+          "shape_id": 428,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 431,
+          "arrow_shape_ids": [
+            429,
+            430
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_indiranagar_infra_indira_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 52,
+          "shape_id": 436,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 439,
+          "arrow_shape_ids": [
+            437,
+            438
+          ]
+        },
+        {
+          "name": "blog_ranking_national_centre_for_excellence_indiranagar_curri_indira_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 53,
+          "shape_id": 444,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 447,
+          "arrow_shape_ids": [
+            445,
+            446
+          ]
+        },
+        {
+          "name": "blog_ranking_best_schools_in_indiranagar_indira_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 54,
+          "shape_id": 452,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 455,
+          "arrow_shape_ids": [
+            453,
+            454
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_schools_in_indiranagar_bangalore_indira_nagar",
+          "slide": 55,
+          "shape_id": 461,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 463
+        },
+        {
+          "name": "search_q_indiranagar_2cindira_nagar_indira_nagar",
+          "slide": 57,
+          "shape_id": 476,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 478
+        }
+      ]
+    }
+  ]
+}

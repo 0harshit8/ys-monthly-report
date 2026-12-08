@@ -1,0 +1,217 @@
+{
+  "client": "Bridgewoods International School",
+  "covers": "The Lead numbers of 1 Campus Block, 6 Blog Ranking slides and 7 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-09 Monthly Report, 22 slides, 1 Campus Block",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": null,
+      "search_location": "Coimbatore,Tamil Nadu,India",
+      "yellowslate_slug": "bridgewoods-international-school",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 0,
+          "template": "Out of {total_leads} Leads, {qualified_leads} Lead is Qualified"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_is_bridgewoods_international_school_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 113,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 116,
+          "arrow_shape_ids": [
+            114,
+            115
+          ]
+        },
+        {
+          "name": "blog_ranking_bridgewoods_international_school_review",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 121,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 124,
+          "arrow_shape_ids": [
+            122,
+            123
+          ]
+        },
+        {
+          "name": "blog_ranking_bridgewoods_international_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 129,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 132,
+          "arrow_shape_ids": [
+            130,
+            131
+          ]
+        },
+        {
+          "name": "blog_ranking_bridgewoods_international_school_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 137,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 140,
+          "arrow_shape_ids": [
+            138,
+            139
+          ]
+        },
+        {
+          "name": "blog_ranking_bridgewoods_international_school_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 145,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 148,
+          "arrow_shape_ids": [
+            146,
+            147
+          ]
+        },
+        {
+          "name": "blog_ranking_bridgewoods_international_school_facilities",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 153,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 156,
+          "arrow_shape_ids": [
+            154,
+            155
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_coimbatore",
+          "slide": 16,
+          "shape_id": 172,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 174
+        },
+        {
+          "name": "blog_best_cbse_schools_in_coimbatore",
+          "slide": 17,
+          "shape_id": 180,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 182
+        },
+        {
+          "name": "blog_best_international_schools_in_coimbatore",
+          "slide": 18,
+          "shape_id": 188,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 190
+        },
+        {
+          "name": "schools_coimbatore",
+          "slide": 19,
+          "shape_id": 196,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 198
+        },
+        {
+          "name": "search_board_cbse",
+          "slide": 20,
+          "shape_id": 204,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 206
+        },
+        {
+          "name": "search_board_igcse",
+          "slide": 21,
+          "shape_id": 212,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 214
+        },
+        {
+          "name": "search_collection_international_schools",
+          "slide": 22,
+          "shape_id": 220,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 222
+        }
+      ]
+    }
+  ]
+}

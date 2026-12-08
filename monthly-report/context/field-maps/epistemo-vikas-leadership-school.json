@@ -1,0 +1,274 @@
+{
+  "client": "Epistemo",
+  "covers": "The Lead numbers of 1 Campus Block, 10 Blog Ranking slides and 6 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 25 slides, 1 Campus Block",
+  "notes": [
+    "Slide 9 carries no Blog Ranking label in brackets, so the run cannot write one and this Monthly Report is flagged every month until a person adds it to the deck.",
+    "Slide 14 carries 3 arrows, not two. The two mapped are the pair drawn before the picture, where every other Blog Ranking slide in this deck puts them; the extra one was added by hand, the run leaves it where it is, and this Monthly Report is flagged every month until a person removes it.",
+    "Slide 14 carries no Blog Ranking label in brackets, so the run cannot write one and this Monthly Report is flagged every month until a person adds it to the deck.",
+    "Slide 18 carries 3 arrows, not two. The two mapped are the pair drawn before the picture, where every other Blog Ranking slide in this deck puts them; the extra one was added by hand, the run leaves it where it is, and this Monthly Report is flagged every month until a person removes it.",
+    "Slides that would have been named alike — blog_ranking_epistemo_vikas_leadership_school_reviews — carry their slide number in the name as well, because the name is how the two halves of a run find each other's pictures.",
+    "The Campus name 'Nalagandla' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Nalagandla",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "epistemo-vikas-leadership-school-nalagandla",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 68,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads"
+          ],
+          "slide": 3,
+          "shape_id": 70,
+          "paragraph": 1,
+          "template": "Out of {total_leads} leads shared, {qualified_leads} leads are currently under “Qualified” status"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_is_epistemo_vikas_leadership_school_good",
+          "holds": [
+            "keyword"
+          ],
+          "slide": 9,
+          "shape_id": 114,
+          "paragraph": 0,
+          "template": "Ranking for brand keywords : {keyword}",
+          "screenshot_shape_id": 117,
+          "arrow_shape_ids": [
+            115,
+            116
+          ]
+        },
+        {
+          "name": "blog_ranking_epistemo_vikas_leadership_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 122,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 125,
+          "arrow_shape_ids": [
+            123,
+            124
+          ]
+        },
+        {
+          "name": "blog_ranking_epistemo_vikas_leadership_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 130,
+          "paragraph": 0,
+          "template": "Blog and Videos Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 133,
+          "arrow_shape_ids": [
+            131,
+            132
+          ]
+        },
+        {
+          "name": "blog_ranking_epistemo_vikas_leadership_school_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 138,
+          "paragraph": 0,
+          "template": "Blog and Videos Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 141,
+          "arrow_shape_ids": [
+            139,
+            140
+          ]
+        },
+        {
+          "name": "blog_ranking_epistemo_vikas_leadership_school_hyderabad_facil",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 146,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 149,
+          "arrow_shape_ids": [
+            147,
+            148
+          ]
+        },
+        {
+          "name": "blog_ranking_epistemo_vikas_leadership_school_review",
+          "holds": [
+            "keyword"
+          ],
+          "slide": 14,
+          "shape_id": 154,
+          "paragraph": 0,
+          "template": "Blog Ranking on google : {keyword}",
+          "screenshot_shape_id": 157,
+          "arrow_shape_ids": [
+            155,
+            156
+          ]
+        },
+        {
+          "name": "blog_ranking_best_schools_in_nallagandla_hyderabad",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 163,
+          "paragraph": 0,
+          "template": "Blog Ranking on google : {keyword} ( {label} )",
+          "screenshot_shape_id": 166,
+          "arrow_shape_ids": [
+            164,
+            165
+          ]
+        },
+        {
+          "name": "blog_ranking_best_schools_in_financial_district",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 16,
+          "shape_id": 171,
+          "paragraph": 0,
+          "template": "Blog Ranking on google : {keyword} ( {label} )",
+          "screenshot_shape_id": 174,
+          "arrow_shape_ids": [
+            172,
+            173
+          ]
+        },
+        {
+          "name": "blog_ranking_epistemo_vikas_leadership_school_reviews_s17",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 17,
+          "shape_id": 179,
+          "paragraph": 0,
+          "template": "Video Ranking on google : {keyword} ( {label} )",
+          "screenshot_shape_id": 182,
+          "arrow_shape_ids": [
+            180,
+            181
+          ]
+        },
+        {
+          "name": "blog_ranking_epistemo_vikas_leadership_school_reviews_s18",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 18,
+          "shape_id": 187,
+          "paragraph": 0,
+          "template": "Epistemo videos Ranking top on Youtube : {keyword} ( {label} )",
+          "screenshot_shape_id": 190,
+          "arrow_shape_ids": [
+            188,
+            189
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_nallagandla_hyderabad",
+          "slide": 20,
+          "shape_id": 208,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 209
+        },
+        {
+          "name": "blog_best_schools_in_financial_district_hyderabad",
+          "slide": 21,
+          "shape_id": 216,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 217
+        },
+        {
+          "name": "schools_hyderabad",
+          "slide": 22,
+          "shape_id": 224,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 225
+        },
+        {
+          "name": "search_q_nalagandla",
+          "slide": 23,
+          "shape_id": 231,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 233
+        },
+        {
+          "name": "search_board_cbse",
+          "slide": 24,
+          "shape_id": 239,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 241
+        },
+        {
+          "name": "search_board_cambridge_igcse",
+          "slide": 25,
+          "shape_id": 247,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 249
+        }
+      ]
+    }
+  ]
+}

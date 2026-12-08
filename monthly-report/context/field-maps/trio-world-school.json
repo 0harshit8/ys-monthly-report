@@ -1,0 +1,170 @@
+{
+  "client": "TWS",
+  "covers": "The Lead numbers of 1 Campus Block, 5 Blog Ranking slides and 5 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 19 slides, 1 Campus Block",
+  "notes": [
+    "Slide 9 carries no Blog Ranking label in brackets, so the run cannot write one and this Monthly Report is flagged every month until a person adds it to the deck.",
+    "The Campus name 'Sahakar Nagar' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Sahakar Nagar",
+      "search_location": "Bengaluru,Karnataka,India",
+      "yellowslate_slug": "trio-world-school-sahakar-nagar",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 112,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_trio_world_school_facilities",
+          "holds": [
+            "keyword"
+          ],
+          "slide": 9,
+          "shape_id": 158,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword}",
+          "screenshot_shape_id": 161,
+          "arrow_shape_ids": [
+            159,
+            160
+          ]
+        },
+        {
+          "name": "blog_ranking_trio_world_school_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 166,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 169,
+          "arrow_shape_ids": [
+            167,
+            168
+          ]
+        },
+        {
+          "name": "blog_ranking_trio_world_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 174,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 177,
+          "arrow_shape_ids": [
+            175,
+            176
+          ]
+        },
+        {
+          "name": "blog_ranking_trio_world_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 182,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 185,
+          "arrow_shape_ids": [
+            183,
+            184
+          ]
+        },
+        {
+          "name": "blog_ranking_trio_world_school_reviews",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 190,
+          "paragraph": 0,
+          "template": "Videos ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 193,
+          "arrow_shape_ids": [
+            191,
+            192
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_icse_schools_in_bangalore",
+          "slide": 15,
+          "shape_id": 208,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 210
+        },
+        {
+          "name": "blog_best_schools_in_hebbal_bangalore",
+          "slide": 16,
+          "shape_id": 216,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 218
+        },
+        {
+          "name": "search_board_icse",
+          "slide": 17,
+          "shape_id": 224,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 226
+        },
+        {
+          "name": "search_q_sahakar_nagar",
+          "slide": 18,
+          "shape_id": 232,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 234
+        },
+        {
+          "name": "schools_bengaluru",
+          "slide": 19,
+          "shape_id": 240,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 242
+        }
+      ]
+    }
+  ]
+}

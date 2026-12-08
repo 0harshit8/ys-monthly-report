@@ -1,0 +1,180 @@
+{
+  "client": "Knowledgeum Academy",
+  "covers": "The Lead numbers of 1 Campus Block, 5 Blog Ranking slides and 5 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 18 slides, 1 Campus Block",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": null,
+      "search_location": "Bengaluru,Karnataka,India",
+      "yellowslate_slug": "knowledgeum",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "qualified_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 2,
+          "template": "We have {qualified_leads} Qualified Leads"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_knowledgeum_academy_review",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 8,
+          "shape_id": 106,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 109,
+          "arrow_shape_ids": [
+            107,
+            108
+          ]
+        },
+        {
+          "name": "blog_ranking_knowledgeum_academy_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 114,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 117,
+          "arrow_shape_ids": [
+            115,
+            116
+          ]
+        },
+        {
+          "name": "blog_ranking_knowledgeum_academy_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 122,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 125,
+          "arrow_shape_ids": [
+            123,
+            124
+          ]
+        },
+        {
+          "name": "blog_ranking_knowledgeum_academy_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 130,
+          "paragraph": 0,
+          "template": "Blog and Video ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 133,
+          "arrow_shape_ids": [
+            131,
+            132
+          ]
+        },
+        {
+          "name": "blog_ranking_knowledgeum_academy_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 138,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 141,
+          "arrow_shape_ids": [
+            139,
+            140
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_international_schools_in_jayanagar_bangalo",
+          "slide": 14,
+          "shape_id": 157,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 159
+        },
+        {
+          "name": "blog_best_schools_in_jayanagar",
+          "slide": 15,
+          "shape_id": 165,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 167
+        },
+        {
+          "name": "schools_bengaluru",
+          "slide": 16,
+          "shape_id": 174,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 175
+        },
+        {
+          "name": "bengaluru_international_schools",
+          "slide": 17,
+          "shape_id": 181,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 183
+        },
+        {
+          "name": "bengaluru_jayanagar",
+          "slide": 18,
+          "shape_id": 189,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 191
+        }
+      ]
+    }
+  ]
+}

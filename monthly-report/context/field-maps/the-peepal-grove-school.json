@@ -1,0 +1,215 @@
+{
+  "client": "The Peepal Grove School",
+  "covers": "The Lead numbers of 0 Campus Blocks, 7 Blog Ranking slides and 8 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-09 Monthly Report, 22 slides, 1 Campus Block",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: the only Campus Block: its own links name ['bengaluru', 'chennai', 'chittoor', 'hyderabad', 'vizag'] city, so the search location is not in the deck and is left out, which costs this Campus its Ranking Screenshots until a person fills it in",
+    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found",
+    "To confirm: no Leads table anywhere in the deck, so the deck does not say what this Client is called"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": null,
+      "search_location": null,
+      "yellowslate_slug": "the-peepal-grove-school",
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_the_peepal_grove_school_admission_process",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 7,
+          "shape_id": 99,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 102,
+          "arrow_shape_ids": [
+            100,
+            101
+          ]
+        },
+        {
+          "name": "blog_ranking_the_peepal_grove_school_facilities",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 8,
+          "shape_id": 107,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 110,
+          "arrow_shape_ids": [
+            108,
+            109
+          ]
+        },
+        {
+          "name": "blog_ranking_the_peepal_grove_school_reviews",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 115,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 118,
+          "arrow_shape_ids": [
+            116,
+            117
+          ]
+        },
+        {
+          "name": "blog_ranking_the_peepal_grove_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 123,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 126,
+          "arrow_shape_ids": [
+            124,
+            125
+          ]
+        },
+        {
+          "name": "blog_ranking_the_peepal_grove_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 131,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 134,
+          "arrow_shape_ids": [
+            132,
+            133
+          ]
+        },
+        {
+          "name": "blog_ranking_best_residential_schools_in_south_india",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 139,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 142,
+          "arrow_shape_ids": [
+            140,
+            141
+          ]
+        },
+        {
+          "name": "blog_ranking_best_schools_with_alternative_curriculum_in_indi",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 147,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 150,
+          "arrow_shape_ids": [
+            148,
+            149
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_residential_schools_in_south_india",
+          "slide": 15,
+          "shape_id": 165,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 167
+        },
+        {
+          "name": "blog_best_schools_with_alternative_curriculum",
+          "slide": 16,
+          "shape_id": 173,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 175
+        },
+        {
+          "name": "schools_bengaluru",
+          "slide": 17,
+          "shape_id": 181,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 183
+        },
+        {
+          "name": "schools_hyderabad",
+          "slide": 18,
+          "shape_id": 189,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 191
+        },
+        {
+          "name": "schools_vizag",
+          "slide": 19,
+          "shape_id": 197,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 199
+        },
+        {
+          "name": "schools_chennai",
+          "slide": 20,
+          "shape_id": 205,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 207
+        },
+        {
+          "name": "schools_chittoor",
+          "slide": 21,
+          "shape_id": 213,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 215
+        },
+        {
+          "name": "schools_boarding_schools",
+          "slide": 22,
+          "shape_id": 221,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 223
+        }
+      ]
+    }
+  ]
+}

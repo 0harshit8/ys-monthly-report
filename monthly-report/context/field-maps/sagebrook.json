@@ -1,0 +1,202 @@
+{
+  "client": "Sagebrook International School",
+  "covers": "The Lead numbers of 1 Campus Block, 7 Blog Ranking slides and 4 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 20 slides, 1 Campus Block",
+  "notes": [
+    "The Campus name 'Financial District Nanakram Guda' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Financial District Nanakram Guda",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "sagebrook-financial-district-nanakram-guda",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 1
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 1
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "new_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 0,
+          "template": "All {new_leads} are under New lead status."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_sagebrook_international_school_reviews",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 114,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 117,
+          "arrow_shape_ids": [
+            115,
+            116
+          ]
+        },
+        {
+          "name": "blog_ranking_sagebrook_international_school_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 122,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 125,
+          "arrow_shape_ids": [
+            123,
+            124
+          ]
+        },
+        {
+          "name": "blog_ranking_sagebrook_international_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 130,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 133,
+          "arrow_shape_ids": [
+            131,
+            132
+          ]
+        },
+        {
+          "name": "blog_ranking_sagebrook_international_school_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 138,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 141,
+          "arrow_shape_ids": [
+            139,
+            140
+          ]
+        },
+        {
+          "name": "blog_ranking_is_sagebrook_international_school_worth_the_mone",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 146,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 149,
+          "arrow_shape_ids": [
+            147,
+            148
+          ]
+        },
+        {
+          "name": "blog_ranking_is_sagebrook_international_school_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 154,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 157,
+          "arrow_shape_ids": [
+            155,
+            156
+          ]
+        },
+        {
+          "name": "blog_ranking_best_schools_in_nanakramguda",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 162,
+          "paragraph": 0,
+          "template": "Listing Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 165,
+          "arrow_shape_ids": [
+            163,
+            164
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_nanakramguda",
+          "slide": 17,
+          "shape_id": 180,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 182
+        },
+        {
+          "name": "schools_hyderabad",
+          "slide": 18,
+          "shape_id": 188,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 190
+        },
+        {
+          "name": "search_q_financial_district_nanakram_guda",
+          "slide": 19,
+          "shape_id": 196,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 198
+        },
+        {
+          "name": "search_collection_international_schools",
+          "slide": 20,
+          "shape_id": 204,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 206
+        }
+      ]
+    }
+  ]
+}

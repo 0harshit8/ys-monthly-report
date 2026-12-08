@@ -131,6 +131,13 @@ def main(argv=None, buy=None, take=None, cap=SPEND_CAP, export=None):
     for line in summary_lines(results, _requests_this_month(args.output, args.month)):
         print(line)
     append_run_log(args.run_log, args.month, results)
+    # `--client X` names one Client, so a run that skipped it produced nothing the
+    # caller asked for, and saying so with an exit code is the difference between a
+    # summary and an error. A run of forty-five that skips three still did its job,
+    # which is why this is only ever about the named one. Before the seeds became the
+    # roster this same input raised `UnknownClient`, and it should stay an error.
+    if args.client and all(result.skipped for result in results):
+        return 2
     return 0
 
 
@@ -158,9 +165,15 @@ def fetch(
 
     spend = Spend(cap=cap)
     waiting, taken, lines, finished = [], [], [], []
-    to_run = _field_maps_to_run(field_maps, client)
+    to_run = _field_maps_to_run(seeds, field_maps, client)
     for index, map_path in enumerate(to_run):
+        if not map_path.exists():
+            lines.append(f"{map_path.stem}: skipped, {_no_field_map(map_path)}")
+            continue
         field_map = json.loads(map_path.read_text(encoding="utf-8"))
+        if field_map.get("needs_a_person"):
+            lines.append(f"{field_map['client']}: skipped, {_needs_a_person(field_map)}")
+            continue
         clash = _name_clash_complaint(field_map)
         if clash:
             lines.append(f"{field_map['client']}: skipped, {clash}")
@@ -413,7 +426,7 @@ def run(
             # the one run that writes over a Monthly Report already on disk.
             redo=bool(client),
         )
-        for map_path in _field_maps_to_run(field_maps, client)
+        for map_path in _field_maps_to_run(seeds, field_maps, client)
     ]
 
 
@@ -449,8 +462,23 @@ def _one_client(
     export,
     redo=False,
 ):
+    # The seeds say who the Clients are, so a Client can reach here with no field map
+    # written yet. Named by its slug, which is what `--client` takes and what the file
+    # to write is called.
+    if not map_path.exists():
+        result = Result(map_path.stem, map_path.stem)
+        result.skipped = _no_field_map(map_path)
+        return result
+
     field_map = json.loads(map_path.read_text(encoding="utf-8"))
     result = Result(field_map["client"], map_path.stem)
+
+    # Asked before anything reads `campuses`, because a map that says a deck needs a
+    # person has none: a guessed map would repeat its guess every month, so the deck
+    # is left for a person instead (ADR 0011).
+    if field_map.get("needs_a_person"):
+        result.skipped = _needs_a_person(field_map)
+        return result
 
     clash = _name_clash_complaint(field_map)
     if clash:
@@ -725,13 +753,53 @@ def _name_clash_complaint(field_map):
     return None
 
 
-def _field_maps_to_run(field_maps, client):
+def _needs_a_person(field_map):
+    """What both halves of a run say about a deck a field map refuses to describe.
+
+    One definition, for the same reason as `_no_field_map`: the two halves wording it
+    differently would read as two different problems.
+    """
+    return (
+        f"its field map says this deck needs a person: {field_map['needs_a_person']}"
+    )
+
+
+def _no_field_map(map_path):
+    """What both halves of a run say about a Client whose map is not written yet.
+
+    One definition, because it is the commonest thing a run of sixty now says and the
+    two halves saying it differently would read as two different problems.
+    """
+    return f"no field map at {map_path}. Write one with the field-map skill"
+
+
+def _field_maps_to_run(seeds, field_maps, client):
+    """Every Client this run is about, as the path its field map has or would have.
+
+    The seeds are the roster, not the field maps. A Client whose seed Monthly Report
+    is on disk but whose field map has not been written yet is a Client the run has to
+    name: before this the only list of Clients the repo had was the field maps
+    themselves, so a Client without one was not skipped, it was unseen (issue 09).
+
+    A field map with no seed beside it is still in the list, because that is how a run
+    pointed at the wrong month's folder says so rather than falling quiet.
+    """
     if client:
         chosen = field_maps / f"{client}.json"
-        if not chosen.exists():
-            raise UnknownClient(f"no field map for {client} at {chosen}")
+        if not chosen.exists() and not (seeds / f"{client}.pptx").exists():
+            raise UnknownClient(
+                f"no field map for {client} at {chosen}, and no seed Monthly Report "
+                f"for it in {seeds} either"
+            )
         return [chosen]
-    return sorted(field_maps.glob("*.json"))
+    # `~$...` is the lock file PowerPoint leaves beside a deck somebody has open, and
+    # the seeds folder holds real Monthly Reports that people do open. Reading one as a
+    # Client would put an invented slug in the summary every time.
+    slugs = {
+        path.stem for path in seeds.glob("*.pptx") if not path.name.startswith("~$")
+    }
+    slugs |= {path.stem for path in field_maps.glob("*.json")}
+    return [field_maps / f"{slug}.json" for slug in sorted(slugs)]
 
 
 def summary_lines(results, requests=None):

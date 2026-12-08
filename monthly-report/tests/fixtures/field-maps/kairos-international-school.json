@@ -1,0 +1,193 @@
+{
+  "client": "Kairos International School",
+  "covers": "Lead numbers, the seven Blog Ranking slides and the three Placement slides. Total Visibility and the blog counts are not mapped yet.",
+  "read_from": "the Kairos International School Monthly Report, 21 slides",
+  "reviewed": {
+    "by": "a test fixture",
+    "on": "2026-12-08",
+    "note": "the suite, which builds decks from this fixture and so needs it to read as reviewed. The real Kairos field map is in context/field-maps/ and is not."
+  },
+  "campuses": [
+    {
+      "campus": "Financial District",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "kairos-international-school-financial-district",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "qualified_and_new_leads",
+          "holds": [
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 2,
+          "template": "We have {qualified_leads} Qualified Lead and {new_leads} New Leads"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 118,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 121,
+          "arrow_shape_ids": [
+            119,
+            120
+          ]
+        },
+        {
+          "name": "blog_ranking_reviews",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 126,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 129,
+          "arrow_shape_ids": [
+            127,
+            128
+          ]
+        },
+        {
+          "name": "blog_ranking_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 134,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 137,
+          "arrow_shape_ids": [
+            135,
+            136
+          ]
+        },
+        {
+          "name": "blog_ranking_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 142,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 145,
+          "arrow_shape_ids": [
+            143,
+            144
+          ]
+        },
+        {
+          "name": "blog_ranking_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 150,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 153,
+          "arrow_shape_ids": [
+            151,
+            152
+          ]
+        },
+        {
+          "name": "blog_ranking_hyderabad_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 158,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 161,
+          "arrow_shape_ids": [
+            159,
+            160
+          ]
+        },
+        {
+          "name": "blog_ranking_worth_the_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 16,
+          "shape_id": 166,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 169,
+          "arrow_shape_ids": [
+            167,
+            168
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_placement",
+          "slide": 19,
+          "shape_id": 192,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 194
+        },
+        {
+          "name": "search_placement_hyderabad",
+          "slide": 20,
+          "shape_id": 200,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 201
+        },
+        {
+          "name": "search_placement_financial_district",
+          "slide": 21,
+          "shape_id": 207,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 208
+        }
+      ]
+    }
+  ]
+}

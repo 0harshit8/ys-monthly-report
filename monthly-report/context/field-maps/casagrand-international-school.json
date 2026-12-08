@@ -1,0 +1,518 @@
+{
+  "client": "Casagrand International School",
+  "covers": "The Lead numbers of 2 Campus Blocks, 18 Blog Ranking slides and 13 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-09 Monthly Report, 54 slides, 3 Campus Blocks",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: the Leads tables of this deck name 'Casagrand International School Kelambakkam', 'Casagrand International School Thiruvanmiyur', so 'Casagrand International School' was taken as the Client. A deck whose Campuses are differently named schools needs a person: one field map carries one Client name, and the Master Report is looked up by it"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Kelambakkam",
+      "search_location": "Chennai,Tamil Nadu,India",
+      "yellowslate_slug": "casagrand-international-school-kelambakkam",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 4,
+          "shape_id": 72,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 4,
+          "shape_id": 74,
+          "paragraph": 1,
+          "template": "Out of {total_leads}, {qualified_leads} lead is qualified & {new_leads} Lead is in New lead status"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_casagrand_international_school_kelambakkam_fee_kelambakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 117,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 120,
+          "arrow_shape_ids": [
+            118,
+            119
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_kelambakkam_revie_kelambakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 125,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 128,
+          "arrow_shape_ids": [
+            126,
+            127
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_kelambakkam_curri_kelambakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 133,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 136,
+          "arrow_shape_ids": [
+            134,
+            135
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_kelambakkam_facil_kelambakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 141,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 144,
+          "arrow_shape_ids": [
+            142,
+            143
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_kelambakkam_admis_kelambakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 149,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 152,
+          "arrow_shape_ids": [
+            150,
+            151
+          ]
+        },
+        {
+          "name": "blog_ranking_is_casagrand_international_school_kelambakkam_go_kelambakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 157,
+          "paragraph": 0,
+          "template": "Blog Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 160,
+          "arrow_shape_ids": [
+            158,
+            159
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_kelambakkam_chennai_kelambakkam",
+          "slide": 17,
+          "shape_id": 176,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 178
+        },
+        {
+          "name": "schools_chennai_kelambakkam",
+          "slide": 18,
+          "shape_id": 184,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 186
+        },
+        {
+          "name": "search_q_kelambakkam_kelambakkam",
+          "slide": 19,
+          "shape_id": 192,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 194
+        },
+        {
+          "name": "search_collection_international_schools_kelambakkam",
+          "slide": 20,
+          "shape_id": 200,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 202
+        },
+        {
+          "name": "search_board_cbse_kelambakkam",
+          "slide": 21,
+          "shape_id": 208,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 210
+        }
+      ]
+    },
+    {
+      "campus": "Thiruvanmiyur",
+      "search_location": "Chennai,Tamil Nadu,India",
+      "yellowslate_slug": "casagrand-international-school-thiruvanmiyur",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 24,
+          "shape_id": 226,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "new_leads",
+            "qualified_leads"
+          ],
+          "slide": 24,
+          "shape_id": 228,
+          "paragraph": 0,
+          "template": "All the {new_leads} Leads are in New Lead status and {qualified_leads} Leads are qualified."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_casagrand_international_school_thiruvanmiyur_fee_thiruvanmiyur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 29,
+          "shape_id": 265,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 268,
+          "arrow_shape_ids": [
+            266,
+            267
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_thiruvanmiyur_rev_thiruvanmiyur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 30,
+          "shape_id": 273,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 276,
+          "arrow_shape_ids": [
+            274,
+            275
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_thiruvanmiyur_cur_thiruvanmiyur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 31,
+          "shape_id": 281,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 284,
+          "arrow_shape_ids": [
+            282,
+            283
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_thiruvanmiyur_fac_thiruvanmiyur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 32,
+          "shape_id": 289,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 292,
+          "arrow_shape_ids": [
+            290,
+            291
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_thiruvanmiyur_adm_thiruvanmiyur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 33,
+          "shape_id": 297,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 300,
+          "arrow_shape_ids": [
+            298,
+            299
+          ]
+        },
+        {
+          "name": "blog_ranking_is_casagrand_international_school_thiruvanmiyur_thiruvanmiyur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 34,
+          "shape_id": 305,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 308,
+          "arrow_shape_ids": [
+            306,
+            307
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_thiruvanmiyur_thiruvanmiyur",
+          "slide": 36,
+          "shape_id": 324,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 326
+        },
+        {
+          "name": "schools_chennai_thiruvanmiyur",
+          "slide": 37,
+          "shape_id": 332,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 334
+        },
+        {
+          "name": "search_q_thiruvanmiyur_thiruvanmiyur",
+          "slide": 38,
+          "shape_id": 340,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 342
+        },
+        {
+          "name": "search_collection_international_schools_thiruvanmiyur",
+          "slide": 39,
+          "shape_id": 348,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 350
+        },
+        {
+          "name": "search_board_cbse_thiruvanmiyur",
+          "slide": 40,
+          "shape_id": 356,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 358
+        }
+      ]
+    },
+    {
+      "campus": "Thirumudivakkam",
+      "search_location": "Chennai,Tamil Nadu,India",
+      "yellowslate_slug": "casagrand-international-school-thirumudivakkam",
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_is_casagrand_international_school_thirumudivakka_thirumudivakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 46,
+          "shape_id": 399,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 402,
+          "arrow_shape_ids": [
+            400,
+            401
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_thirumudivakkam_r_thirumudivakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 47,
+          "shape_id": 407,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 410,
+          "arrow_shape_ids": [
+            408,
+            409
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_thirumudivakkam_c_thirumudivakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 48,
+          "shape_id": 415,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 418,
+          "arrow_shape_ids": [
+            416,
+            417
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_thirumudivakkam_f_thirumudivakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 49,
+          "shape_id": 423,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 426,
+          "arrow_shape_ids": [
+            424,
+            425
+          ]
+        },
+        {
+          "name": "blog_ranking_casagrand_international_school_thirumudivakkam_a_thirumudivakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 50,
+          "shape_id": 431,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 434,
+          "arrow_shape_ids": [
+            432,
+            433
+          ]
+        },
+        {
+          "name": "blog_ranking_is_casagrand_international_school_thiruvanmiyur_thirumudivakkam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 51,
+          "shape_id": 439,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 442,
+          "arrow_shape_ids": [
+            440,
+            441
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "schools_chennai_thirumudivakkam",
+          "slide": 52,
+          "shape_id": 448,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 450
+        },
+        {
+          "name": "search_q_thirumudivakkam_thirumudivakkam",
+          "slide": 53,
+          "shape_id": 456,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 458
+        },
+        {
+          "name": "search_collection_international_schools_thirumudivakkam",
+          "slide": 54,
+          "shape_id": 464,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 466
+        }
+      ]
+    }
+  ]
+}

@@ -363,3 +363,54 @@ def test_the_seeds_own_placement_slides_do_not_pass_the_check(tmp_path):
     flags = placement_flags(deck_path, tmp_path)
 
     assert sum("still the one from the seed" in flag for flag in flags) == 3
+
+
+# The first Monthly Report from a new field map ------------------------------------
+#
+# A wrong field map repeats silently every month and nothing downstream can catch it,
+# because the run trusts the map (ADR 0011). So the one guard is a person reading the
+# first Monthly Report built from it in full, and the deck says so until they have.
+
+
+def test_a_deck_from_a_field_map_nobody_has_reviewed_is_flagged(tmp_path):
+    deck_path = craft_deck(tmp_path, THIS_MONTH)
+    field_map = lead_field_map()
+    field_map["reviewed"] = None
+
+    flags = verify.check(deck_path, SEED_DECK, field_map, export(tmp_path))
+
+    assert len(flags) == 1
+    assert "no person has checked this Client's field map" in flags[0]
+    assert "read in full" in flags[0]
+
+
+def test_a_deck_from_a_reviewed_field_map_is_not_flagged_for_it(tmp_path):
+    deck_path = craft_deck(tmp_path, THIS_MONTH)
+    field_map = lead_field_map()
+    field_map["reviewed"] = {"by": "Yellow Slate", "on": "2026-12-08"}
+
+    assert verify.check(deck_path, SEED_DECK, field_map, export(tmp_path)) == []
+
+
+def test_a_ranking_slide_with_no_label_in_brackets_says_so(tmp_path):
+    """Six of the real Blog Ranking slides are like this (issue 09).
+
+    The slide reads "Blog ranking for keyword: X" and stops, so the field map holds
+    the keyword and no label. The run cannot write a label onto a slide with nowhere
+    to put one, and report-rules.md says a Blog Ranking slide carries one, so the deck
+    is flagged until a person adds the brackets.
+    """
+    from tools import deck as deck_tools
+
+    field_map = read_field_map()
+    deck_path = craft_ranking_deck(tmp_path)
+    ranking = rankings_in(field_map)[0]
+    ranking["holds"] = ["keyword"]
+    ranking["template"] = "Blog ranking for keyword: {keyword}"
+    deck_tools.write_fields(deck_path, [(ranking, {"keyword": "a keyword"})])
+
+    flags = verify.check(deck_path, SEED_DECK, field_map, export(tmp_path))
+
+    assert any("carries no Blog Ranking label in brackets" in flag for flag in flags)
+    assert not any("which is not" in flag for flag in flags)
+

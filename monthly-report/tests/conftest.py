@@ -23,7 +23,10 @@ SAVED_PAGES = TESTS / "fixtures" / "pages"
 # by the capturer itself. Stands in for the browser everywhere but test_yellowslate.py.
 RECORDED_PLACEMENT = TESTS / "fixtures" / "screenshots" / "yellowslate-placement.png"
 REAL_EXPORT = TESTS / "fixtures" / "master-reports" / "kairos-international-school.csv"
-FIELD_MAP = REPO / "context" / "field-maps" / "kairos-international-school.json"
+# Beside the fixture deck it describes, not in context/field-maps/: it was written
+# against this 21-slide fixture, and the real Kairos Monthly Report is 20 slides
+# with different shape ids throughout, so the two are not interchangeable.
+FIELD_MAP = TESTS / "fixtures" / "field-maps" / "kairos-international-school.json"
 
 CLIENT = "Kairos International School"
 KAIROS_SLUG = "kairos-international-school-financial-district"

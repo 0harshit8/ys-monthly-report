@@ -1,0 +1,8 @@
+{
+  "client": "Aachi",
+  "needs_a_person": "its three Campus Blocks name two different schools — 'Aachi Global School' twice and 'Aachi Universal School' once — and one field map carries one Client name, which is what the Master Report is looked up by. Either the export calls all three 'Aachi Global School', in which case say so here, or Aachi Universal School is a Client of its own and wants its own deck.",
+  "read_from": "the 2026-11 Monthly Report, 41 slides, 3 Campus Blocks",
+  "notes": [
+    "the Leads tables of this deck name 'Aachi Global School', 'Aachi Universal School', so 'Aachi' was taken as the Client. A deck whose Campuses are differently named schools needs a person: one field map carries one Client name, and the Master Report is looked up by it"
+  ]
+}

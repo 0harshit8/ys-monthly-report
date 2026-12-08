@@ -1,0 +1,144 @@
+{
+  "client": "KIIT Gurugram",
+  "covers": "The Lead numbers of 1 Campus Block, 4 Blog Ranking slides and 4 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 17 slides, 1 Campus Block",
+  "notes": [
+    "The Campus name 'Badshahpur Sohna Road Highway' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Badshahpur Sohna Road Highway",
+      "search_location": "Gurugram,Haryana,India",
+      "yellowslate_slug": "kiit-world-school-gurugram-badshahpur-sohna-road-highway",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_kiit_world_school_gurugram_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 111,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 114,
+          "arrow_shape_ids": [
+            112,
+            113
+          ]
+        },
+        {
+          "name": "blog_ranking_kiit_world_school_gurugram_school_review",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 119,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 122,
+          "arrow_shape_ids": [
+            120,
+            121
+          ]
+        },
+        {
+          "name": "blog_ranking_kiit_world_school_gurugram_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 127,
+          "paragraph": 0,
+          "template": "Blog Ranking : {keyword} ( {label} )",
+          "screenshot_shape_id": 130,
+          "arrow_shape_ids": [
+            128,
+            129
+          ]
+        },
+        {
+          "name": "blog_ranking_is_kiit_world_school_gurugram_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 135,
+          "paragraph": 0,
+          "template": "Ranking: {keyword} ( {label} )",
+          "screenshot_shape_id": 138,
+          "arrow_shape_ids": [
+            136,
+            137
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_gurugram",
+          "slide": 14,
+          "shape_id": 154,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 156
+        },
+        {
+          "name": "schools_gurugram",
+          "slide": 15,
+          "shape_id": 162,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 164
+        },
+        {
+          "name": "search_q_badshahpur_sohna_road_highway",
+          "slide": 16,
+          "shape_id": 170,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 172
+        },
+        {
+          "name": "search_collection_public_schools",
+          "slide": 17,
+          "shape_id": 178,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 180
+        }
+      ]
+    }
+  ]
+}

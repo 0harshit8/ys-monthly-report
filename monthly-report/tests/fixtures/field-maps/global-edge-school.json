@@ -1,7 +1,12 @@
 {
   "client": "Global Edge School",
-  "covers": "A test fixture, not a production field map: it was written by reading the real October deck, but no person has checked it and issue 09 is where the real one gets written. Covers the Lead numbers, the one Blog Ranking slide in each Campus Block and all four of its Placement slides. Total Visibility, the blog counts and the Blogs/Competitor placement list slides are not mapped.",
+  "covers": "A test fixture, not a production field map: it was written by reading the real October deck, and the real one is now in context/field-maps/ (issue 09). tests/test_draft_field_map.py checks the drafter against this file, so it is also the record of what a correct map of this deck is. Covers the Lead numbers, the one Blog Ranking slide in each Campus Block and all four of its Placement slides. Total Visibility, the blog counts and the Blogs/Competitor placement list slides are not mapped.",
   "read_from": "the Global Edge School October Monthly Report, 47 slides, four Campus Blocks",
+  "reviewed": {
+    "by": "a test fixture",
+    "on": "2026-12-08",
+    "note": "the suite, which builds decks from this fixture and so needs it to read as reviewed. The real Global Edge School field map is in context/field-maps/ and is not."
+  },
   "notes": [
     "Vasanthnagar has no Lead Generation slide at all, so its Campus Block has no fields. That is the deck, not an omission.",
     "The three Campuses that do have one word the sentence differently, so each carries its own template, and Total Leads appears twice in a block.",

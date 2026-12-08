@@ -1,0 +1,180 @@
+{
+  "client": "Candiidus International School",
+  "covers": "The Lead numbers of 1 Campus Block, 5 Blog Ranking slides and 5 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 19 slides, 1 Campus Block",
+  "notes": [
+    "The Campus name 'Jp Colony Patancheru' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Jp Colony Patancheru",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "candiidus-international-school-jp-colony-patancheru",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "new_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 1,
+          "template": "{new_leads} leads are under new lead status"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_candiidus_international_school_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 112,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 115,
+          "arrow_shape_ids": [
+            113,
+            114
+          ]
+        },
+        {
+          "name": "blog_ranking_candiidus_international_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 120,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 123,
+          "arrow_shape_ids": [
+            121,
+            122
+          ]
+        },
+        {
+          "name": "blog_ranking_candiidus_international_school_review",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 128,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 131,
+          "arrow_shape_ids": [
+            129,
+            130
+          ]
+        },
+        {
+          "name": "blog_ranking_candiidus_international_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 136,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 139,
+          "arrow_shape_ids": [
+            137,
+            138
+          ]
+        },
+        {
+          "name": "blog_ranking_is_candiidus_international_school_hyderabad_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 144,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 147,
+          "arrow_shape_ids": [
+            145,
+            146
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_international_schools_in_hyderabad",
+          "slide": 15,
+          "shape_id": 162,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 164
+        },
+        {
+          "name": "schools_hyderabad",
+          "slide": 16,
+          "shape_id": 170,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 172
+        },
+        {
+          "name": "search_q_jp_colony_patancheru_2cpatancheru_industria",
+          "slide": 17,
+          "shape_id": 178,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 180
+        },
+        {
+          "name": "search_board_igcse",
+          "slide": 18,
+          "shape_id": 186,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 188
+        },
+        {
+          "name": "search_board_cbse",
+          "slide": 19,
+          "shape_id": 194,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 196
+        }
+      ]
+    }
+  ]
+}

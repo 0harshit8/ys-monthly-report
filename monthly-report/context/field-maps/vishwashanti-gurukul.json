@@ -1,0 +1,222 @@
+{
+  "client": "Vishwa Shanti Gurukul",
+  "covers": "The Lead numbers of 1 Campus Block, 5 Blog Ranking slides and 9 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 23 slides, 1 Campus Block",
+  "notes": [
+    "The Campus name 'Loni Kalbhor' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Loni Kalbhor",
+      "search_location": "Pune,Maharashtra,India",
+      "yellowslate_slug": "vishwashanti-gurukul-loni-kalbhor",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 3,
+          "shape_id": 67,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 3,
+          "shape_id": 69,
+          "paragraph": 0,
+          "template": "Out of {total_leads} leads, We have {qualified_leads} Qualified lead and {new_leads} new leads"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_schools_in_loni_kalbhor",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 112,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 115,
+          "arrow_shape_ids": [
+            113,
+            114
+          ]
+        },
+        {
+          "name": "blog_ranking_best_ib_schools_in_pune",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 120,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 123,
+          "arrow_shape_ids": [
+            121,
+            122
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwashanti_gurukul_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 128,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 131,
+          "arrow_shape_ids": [
+            129,
+            130
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwashanti_gurukul_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 136,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 139,
+          "arrow_shape_ids": [
+            137,
+            138
+          ]
+        },
+        {
+          "name": "blog_ranking_vishwashanti_gurukul_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 144,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 147,
+          "arrow_shape_ids": [
+            145,
+            146
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_loni_kalbhor_pune",
+          "slide": 15,
+          "shape_id": 165,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 167
+        },
+        {
+          "name": "blog_best_international_boarding_schools_in_india",
+          "slide": 16,
+          "shape_id": 173,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 175
+        },
+        {
+          "name": "blog_best_residential_schools_in_india",
+          "slide": 17,
+          "shape_id": 181,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 183
+        },
+        {
+          "name": "blog_best_ib_schools_in_pune",
+          "slide": 18,
+          "shape_id": 189,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 191
+        },
+        {
+          "name": "search_board_ib",
+          "slide": 19,
+          "shape_id": 197,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 199
+        },
+        {
+          "name": "search_collection_boarding_schools",
+          "slide": 20,
+          "shape_id": 205,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 207
+        },
+        {
+          "name": "search_q_loni_kalbhor",
+          "slide": 21,
+          "shape_id": 213,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 215
+        },
+        {
+          "name": "schools_pune",
+          "slide": 22,
+          "shape_id": 221,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 223
+        },
+        {
+          "name": "search_collection_international_schools",
+          "slide": 23,
+          "shape_id": 229,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 231
+        }
+      ]
+    }
+  ]
+}

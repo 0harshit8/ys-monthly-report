@@ -1,0 +1,1155 @@
+{
+  "client": "Akshara International School",
+  "covers": "The Lead numbers of 6 Campus Blocks, 37 Blog Ranking slides and 30 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-09 Monthly Report, 136 slides, 8 Campus Blocks",
+  "notes": [
+    "Slides that would have been named alike — blog_ranking_akshara_international_school_as_rao_nagar_review_as_rao_nagar — carry their slide number in the name as well, because the name is how the two halves of a run find each other's pictures.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: the Leads tables of this deck name 'Akshara International School', 'Akshara International School, Kismatpur', 'Akshara International School, suchitra', 'Akshara International School, A. S. Rao Nagar', 'Akshara International School, kukatpally', so 'Akshara International School' was taken as the Client. A deck whose Campuses are differently named schools needs a person: one field map carries one Client name, and the Master Report is looked up by it"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "LB NAGAR",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "akshara-lb-nagar",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 4,
+          "shape_id": 72,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "new_leads"
+          ],
+          "slide": 4,
+          "shape_id": 74,
+          "paragraph": 0,
+          "template": "Out of {total_leads} leads, all {new_leads} are new leads"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_akshara_international_school_lb_nagar_parent_rev_lb_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 117,
+          "paragraph": 0,
+          "template": "Video ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 120,
+          "arrow_shape_ids": [
+            118,
+            119
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_lb_nagar_curriculum_lb_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 11,
+          "shape_id": 125,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 128,
+          "arrow_shape_ids": [
+            126,
+            127
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_lb_nagar_infrastruc_lb_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 12,
+          "shape_id": 133,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 136,
+          "arrow_shape_ids": [
+            134,
+            135
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_lb_nagar_admission_lb_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 13,
+          "shape_id": 141,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 144,
+          "arrow_shape_ids": [
+            142,
+            143
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_lb_nagar_facilities_lb_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 14,
+          "shape_id": 149,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 152,
+          "arrow_shape_ids": [
+            150,
+            151
+          ]
+        },
+        {
+          "name": "blog_ranking_is_akshara_international_school_lb_nagar_worth_t_lb_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 15,
+          "shape_id": 157,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 160,
+          "arrow_shape_ids": [
+            158,
+            159
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_near_lb_nagar_lb_nagar",
+          "slide": 17,
+          "shape_id": 175,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 177
+        },
+        {
+          "name": "schools_hyderabad_lb_nagar",
+          "slide": 18,
+          "shape_id": 183,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 185
+        },
+        {
+          "name": "search_q_lb_nagar_lb_nagar",
+          "slide": 19,
+          "shape_id": 191,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 193
+        },
+        {
+          "name": "search_collection_international_schools_lb_nagar",
+          "slide": 20,
+          "shape_id": 199,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 201
+        }
+      ]
+    },
+    {
+      "campus": "Pocharam",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "akshara-pocharam",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 23,
+          "shape_id": 217,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 23,
+          "shape_id": 219,
+          "paragraph": 0,
+          "template": "Out of {total_leads} leads, {qualified_leads} is Qualified and {new_leads} are new leads"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_akshara_international_school_pocharam_reviews_pocharam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 29,
+          "shape_id": 262,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 265,
+          "arrow_shape_ids": [
+            263,
+            264
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_pocharam_fee_pocharam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 30,
+          "shape_id": 270,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 273,
+          "arrow_shape_ids": [
+            271,
+            272
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_pocharam_infrastruc_pocharam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 31,
+          "shape_id": 278,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 281,
+          "arrow_shape_ids": [
+            279,
+            280
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_pocharam_facilities_pocharam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 32,
+          "shape_id": 286,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 289,
+          "arrow_shape_ids": [
+            287,
+            288
+          ]
+        },
+        {
+          "name": "blog_ranking_is_akshara_international_school_pocharam_good_pocharam",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 33,
+          "shape_id": 294,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 297,
+          "arrow_shape_ids": [
+            295,
+            296
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_pocharam_pocharam",
+          "slide": 35,
+          "shape_id": 312,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 314
+        },
+        {
+          "name": "schools_hyderabad_pocharam",
+          "slide": 36,
+          "shape_id": 320,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 322
+        },
+        {
+          "name": "search_q_uppal_pocharam",
+          "slide": 37,
+          "shape_id": 328,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 330
+        },
+        {
+          "name": "search_collection_international_schools_pocharam",
+          "slide": 38,
+          "shape_id": 336,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 338
+        }
+      ]
+    },
+    {
+      "campus": "Karimnagar",
+      "search_location": "Karimnagar,Telangana,India",
+      "yellowslate_slug": "akshara-karimnagar",
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_akshara_international_school_karimnagar_reviews_karimnagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 45,
+          "shape_id": 386,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 389,
+          "arrow_shape_ids": [
+            387,
+            388
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_karimnagar_admissio_karimnagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 46,
+          "shape_id": 394,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 397,
+          "arrow_shape_ids": [
+            395,
+            396
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_karimnagar_fee_karimnagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 47,
+          "shape_id": 402,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 405,
+          "arrow_shape_ids": [
+            403,
+            404
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_karimnagar_infrastr_karimnagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 48,
+          "shape_id": 410,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 413,
+          "arrow_shape_ids": [
+            411,
+            412
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_karimnagar_karimnagar",
+          "slide": 50,
+          "shape_id": 428,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 430
+        },
+        {
+          "name": "schools_karimnagar_karimnagar",
+          "slide": 51,
+          "shape_id": 436,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 438
+        },
+        {
+          "name": "karimnagar_cbse_karimnagar",
+          "slide": 52,
+          "shape_id": 444,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 446
+        },
+        {
+          "name": "search_q_algunur_karimnagar",
+          "slide": 53,
+          "shape_id": 452,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 454
+        }
+      ]
+    },
+    {
+      "campus": "Kismatpur",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "akshara-kismatpur",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 56,
+          "shape_id": 470,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "new_leads"
+          ],
+          "slide": 56,
+          "shape_id": 472,
+          "paragraph": 1,
+          "template": "All {new_leads} are New leads"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_akshara_international_school_kismatpur_reviews_kismatpur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 62,
+          "shape_id": 515,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 518,
+          "arrow_shape_ids": [
+            516,
+            517
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_kismatpur_infrastru_kismatpur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 63,
+          "shape_id": 523,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 526,
+          "arrow_shape_ids": [
+            524,
+            525
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_kismatpur_fee_kismatpur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 64,
+          "shape_id": 531,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 534,
+          "arrow_shape_ids": [
+            532,
+            533
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_kismatpur_facilitie_kismatpur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 65,
+          "shape_id": 539,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 542,
+          "arrow_shape_ids": [
+            540,
+            541
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "schools_hyderabad_kismatpur",
+          "slide": 67,
+          "shape_id": 555,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 557
+        },
+        {
+          "name": "search_q_ganesh_nagar_2cganesh_nagar_quthbullapur_kismatpur",
+          "slide": 68,
+          "shape_id": 563,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 565
+        },
+        {
+          "name": "search_collection_international_schools_kismatpur",
+          "slide": 69,
+          "shape_id": 571,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 573
+        }
+      ]
+    },
+    {
+      "campus": "Nadergul",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "akshara-nadergul",
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_akshara_international_school_nadergul_reviews_nadergul",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 76,
+          "shape_id": 621,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 624,
+          "arrow_shape_ids": [
+            622,
+            623
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_nadergul_infrastruc_nadergul",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 77,
+          "shape_id": 629,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 632,
+          "arrow_shape_ids": [
+            630,
+            631
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_nadergul_fee_nadergul",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 78,
+          "shape_id": 637,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 640,
+          "arrow_shape_ids": [
+            638,
+            639
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_nadergul_admission_nadergul",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 79,
+          "shape_id": 645,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 648,
+          "arrow_shape_ids": [
+            646,
+            647
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_nadergul_hyderabad_nadergul",
+          "slide": 81,
+          "shape_id": 663,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 665
+        },
+        {
+          "name": "schools_hyderabad_nadergul",
+          "slide": 82,
+          "shape_id": 671,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 673
+        },
+        {
+          "name": "search_q_nadargul_nadergul",
+          "slide": 83,
+          "shape_id": 679,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 681
+        },
+        {
+          "name": "search_collection_international_schools_nadergul",
+          "slide": 84,
+          "shape_id": 687,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 689
+        }
+      ]
+    },
+    {
+      "campus": "Suchitra",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "akshara-suchitra",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 87,
+          "shape_id": 705,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "new_leads"
+          ],
+          "slide": 87,
+          "shape_id": 707,
+          "paragraph": 0,
+          "template": "All {new_leads} are new leads"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_akshara_international_school_suchitra_reviews_suchitra",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 93,
+          "shape_id": 750,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 753,
+          "arrow_shape_ids": [
+            751,
+            752
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_suchitra_fee_suchitra",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 94,
+          "shape_id": 758,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 761,
+          "arrow_shape_ids": [
+            759,
+            760
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_suchitra_facilities_suchitra",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 95,
+          "shape_id": 766,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 769,
+          "arrow_shape_ids": [
+            767,
+            768
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_suchitra_infrastruc_suchitra",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 96,
+          "shape_id": 774,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 777,
+          "arrow_shape_ids": [
+            775,
+            776
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "schools_hyderabad_suchitra",
+          "slide": 98,
+          "shape_id": 790,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 792
+        },
+        {
+          "name": "search_q_suchitra_road_suchitra",
+          "slide": 99,
+          "shape_id": 798,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 800
+        },
+        {
+          "name": "search_collection_international_schools_suchitra",
+          "slide": 100,
+          "shape_id": 806,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 808
+        }
+      ]
+    },
+    {
+      "campus": "AS Rao Nagar",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "akshara-as-rao-nagar",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 103,
+          "shape_id": 824,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "new_leads"
+          ],
+          "slide": 103,
+          "shape_id": 826,
+          "paragraph": 1,
+          "template": "All {new_leads} Leads are new Leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_akshara_international_school_as_rao_nagar_review_as_rao_nagar_s109",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 109,
+          "shape_id": 869,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 872,
+          "arrow_shape_ids": [
+            870,
+            871
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_as_rao_nagar_review_as_rao_nagar_s110",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 110,
+          "shape_id": 877,
+          "paragraph": 0,
+          "template": "Video ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 880,
+          "arrow_shape_ids": [
+            878,
+            879
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_as_rao_nagar_fee_as_rao_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 111,
+          "shape_id": 885,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 888,
+          "arrow_shape_ids": [
+            886,
+            887
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_as_rao_nagar_infras_as_rao_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 112,
+          "shape_id": 893,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 896,
+          "arrow_shape_ids": [
+            894,
+            895
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_as_rao_nagar_admiss_as_rao_nagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 113,
+          "shape_id": 901,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 904,
+          "arrow_shape_ids": [
+            902,
+            903
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_as_rao_nagar_as_rao_nagar",
+          "slide": 115,
+          "shape_id": 919,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 921
+        },
+        {
+          "name": "schools_hyderabad_as_rao_nagar",
+          "slide": 116,
+          "shape_id": 927,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 929
+        },
+        {
+          "name": "search_q_a_s_rao_nagar_as_rao_nagar",
+          "slide": 117,
+          "shape_id": 935,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 937
+        },
+        {
+          "name": "search_collection_international_schools_as_rao_nagar",
+          "slide": 118,
+          "shape_id": 943,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 945
+        }
+      ]
+    },
+    {
+      "campus": "Kukatpally",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "akshara-kukatpally",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 121,
+          "shape_id": 961,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "new_leads",
+            "qualified_leads"
+          ],
+          "slide": 121,
+          "shape_id": 963,
+          "paragraph": 0,
+          "template": "All the {new_leads} are new leads, out of which {qualified_leads} are qualified"
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_akshara_international_school_kukatpally_reviews_kukatpally",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 127,
+          "shape_id": 1006,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 1009,
+          "arrow_shape_ids": [
+            1007,
+            1008
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_kukatpally_fee_kukatpally",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 128,
+          "shape_id": 1014,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 1017,
+          "arrow_shape_ids": [
+            1015,
+            1016
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_kukatpally_admissio_kukatpally",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 129,
+          "shape_id": 1022,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 1025,
+          "arrow_shape_ids": [
+            1023,
+            1024
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_kukatpally_faciliti_kukatpally",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 130,
+          "shape_id": 1030,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 1033,
+          "arrow_shape_ids": [
+            1031,
+            1032
+          ]
+        },
+        {
+          "name": "blog_ranking_akshara_international_school_kukatpally_infrastr_kukatpally",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 131,
+          "shape_id": 1038,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 1041,
+          "arrow_shape_ids": [
+            1039,
+            1040
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_schools_in_kukatpally_hyderabad_kukatpally",
+          "slide": 133,
+          "shape_id": 1056,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 1058
+        },
+        {
+          "name": "schools_hyderabad_kukatpally",
+          "slide": 134,
+          "shape_id": 1064,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 1066
+        },
+        {
+          "name": "search_q_kukatpally_kukatpally",
+          "slide": 135,
+          "shape_id": 1072,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 1074
+        },
+        {
+          "name": "search_collection_international_schools_kukatpally",
+          "slide": 136,
+          "shape_id": 1080,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 1082
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "client": "Sunbeam School",
+  "covers": "The Lead numbers of 0 Campus Blocks, 4 Blog Ranking slides and 4 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 15 slides, 1 Campus Block",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found",
+    "To confirm: no Leads table anywhere in the deck, so the deck does not say what this Client is called"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": null,
+      "search_location": "Delhi,Delhi,India",
+      "yellowslate_slug": "sunbeam-school",
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_sunbeam_world_school_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 7,
+          "shape_id": 99,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 102,
+          "arrow_shape_ids": [
+            100,
+            101
+          ]
+        },
+        {
+          "name": "blog_ranking_sunbeam_world_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 8,
+          "shape_id": 107,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 110,
+          "arrow_shape_ids": [
+            108,
+            109
+          ]
+        },
+        {
+          "name": "blog_ranking_sunbeam_world_school_review",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 115,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 118,
+          "arrow_shape_ids": [
+            116,
+            117
+          ]
+        },
+        {
+          "name": "blog_ranking_best_online_schools_in_india",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 10,
+          "shape_id": 123,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 126,
+          "arrow_shape_ids": [
+            124,
+            125
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_online_schools_in_india",
+          "slide": 12,
+          "shape_id": 143,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 144
+        },
+        {
+          "name": "schools_online_schools",
+          "slide": 13,
+          "shape_id": 150,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 152
+        },
+        {
+          "name": "delhi_online_schools",
+          "slide": 14,
+          "shape_id": 158,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 160
+        },
+        {
+          "name": "search_board_cbse",
+          "slide": 15,
+          "shape_id": 166,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 168
+        }
+      ]
+    }
+  ]
+}

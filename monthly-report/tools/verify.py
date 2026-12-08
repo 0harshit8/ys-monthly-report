@@ -32,8 +32,26 @@ def check(deck_path, seed_path, field_map, export_path):
     for campus in field_map["campuses"]:
         for flag in _check_campus(deck_path, seed_path, export_path, client, campus):
             flags.append(f"{campus['campus']}: {flag}" if several else flag)
-    # Not a Campus's complaint: one file is one weight however many Campuses are in it.
-    return flags + _check_pdf(deck_path)
+    # Neither of these is a Campus's complaint: one field map covers every Campus in
+    # it, and one file is one weight however many Campuses are in it.
+    return _unreviewed(field_map) + flags + _check_pdf(deck_path)
+
+
+def _unreviewed(field_map):
+    """Whether anybody has checked this Client's field map against a produced deck.
+
+    The run trusts the map, so a confidently wrong one puts a wrong number in a real
+    Client's report every month and nothing downstream notices (ADR 0011). The one
+    guard is a person reading the first Monthly Report built from that map in full, and
+    this says so on every deck until they have written their name into it.
+    """
+    if field_map.get("reviewed"):
+        return []
+    return [
+        "no person has checked this Client's field map against a produced deck yet, so "
+        "this Monthly Report must be read in full before it is sent, and the field "
+        'map\'s "reviewed" filled in once it has been'
+    ]
 
 
 def _check_campus(deck_path, seed_path, export_path, client, campus):
@@ -163,6 +181,17 @@ def _check_rankings(deck_path, seed_path, rankings):
             flags.append(
                 f"the Ranking Screenshot for {name} is still the one from the seed"
             )
+        # A slide whose text stops at the keyword has nowhere for a label to go, so
+        # the run cannot write one and there is nothing to compare with last month.
+        # Six of the real Blog Ranking slides read that way; report-rules.md says a
+        # Blog Ranking slide carries a label, so this stands until one is added.
+        if "label" not in ranking["holds"]:
+            flags.append(
+                f"the Blog Ranking slide for {name} carries no Blog Ranking label in "
+                "brackets, so the run cannot write one: a person has to add it to the "
+                "deck"
+            )
+            continue
         label = now["values"].get("label")
         if label not in crops.LABELS:
             flags.append(

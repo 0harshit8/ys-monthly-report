@@ -1,7 +1,13 @@
 {
   "client": "Kairos International School",
-  "covers": "Lead numbers, the seven Blog Ranking slides and the three Placement slides. Total Visibility and the blog counts are not mapped yet.",
-  "read_from": "the Kairos International School Monthly Report, 21 slides",
+  "covers": "The Lead numbers of 1 Campus Block, 8 Blog Ranking slides and 3 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 20 slides, 1 Campus Block",
+  "notes": [
+    "Slides that would have been named alike — blog_ranking_kairos_international_school_reviews — carry their slide number in the name as well, because the name is how the two halves of a run find each other's pictures.",
+    "The Campus name 'Financial District' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+  ],
+  "reviewed": null,
   "campuses": [
     {
       "campus": "Financial District",
@@ -10,115 +16,192 @@
       "fields": [
         {
           "name": "total_leads",
-          "holds": ["total_leads"],
+          "holds": [
+            "total_leads"
+          ],
           "slide": 3,
           "shape_id": 67,
-          "table_cell": { "row": 1, "column": 2 },
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
           "label": "No:of Leads",
-          "label_cell": { "row": 0, "column": 2 }
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
         },
         {
-          "name": "qualified_and_new_leads",
-          "holds": ["qualified_leads", "new_leads"],
+          "name": "leads_sentence",
+          "holds": [
+            "qualified_leads"
+          ],
           "slide": 3,
           "shape_id": 69,
           "paragraph": 2,
-          "template": "We have {qualified_leads} Qualified Lead and {new_leads} New Leads"
+          "template": "We have {qualified_leads} Qualified Lead"
         }
       ],
       "blog_rankings": [
         {
-          "name": "blog_ranking_fee",
-          "holds": ["keyword", "label"],
+          "name": "blog_ranking_kairos_international_school_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 9,
+          "shape_id": 112,
+          "paragraph": 0,
+          "template": "Blog ranking for keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 115,
+          "arrow_shape_ids": [
+            113,
+            114
+          ]
+        },
+        {
+          "name": "blog_ranking_kairos_international_school_reviews_s10",
+          "holds": [
+            "keyword",
+            "label"
+          ],
           "slide": 10,
-          "shape_id": 118,
+          "shape_id": 120,
           "paragraph": 0,
           "template": "Blog ranking for keyword: {keyword} ( {label} )",
-          "screenshot_shape_id": 121,
-          "arrow_shape_ids": [119, 120]
+          "screenshot_shape_id": 123,
+          "arrow_shape_ids": [
+            121,
+            122
+          ]
         },
         {
-          "name": "blog_ranking_reviews",
-          "holds": ["keyword", "label"],
+          "name": "blog_ranking_kairos_international_school_admission",
+          "holds": [
+            "keyword",
+            "label"
+          ],
           "slide": 11,
-          "shape_id": 126,
+          "shape_id": 128,
           "paragraph": 0,
           "template": "Blog ranking for keyword: {keyword} ( {label} )",
-          "screenshot_shape_id": 129,
-          "arrow_shape_ids": [127, 128]
+          "screenshot_shape_id": 131,
+          "arrow_shape_ids": [
+            129,
+            130
+          ]
         },
         {
-          "name": "blog_ranking_admission",
-          "holds": ["keyword", "label"],
+          "name": "blog_ranking_kairos_international_school_infrastructure",
+          "holds": [
+            "keyword",
+            "label"
+          ],
           "slide": 12,
-          "shape_id": 134,
+          "shape_id": 136,
           "paragraph": 0,
           "template": "Blog ranking for keyword: {keyword} ( {label} )",
-          "screenshot_shape_id": 137,
-          "arrow_shape_ids": [135, 136]
+          "screenshot_shape_id": 139,
+          "arrow_shape_ids": [
+            137,
+            138
+          ]
         },
         {
-          "name": "blog_ranking_infrastructure",
-          "holds": ["keyword", "label"],
+          "name": "blog_ranking_kairos_international_school_curriculum",
+          "holds": [
+            "keyword",
+            "label"
+          ],
           "slide": 13,
-          "shape_id": 142,
+          "shape_id": 144,
           "paragraph": 0,
           "template": "Blog ranking for keyword: {keyword} ( {label} )",
-          "screenshot_shape_id": 145,
-          "arrow_shape_ids": [143, 144]
+          "screenshot_shape_id": 147,
+          "arrow_shape_ids": [
+            145,
+            146
+          ]
         },
         {
-          "name": "blog_ranking_curriculum",
-          "holds": ["keyword", "label"],
+          "name": "blog_ranking_is_kairos_international_school_hyderabad_good",
+          "holds": [
+            "keyword",
+            "label"
+          ],
           "slide": 14,
-          "shape_id": 150,
+          "shape_id": 152,
           "paragraph": 0,
           "template": "Blog ranking for keyword: {keyword} ( {label} )",
-          "screenshot_shape_id": 153,
-          "arrow_shape_ids": [151, 152]
+          "screenshot_shape_id": 155,
+          "arrow_shape_ids": [
+            153,
+            154
+          ]
         },
         {
-          "name": "blog_ranking_hyderabad_good",
-          "holds": ["keyword", "label"],
+          "name": "blog_ranking_is_kairos_international_school_worth_the_fee",
+          "holds": [
+            "keyword",
+            "label"
+          ],
           "slide": 15,
-          "shape_id": 158,
+          "shape_id": 160,
           "paragraph": 0,
           "template": "Blog ranking for keyword: {keyword} ( {label} )",
-          "screenshot_shape_id": 161,
-          "arrow_shape_ids": [159, 160]
+          "screenshot_shape_id": 163,
+          "arrow_shape_ids": [
+            161,
+            162
+          ]
         },
         {
-          "name": "blog_ranking_worth_the_fee",
-          "holds": ["keyword", "label"],
+          "name": "blog_ranking_kairos_international_school_reviews_s16",
+          "holds": [
+            "keyword",
+            "label"
+          ],
           "slide": 16,
-          "shape_id": 166,
+          "shape_id": 168,
           "paragraph": 0,
-          "template": "Blog ranking for keyword: {keyword} ( {label} )",
-          "screenshot_shape_id": 169,
-          "arrow_shape_ids": [167, 168]
+          "template": "videos Ranking on top : {keyword} ( {label} )",
+          "screenshot_shape_id": 171,
+          "arrow_shape_ids": [
+            169,
+            170
+          ]
         }
       ],
       "placements": [
         {
-          "name": "blog_placement",
+          "name": "blog_best_schools_in_financial_district_hyderabad",
+          "slide": 18,
+          "shape_id": 186,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 188
+        },
+        {
+          "name": "schools_hyderabad",
           "slide": 19,
-          "shape_id": 192,
-          "link_cell": { "row": 0, "column": 2 },
-          "screenshot_shape_id": 194
+          "shape_id": 194,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 195
         },
         {
-          "name": "search_placement_hyderabad",
+          "name": "search_q_financial_district",
           "slide": 20,
-          "shape_id": 200,
-          "link_cell": { "row": 0, "column": 2 },
-          "screenshot_shape_id": 201
-        },
-        {
-          "name": "search_placement_financial_district",
-          "slide": 21,
-          "shape_id": 207,
-          "link_cell": { "row": 0, "column": 2 },
-          "screenshot_shape_id": 208
+          "shape_id": 201,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 202
         }
       ]
     }

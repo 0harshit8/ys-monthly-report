@@ -1,0 +1,365 @@
+{
+  "client": "Global Edge School",
+  "covers": "The Lead numbers of 3 Campus Blocks, 4 Blog Ranking slides and 16 Placement slides. Total Visibility and the blog counts are not mapped: the run replaces Lead figures only, and only the ones this deck prints — most decks print fewer than all three.",
+  "read_from": "the 2026-10 Monthly Report, 47 slides, 4 Campus Blocks",
+  "notes": [
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "To confirm: the Leads tables of this deck name 'Global Edge School Kokapet', 'Global Edge School KPHB, Kukatpally', 'Global Edge School Madhapur', so 'Global Edge School' was taken as the Client. A deck whose Campuses are differently named schools needs a person: one field map carries one Client name, and the Master Report is looked up by it"
+  ],
+  "reviewed": null,
+  "campuses": [
+    {
+      "campus": "Kokapet",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "global-edge-school-kokapet",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 4,
+          "shape_id": 72,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 4,
+          "shape_id": 74,
+          "paragraph": 1,
+          "template": "Out of {total_leads} Lead, we have {qualified_leads} qualified Lead and {new_leads} new leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_schools_in_kokapet_kokapet",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 8,
+          "shape_id": 106,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 109,
+          "arrow_shape_ids": [
+            107,
+            108
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_kokapet_hyderabad_kokapet",
+          "slide": 10,
+          "shape_id": 125,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 127
+        },
+        {
+          "name": "schools_hyderabad_kokapet",
+          "slide": 11,
+          "shape_id": 133,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 135
+        },
+        {
+          "name": "search_q_kokapet_kokapet",
+          "slide": 12,
+          "shape_id": 141,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 143
+        },
+        {
+          "name": "search_board_cbse_kokapet",
+          "slide": 13,
+          "shape_id": 149,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 151
+        }
+      ]
+    },
+    {
+      "campus": "KPHB, Kukatpally",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "global-edge-school-kphb-kukatpally",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 16,
+          "shape_id": 167,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 16,
+          "shape_id": 169,
+          "paragraph": 1,
+          "template": "Out of the {total_leads} leads, we have {qualified_leads} Qualified Leads and {new_leads} New leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_schools_in_kukatpally_kphb_kukatpally",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 20,
+          "shape_id": 201,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 204,
+          "arrow_shape_ids": [
+            202,
+            203
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_schools_in_kukatpally_hyderabad_kphb_kukatpally",
+          "slide": 22,
+          "shape_id": 220,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 222
+        },
+        {
+          "name": "schools_hyderabad_kphb_kukatpally",
+          "slide": 23,
+          "shape_id": 228,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 230
+        },
+        {
+          "name": "search_board_cbse_kphb_kukatpally",
+          "slide": 24,
+          "shape_id": 236,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 238
+        },
+        {
+          "name": "search_q_kukatpally_housing_board_colony_kphb_kukatpally",
+          "slide": 25,
+          "shape_id": 244,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 246
+        }
+      ]
+    },
+    {
+      "campus": "Vasanthnagar",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "global-edge-school-vasanthnagar",
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_schools_in_kukatpally_vasanthnagar",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 30,
+          "shape_id": 283,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword : {keyword} ( {label} )",
+          "screenshot_shape_id": 286,
+          "arrow_shape_ids": [
+            284,
+            285
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_schools_in_kukatpally_hyderabad_vasanthnagar",
+          "slide": 32,
+          "shape_id": 302,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 304
+        },
+        {
+          "name": "schools_hyderabad_vasanthnagar",
+          "slide": 33,
+          "shape_id": 310,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 312
+        },
+        {
+          "name": "search_board_cbse_vasanthnagar",
+          "slide": 34,
+          "shape_id": 318,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 320
+        },
+        {
+          "name": "search_q_satyanarayana_swamy_colony_kukatpally_vasanthnagar",
+          "slide": 35,
+          "shape_id": 326,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 328
+        }
+      ]
+    },
+    {
+      "campus": "Madhapur",
+      "search_location": "Hyderabad,Telangana,India",
+      "yellowslate_slug": "global-edge-school-madhapur",
+      "fields": [
+        {
+          "name": "total_leads",
+          "holds": [
+            "total_leads"
+          ],
+          "slide": 38,
+          "shape_id": 344,
+          "table_cell": {
+            "row": 1,
+            "column": 2
+          },
+          "label": "No:of Leads",
+          "label_cell": {
+            "row": 0,
+            "column": 2
+          }
+        },
+        {
+          "name": "leads_sentence",
+          "holds": [
+            "total_leads",
+            "qualified_leads",
+            "new_leads"
+          ],
+          "slide": 38,
+          "shape_id": 346,
+          "paragraph": 1,
+          "template": "Out of {total_leads} leads, we have {qualified_leads} qualified leads and {new_leads} new leads."
+        }
+      ],
+      "blog_rankings": [
+        {
+          "name": "blog_ranking_best_schools_in_madhapur_madhapur",
+          "holds": [
+            "keyword",
+            "label"
+          ],
+          "slide": 42,
+          "shape_id": 377,
+          "paragraph": 0,
+          "template": "Blog Ranking for brand keyword: {keyword} ( {label} )",
+          "screenshot_shape_id": 380,
+          "arrow_shape_ids": [
+            378,
+            379
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "name": "blog_best_schools_in_madhapur_madhapur",
+          "slide": 44,
+          "shape_id": 396,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 398
+        },
+        {
+          "name": "schools_hyderabad_madhapur",
+          "slide": 45,
+          "shape_id": 404,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 406
+        },
+        {
+          "name": "search_board_cbse_madhapur",
+          "slide": 46,
+          "shape_id": 412,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 414
+        },
+        {
+          "name": "search_q_madhapur_madhapur",
+          "slide": 47,
+          "shape_id": 420,
+          "link_cell": {
+            "row": 0,
+            "column": 2
+          },
+          "screenshot_shape_id": 422
+        }
+      ]
+    }
+  ]
+}
