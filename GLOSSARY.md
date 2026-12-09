@@ -81,10 +81,17 @@ _Avoid_: keyword tracker, rank sheet, master keyword list
 
 **Blog Ranking**:
 How a Yellow Slate blog article appears in Google's results for a keyword, written in the
-Monthly Report as a label beside the keyword, not as a number: `( AI Overview )` when
-Yellow Slate is cited in Google's AI Overview, or `( After School's Website )` when the
-blog is the organic result below the school's own site. The only part of the report that
-comes from Google rather than from the Master Report or Yellow Slate's own site.
+Monthly Report as a label beside the keyword, not as a number. One of three places, best
+first: `( AI Overview )` when Yellow Slate is cited in Google's AI Overview,
+`( Top )` when the mention sits above the school's own site — as the first organic result,
+or as a block high on the page such as a video carousel — and
+`( After School's Website )` when the blog is the organic result below the school's own
+site. The only part of the report that comes from Google rather than from the Master
+Report or Yellow Slate's own site.
+
+`Top` is a place, like the other two, which is why it is a label and not a number. The
+ban below is on the position itself: `Top` says the mention was above the school's own
+site, `Top 1` claims to know it was first, and the report never claims that.
 _Avoid_: SERP position, search rank, "Top 1", any position number
 
 **crops file**:

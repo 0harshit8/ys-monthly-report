@@ -31,7 +31,7 @@ These are the limits, written before any tool is wired. They are not suggestions
 | Path | What it holds |
 |---|---|
 | `../GLOSSARY.md` | The vocabulary. Use these words, not synonyms. |
-| `../docs/adr/` | The twenty decisions behind this job. |
+| `../docs/adr/` | The twenty-two decisions behind this job. |
 | `seeds/` | The real Monthly Reports a run starts from, one folder per month. Not in git; see its README. |
 | `context/report-rules.md` | What must be true of a finished Monthly Report. |
 | `context/field-maps/` | One file per Client, 45 of them: 42 field maps, and 3 saying the deck needs a person. Drafted once by `tools/draft_field_map.py` and settled by the `field-map` agent; see the README beside them. |

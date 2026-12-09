@@ -16,13 +16,49 @@ survive that; pixels do not.
 import copy
 import io
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image
 
 FRAME = 0.02
-LABELS = ("AI Overview", "After School's Website")
+# In order, best first: `verify._slipped` compares by position in this tuple.
+LABELS = ("AI Overview", "Top", "After School's Website")
+
+
+def canonical(label):
+    """Which of `LABELS` this label means, or None if it means none of them.
+
+    A label on a delivered slide was typed by a person, so the same place is written
+    many ways: Word turns ' into the curly U+2019, "AI Overview" picks up a lowercase
+    o, and the possessive in "After School's Website" goes missing. 37 of the 310
+    Blog Ranking labels in the real decks differ from an allowed one only like that.
+
+    None of it changes where the blog was, and two things went wrong because the
+    comparison was exact (ADR 0022). A Monthly Report flagged every month over
+    punctuation is one whose flags get skipped, and the flag beside them is the one
+    saying nobody has reviewed that Client's field map (ADR 0011). Worse, `_slipped`
+    compares nothing when either month's label is unrecognised, so those slides
+    quietly had no month-on-month check at all.
+
+    A difference that changes the meaning is still a difference: 'AI' alone does not
+    say where the blog was, 'AI Overview & Top' names two places where the brief says
+    to write the better one, and a position never becomes a place.
+    """
+    if not isinstance(label, str):
+        return None
+    wanted = _flattened(label)
+    for official in LABELS:
+        if _flattened(official) == wanted:
+            return official
+    return None
+
+
+def _flattened(label):
+    """One label with the differences that are only typing taken out."""
+    plain = label.lower().replace("’", "'").replace("'s ", " ")
+    return re.sub(r"\s+", " ", plain).strip()
 BLANK = {
     "found": None,
     "label": None,

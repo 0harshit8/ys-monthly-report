@@ -25,18 +25,27 @@ fetched: the Client, the Reported Keyword, and the path to the saved PNG. Each e
 ## What Yellow Slate looks like on the page
 
 Yellow Slate is a content agency. Its blog is at `yellowslate.com`. It appears in one of
-two ways, and which one decides the label:
+three places, and which one decides the label. They are in order, best first, and when
+more than one is true the label is the best one (ADR 0021):
 
 **`AI Overview`** — Yellow Slate is cited in Google's AI Overview: a "Yellow Slate"
 citation chip inside the overview's text, or a "Yellow Slate" card in the right-hand
-sources panel. If both this and the organic result are on the page, the label is still
-`AI Overview`.
+sources panel. If this and anything below are both on the page, the label is still
+`AI Overview`. Never write `AI Overview & Top`: write `AI Overview`.
+
+**`Top`** — Yellow Slate is above the school's own website. Either it is the first
+organic result, or it is in a block sitting high on the page, such as a video carousel,
+with the school's own site below it.
 
 **`After School's Website`** — the `yellowslate.com` result is in the ordinary blue-link
 results, below the school's own website. The label is literal: the school's own site is
 the result above it.
 
-Those two strings are the only labels. Never write a position, a number, or "Top".
+Those three strings are the only labels. `Top` says the mention was above the school's
+own site; it never says how high. Never write a position or a number: not `Top 1`, not
+`Top 2`, not `4`. If you cannot tell `Top` from `After School's Website` because you
+cannot find the school's own site in the picture, say so in your report rather than
+picking one.
 
 ## What to decide for each screenshot
 
@@ -44,7 +53,7 @@ Those two strings are the only labels. Never write a position, a number, or "Top
 A `false` flags that keyword for a person; leave the rest of the entry alone and say so
 in your report. Never guess a crop to avoid a flag.
 
-**`label`** — `AI Overview` or `After School's Website`.
+**`label`** — `AI Overview`, `Top` or `After School's Website`.
 
 **`crop`** — the box to cut. It starts at the page's **top-left corner**: `left` and
 `top` are both `0.0`, so Google's logo and its search box are in frame. Every hand-made

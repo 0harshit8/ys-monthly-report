@@ -193,7 +193,9 @@ def _check_rankings(deck_path, seed_path, rankings):
             )
             continue
         label = now["values"].get("label")
-        if label not in crops.LABELS:
+        # Spelt as a person spelt it, not as the vocabulary spells it: the deck's own
+        # word is what a reviewer sees, so a flag has to quote it back (ADR 0022).
+        if crops.canonical(label) is None:
             flags.append(
                 f"the Blog Ranking for {name} reads {label!r}, which is not "
                 f"{' or '.join(repr(one) for one in crops.LABELS)}"
@@ -212,11 +214,17 @@ def _slipped(before, now):
     """Whether a Blog Ranking label is worse than the one last month's deck carried.
 
     `crops.LABELS` is in order, best first: being cited in Google's AI Overview beats
-    being the organic result below the school's own website. A seed label that is
-    neither says nothing about last month and is not compared, which happens for real:
-    the Kairos seed reads '(Top)' on one slide and 'After school website' on two.
+    being above the school's own website, which beats being the organic result below
+    it.
+
+    Both months go through `crops.canonical` first, because a label is typed by hand
+    and last month's spelling is not this month's. Until ADR 0022 a seed reading
+    'After school website' matched nothing, so the comparison was skipped and a Client
+    who had slipped was told nothing — silently, on 37 of the 310 real slides. A label
+    that means none of the three still says nothing about last month.
     """
-    if before not in crops.LABELS or now not in crops.LABELS:
+    before, now = crops.canonical(before), crops.canonical(now)
+    if before is None or now is None:
         return False
     return crops.LABELS.index(now) > crops.LABELS.index(before)
 

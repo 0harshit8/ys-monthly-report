@@ -277,9 +277,13 @@ def test_a_blog_ranking_slide_with_a_second_picture_is_flagged(tmp_path):
     assert any("2 pictures" in flag and "exactly one" in flag for flag in flags)
 
 
-@pytest.mark.parametrize("label", ["Top 1", "Top", "4", "#3"])
+@pytest.mark.parametrize("label", ["Top 1", "Top 2", "4", "#3"])
 def test_a_blog_ranking_written_as_a_position_is_flagged(tmp_path, label):
-    """No delivered slide carries a position. The deck says where, not how high."""
+    """No delivered slide carries a position. The deck says where, not how high.
+
+    `Top` itself used to be in this list. It says where (above the school's own site),
+    so ADR 0021 made it the middle of the three places and left the rule alone.
+    """
     deck_path = craft_ranking_deck(tmp_path)
     relabel_ranking(deck_path, rankings_in()[0], label)
 
@@ -289,13 +293,20 @@ def test_a_blog_ranking_written_as_a_position_is_flagged(tmp_path, label):
 
 
 def test_a_blog_ranking_worse_than_last_months_is_flagged(tmp_path):
-    """The seed has four slides reading "AI Overview". Being below the school's own
-    website is worse than being cited in Google's AI Overview, and that is news."""
+    """The seed has four slides reading "AI Overview" and one reading "Top". Being
+    below the school's own website is worse than either, and that is news.
+
+    Five, not four: the fifth is the seed's "(Top)" slide. Until ADR 0021 made Top a
+    place the run knew, that slide's label was not in `crops.LABELS` and so was never
+    compared, and a Client who fell from above the school's own site to below it was
+    told nothing. The remaining two seed slides read "After school website" with a
+    lowercase w, which the comparison still does not forgive.
+    """
     deck_path = craft_ranking_deck(tmp_path, label="After School's Website")
 
     flags = [flag for flag in ranking_flags(deck_path, tmp_path) if "slipped" in flag]
 
-    assert len(flags) == 4
+    assert len(flags) == 5
     assert "the Blog Ranking for blog_ranking_fee has slipped from" in flags[0]
     assert "'AI Overview' to" in flags[0]
     assert "After School's Website" in flags[0]
@@ -308,17 +319,21 @@ def test_a_blog_ranking_as_good_as_last_months_is_not_flagged(tmp_path):
     assert [flag for flag in ranking_flags(deck_path, tmp_path) if "slipped" in flag] == []
 
 
-def test_the_seeds_own_labels_do_not_pass_the_check(tmp_path):
+def test_the_seeds_own_labels_now_pass_the_check(tmp_path):
     """The Kairos seed says "(Top)" on one slide and "After school website" on two.
 
-    The run rewrites all of them, so this is what a deck looks like when it did not.
+    All three were flagged until recently: 'Top' for being read as a position, which
+    ADR 0021 made the middle of the three places, and the lowercase pair for being
+    unrecognised, which ADR 0022 now compares by meaning. The run rewrites a label
+    only where it has a usable crop, so this is what a deck looks like when it did
+    not: flagged for its pictures, and no longer for its own vocabulary.
     """
     deck_path = craft_deck(tmp_path, {"total_leads": "72", "qualified_leads": "55",
                                       "new_leads": "17"}, name="seedlabels.pptx")
 
     flags = ranking_flags(deck_path, tmp_path)
 
-    assert any("'Top'" in flag for flag in flags)
+    assert not any("which is not" in flag for flag in flags)
     assert sum("still the one from the seed" in flag for flag in flags) == 7
 
 
@@ -414,3 +429,116 @@ def test_a_ranking_slide_with_no_label_in_brackets_says_so(tmp_path):
     assert any("carries no Blog Ranking label in brackets" in flag for flag in flags)
     assert not any("which is not" in flag for flag in flags)
 
+
+
+# Top, the third place a Blog Ranking can be ----------------------------------------
+#
+# ADR 0021. 43 of the real Blog Ranking slides read 'Top', which is Yellow Slate above
+# the school's own website: better than being the result below it, worse than being
+# cited in the AI Overview. `crops.LABELS` carries that order and `_slipped` reads it.
+
+
+def test_a_blog_ranking_of_top_is_allowed(tmp_path):
+    deck_path = craft_ranking_deck(tmp_path, label="Top")
+
+    flags = ranking_flags(deck_path, tmp_path)
+
+    assert not any("which is not" in flag for flag in flags)
+
+
+def test_slipping_from_the_ai_overview_to_top_is_flagged(tmp_path):
+    """The seed's four slides read 'AI Overview', which beats being merely above the
+    school's own site, so dropping to 'Top' is news."""
+    deck_path = craft_ranking_deck(tmp_path, label="Top")
+
+    flags = [flag for flag in ranking_flags(deck_path, tmp_path) if "slipped" in flag]
+
+    assert len(flags) == 4
+    assert "'AI Overview' to 'Top'" in flags[0]
+
+
+def test_top_is_counted_better_than_being_below_the_schools_own_site(tmp_path):
+    """Both directions, so the order cannot be read backwards: a deck that fell to
+    'After School's Website' is flagged against a 'Top' seed, and one that climbed to
+    'Top' against the same seed is not."""
+    seed = craft_ranking_deck(tmp_path, label="Top", name="topseed.pptx")
+    fell = craft_ranking_deck(tmp_path, label="After School's Website", name="fell.pptx")
+    climbed = craft_ranking_deck(tmp_path, label="AI Overview", name="climbed.pptx")
+
+    field_map = read_field_map()
+    export_path = export(tmp_path)
+    worse = verify.check(fell, seed, field_map, export_path)
+    better = verify.check(climbed, seed, field_map, export_path)
+
+    assert [flag for flag in worse if "slipped" in flag]
+    assert [flag for flag in better if "slipped" in flag] == []
+
+
+# How a label is spelt, versus what it says ----------------------------------------
+#
+# ADR 0022. A label on a delivered slide was typed by a person. 37 of the 310 real
+# Blog Ranking labels differ from an allowed one only in capitals, apostrophe shape or
+# a dropped possessive. The comparison forgives those and nothing else.
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "AI overview",            # lowercase o
+        "Ai Overview",            # lowercase i
+        "After School Website",   # the possessive dropped
+        "After school website",   # and lowercase too
+        "After School\u2019s Website",  # the curly apostrophe Word inserts
+        "After school\u2019s website",
+        "  AI   Overview  ",      # stray whitespace
+    ],
+)
+def test_a_label_spelt_differently_is_still_the_same_place(tmp_path, label):
+    deck_path = craft_ranking_deck(tmp_path)
+    relabel_ranking(deck_path, rankings_in()[0], label)
+
+    flags = ranking_flags(deck_path, tmp_path)
+
+    assert not any("which is not" in flag for flag in flags)
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "AI",                     # does not say where the blog was
+        "AI Overview & Top",      # two places; the brief says write the better one
+        "On Top",                 # not a wording the vocabulary has
+        "Top 1",                  # a position, not a place
+    ],
+)
+def test_a_label_that_means_something_else_is_still_flagged(tmp_path, label):
+    """The point of forgiving punctuation is that a real difference still shows."""
+    deck_path = craft_ranking_deck(tmp_path)
+    relabel_ranking(deck_path, rankings_in()[0], label)
+
+    flags = ranking_flags(deck_path, tmp_path)
+
+    assert any(repr(label) in flag and "which is not" in flag for flag in flags)
+
+
+def test_a_slip_is_seen_even_when_last_month_was_spelt_differently(tmp_path):
+    """The reason this matters more than the flag count.
+
+    `_slipped` compared nothing when either month's label was unrecognised, so a seed
+    reading 'After school website' lost its month-on-month check in silence. Here last
+    month was above the school's own site, spelt oddly, and this month is below it.
+    """
+    ranking = rankings_in()[0]
+    seed = craft_ranking_deck(tmp_path, name="oddseed.pptx")
+    now = craft_ranking_deck(tmp_path, name="now.pptx")
+    # Written straight into the deck, because `crops.check` is still strict: the
+    # cropping agent must write the vocabulary's spelling, and only a hand-made slide
+    # carries anything else. That asymmetry is the decision, not an oversight.
+    relabel_ranking(seed, ranking, "tOp")
+    relabel_ranking(now, ranking, "After school website")
+
+    flags = verify.check(now, seed, read_field_map(), export(tmp_path))
+
+    slips = [flag for flag in flags if "slipped" in flag and ranking["name"] in flag]
+    assert slips, "a slip from Top to below the school's own site was missed"
+    assert "'tOp' to 'After school website'" in slips[0]

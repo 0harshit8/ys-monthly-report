@@ -34,7 +34,9 @@ Written for whoever or whatever checks a deck. Every rule here is checkable.
 - Each Blog Ranking slide carries exactly two left-pointing arrows over its screenshot:
   one at the search box, one at the Yellow Slate mention.
 - The Blog Ranking text beside it reads `Blog ranking for keyword: <keyword>` and then a
-  label in brackets, `AI Overview` or `After School's Website`. Never a position.
+  label in brackets, `AI Overview`, `Top` or `After School's Website` (ADR 0021).
+  Never a position: `Top` says the mention was above the school's own site, never
+  how high.
 - A Placement Screenshot is cropped to the part of the Yellow Slate page that shows the
   Campus, located by its slug in the page.
 - A finished Monthly Report has the PDF a person sends beside it, `<client-slug>.pdf`
