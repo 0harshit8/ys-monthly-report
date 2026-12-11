@@ -8,6 +8,11 @@ __pycache__/
 monthly-report/seeds/*
 !monthly-report/seeds/README.md
 
+# The CRM exports a run reads this month's numbers out of, one folder per month
+# (ADR 0005). Real schools' Lead figures: an input a person puts on disk, like the
+# seeds above, and never source.
+monthly-report/master-reports/
+
 # Produced Monthly Reports. The month's output folder says which Clients are finished,
 # but the decks themselves are not source and some run to tens of megabytes.
 monthly-report/output/

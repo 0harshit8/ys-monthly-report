@@ -245,6 +245,11 @@ def saved_page(number):
     return SAVED_PAGES / f"schools-hyderabad-page-{number}.html"
 
 
+def saved_article():
+    """The real blog article Tatva Global School has a Placement on."""
+    return SAVED_PAGES / "blog-best-schools-in-bachupally.html"
+
+
 def read_field_map():
     return json.loads(FIELD_MAP.read_text(encoding="utf-8"))
 
@@ -318,6 +323,25 @@ def layout_of(deck_path):
     return (presentation.slide_width, presentation.slide_height, slides)
 
 
+def boxes_of(deck_path):
+    """Where every picture in a deck sits, and the size of the image behind it."""
+    from pptx import Presentation
+
+    found = {}
+    for slide in Presentation(deck_path).slides:
+        for shape in slide.shapes:
+            if not hasattr(shape, "image"):
+                continue
+            found[shape.shape_id] = {
+                "left": shape.left,
+                "top": shape.top,
+                "width": shape.width,
+                "height": shape.height,
+                "image": shape.image.size,
+            }
+    return found
+
+
 def slide_count(deck_path):
     """How many slides a deck has."""
     from pptx import Presentation
@@ -375,7 +399,7 @@ def write_crops(
     slug=SLUG,
     month=MONTH,
     label="AI Overview",
-    box=(0.0, 0.0, 1.0, 0.45),
+    box=(0.0, 1.0, 0.0, 0.08, 0.20, 0.45),
     arrows=(0.08, 0.85),
     only=None,
     found=True,
@@ -384,7 +408,7 @@ def write_crops(
     seed_deck=SEED_DECK,
 ):
     """A crops file filled in the way the crop agent fills one in."""
-    left, top, right, bottom = box
+    left, right, head_top, head_bottom, body_top, body_bottom = box
     search_box, mention = arrows
     entries = []
     for ranking, seeded in zip(
@@ -403,9 +427,9 @@ def write_crops(
                 "label": label,
                 "crop": {
                     "left": left,
-                    "top": top,
                     "right": right,
-                    "bottom": bottom,
+                    "head": {"top": head_top, "bottom": head_bottom},
+                    "body": {"top": body_top, "bottom": body_bottom},
                 },
                 "arrows": {"search_box": search_box, "mention": mention},
             }
@@ -475,9 +499,11 @@ def craft_ranking_deck(tmp_path, label="AI Overview", skip=(), name="rankings.pp
             keyword="a keyword",
             label=label,
             left=0.0,
-            top=0.0,
             right=1.0,
-            bottom=0.45,
+            head_top=0.0,
+            head_bottom=0.08,
+            body_top=0.20,
+            body_bottom=0.45,
             search_box_arrow=0.08,
             mention_arrow=0.85,
         )
@@ -551,8 +577,8 @@ def recorded_take(page=1, position=4, missing=()):
 
     asked = []
 
-    def take(url, slug, out_path):
-        asked.append((url, slug))
+    def take(url, slug, out_path, city=None):
+        asked.append((url, slug, city))
         if out_path.stem in missing:
             return None
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -682,3 +708,36 @@ def values_in(deck_path, field_map, campus, field_name):
         one for one in campus_in(field_map, campus)["fields"] if one["name"] == field_name
     )
     return deck_tools.read_values(deck_path, field)
+
+
+def month_cells_in(deck_path):
+    """What every Leads table in a deck has under its `Month` heading, in order."""
+    from pptx import Presentation
+
+    found = []
+    for slide in Presentation(deck_path).slides:
+        for shape in slide.shapes:
+            if not shape.has_table:
+                continue
+            table = shape.table
+            headings = [cell.text.strip().lower() for cell in table.rows[0].cells]
+            if "month" not in headings or len(table.rows) < 2:
+                continue
+            found.append(table.rows[1].cells[headings.index("month")].text.strip())
+    return found
+
+
+def leads_table_in(deck_path):
+    """The first table in a deck that carries a `No:of Leads` heading, as text."""
+    from pptx import Presentation
+
+    for slide in Presentation(deck_path).slides:
+        for shape in slide.shapes:
+            if not shape.has_table:
+                continue
+            rows = [
+                [cell.text.strip() for cell in row.cells] for row in shape.table.rows
+            ]
+            if any("no:of leads" == cell.lower() for cell in rows[0]):
+                return rows
+    return None

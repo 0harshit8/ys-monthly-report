@@ -27,6 +27,15 @@ class DecodoProblem(Exception):
     """Decodo did not return a screenshot for this keyword."""
 
 
+class DecodoMissing(DecodoProblem):
+    """There is no Decodo CLI on this machine to ask.
+
+    Its own kind because it is the one failure here that trying again cannot mend: a
+    run that retried it would pause once per keyword for a machine that was never set
+    up.
+    """
+
+
 def screenshot(keyword, geo, folder):
     """The Google results page for one keyword, saved under `folder`. Returns its path.
 
@@ -36,7 +45,7 @@ def screenshot(keyword, geo, folder):
     """
     decodo = shutil.which("decodo")
     if decodo is None:
-        raise DecodoProblem(
+        raise DecodoMissing(
             "the decodo CLI is not on PATH, so no Ranking Screenshot can be fetched"
         )
 

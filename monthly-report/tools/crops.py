@@ -62,17 +62,25 @@ def _flattened(label):
 BLANK = {
     "found": None,
     "label": None,
-    "crop": {"left": None, "top": None, "right": None, "bottom": None},
+    "crop": {
+        "left": None,
+        "right": None,
+        "head": {"top": None, "bottom": None},
+        "body": {"top": None, "bottom": None},
+    },
     "arrows": {"search_box": None, "mention": None},
 }
 # What a crop should be is the crop-ranking-screenshots agent's brief, in one place.
 # This says only what this file's own shape is, for whoever opens it without that brief.
 HOW_TO_FILL_IT_IN = (
     "The crop-ranking-screenshots agent fills this in; its brief says how to decide. "
-    "Every number here is a fraction of that entry's image, 0.0 to 1.0, never a pixel, "
-    "and the two arrow heights are fractions of the CROPPED picture. Set found to false "
-    "and leave the rest alone when Yellow Slate is not in the picture: that keyword is "
-    "flagged for a person instead of cropped. The label is "
+    "Every number here is a fraction of that entry's image, 0.0 to 1.0, never a pixel. "
+    "A crop is two bands of the page joined one above the other, both cut at the same "
+    "left and right: 'head' is the strip at the very top holding Google's logo and the "
+    "search box, and 'body' is the band around the Yellow Slate mention. The two arrow "
+    "heights are fractions of the JOINED picture. Set found to false and leave the rest "
+    "alone when Yellow Slate is not in the picture: that keyword is flagged for a "
+    "person instead of cropped. The label is "
     f"{' or '.join(repr(label) for label in LABELS)} and nothing else."
 )
 
@@ -83,21 +91,35 @@ class CropsProblem(Exception):
 
 @dataclass(frozen=True)
 class Crop:
-    """One decided crop. Fractions of the screenshot, 0.0 to 1.0."""
+    """One decided crop. Fractions of the screenshot, 0.0 to 1.0.
+
+    Two bands of the page, joined one above the other at the same left and right: the
+    `head` strip that holds Google's logo and the search box, and the `body` band
+    around the Yellow Slate mention. A single rectangle from the top of the page down
+    to the mention is what this used to be, and on a page whose AI Overview runs for
+    three thousand pixels it produced a picture eleven times taller than the slide's
+    box, squeezed flat and unreadable (ADR 0024).
+    """
 
     image: Path
     keyword: str
     label: str
     left: float
-    top: float
     right: float
-    bottom: float
+    head_top: float
+    head_bottom: float
+    body_top: float
+    body_bottom: float
     search_box_arrow: float
     mention_arrow: float
 
     @property
     def arrows(self):
         return (self.search_box_arrow, self.mention_arrow)
+
+    @property
+    def bands(self):
+        return ((self.head_top, self.head_bottom), (self.body_top, self.body_bottom))
 
 
 def write_blanks(path, month, waiting):
@@ -165,11 +187,15 @@ def read(path):
 
 def _unfilled(entry):
     """Whether nobody has decided this one yet."""
+    box = entry.get("crop") or BLANK["crop"]
     return any(
         value is None
         for value in (
             entry.get("label"),
-            *(entry.get("crop") or BLANK["crop"]).values(),
+            box.get("left"),
+            box.get("right"),
+            *(box.get("head") or BLANK["crop"]["head"]).values(),
+            *(box.get("body") or BLANK["crop"]["body"]).values(),
             *(entry.get("arrows") or BLANK["arrows"]).values(),
         )
     )
@@ -177,14 +203,17 @@ def _unfilled(entry):
 
 def _one(entry):
     box, arrows = entry["crop"], entry["arrows"]
+    head, body = box["head"], box["body"]
     return Crop(
         image=Path(entry["image"]),
         keyword=entry["keyword"],
         label=entry["label"],
         left=float(box["left"]),
-        top=float(box["top"]),
         right=float(box["right"]),
-        bottom=float(box["bottom"]),
+        head_top=float(head["top"]),
+        head_bottom=float(head["bottom"]),
+        body_top=float(body["top"]),
+        body_bottom=float(body["bottom"]),
         search_box_arrow=float(arrows["search_box"]),
         mention_arrow=float(arrows["mention"]),
     )
@@ -203,9 +232,11 @@ def check(crop):
         )
     edges = {
         "left": crop.left,
-        "top": crop.top,
         "right": crop.right,
-        "bottom": crop.bottom,
+        "the head's top": crop.head_top,
+        "the head's bottom": crop.head_bottom,
+        "the body's top": crop.body_top,
+        "the body's bottom": crop.body_bottom,
         "the search box arrow": crop.search_box_arrow,
         "the Yellow Slate arrow": crop.mention_arrow,
     }
@@ -214,31 +245,51 @@ def check(crop):
         raise CropsProblem(
             f"the crop puts {', '.join(outside)} outside the picture: {edges}"
         )
-    if crop.left >= crop.right or crop.top >= crop.bottom:
-        raise CropsProblem(f"the crop is empty or inside out: {edges}")
+    if crop.left >= crop.right:
+        raise CropsProblem(f"the crop is empty or inside out across: {edges}")
+    for band, (top, bottom) in zip(("head", "body"), crop.bands):
+        if top >= bottom:
+            raise CropsProblem(f"the {band} band is empty or inside out: {edges}")
     # Every hand-made crop in a delivered report starts at the page's top-left corner,
     # with the Google logo and the search box in frame. A crop that starts inside the
     # page loses them, which looks wrong on the slide but breaks nothing, so it would
     # otherwise ship unnoticed.
-    if crop.left > FRAME or crop.top > FRAME:
+    if crop.left > FRAME or crop.head_top > FRAME:
         raise CropsProblem(
-            f"the crop starts at {crop.left}, {crop.top} rather than the page's "
+            f"the head starts at {crop.left}, {crop.head_top} rather than the page's "
             "top-left corner, so it cuts off the Google logo or the search box"
+        )
+    if crop.body_top < crop.head_bottom:
+        raise CropsProblem(
+            f"the body band starts at {crop.body_top}, above the head band's bottom "
+            f"at {crop.head_bottom}, so the two would show the same strip twice"
         )
 
 
 def cut(image, crop):
-    """A screenshot cut to one decided box, as PNG bytes."""
+    """A screenshot cut to its two decided bands, joined, as PNG bytes.
+
+    The head sits straight on top of the body, with nothing between them: that is what
+    the delivered Monthly Reports show, a strip of the search box above the results the
+    mention is in, and the page between the two left out.
+    """
     check(crop)
     picture = Image.open(io.BytesIO(image))
     width, height = picture.size
-    left, top = int(crop.left * width), int(crop.top * height)
-    box = (
-        left,
-        top,
-        max(int(crop.right * width), left + 1),
-        max(int(crop.bottom * height), top + 1),
-    )
+    left = int(crop.left * width)
+    right = max(int(crop.right * width), left + 1)
+    bands = []
+    for band_top, band_bottom in crop.bands:
+        top = int(band_top * height)
+        bottom = max(int(band_bottom * height), top + 1)
+        bands.append(picture.crop((left, top, right, bottom)))
+
+    joined = Image.new("RGB", (right - left, sum(band.height for band in bands)), "white")
+    at = 0
+    for band in bands:
+        joined.paste(band, (0, at))
+        at += band.height
+
     cut_to = io.BytesIO()
-    picture.crop(box).save(cut_to, format="PNG")
+    joined.save(cut_to, format="PNG")
     return cut_to.getvalue()

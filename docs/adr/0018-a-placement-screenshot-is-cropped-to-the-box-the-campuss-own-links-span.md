@@ -4,7 +4,7 @@ Date: 2026-12-03
 
 ## Status
 
-Accepted
+Superseded by [ADR 0023](0023-a-placement-screenshot-is-a-screenful-of-the-page-the-campus-is-on.md)
 
 ## Context
 

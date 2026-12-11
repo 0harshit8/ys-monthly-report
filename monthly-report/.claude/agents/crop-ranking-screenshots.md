@@ -55,18 +55,35 @@ in your report. Never guess a crop to avoid a flag.
 
 **`label`** — `AI Overview`, `Top` or `After School's Website`.
 
-**`crop`** — the box to cut. It starts at the page's **top-left corner**: `left` and
-`top` are both `0.0`, so Google's logo and its search box are in frame. Every hand-made
-crop in a delivered report does this, and a crop that starts inside the page loses the
-logo and looks wrong on the slide. The run rejects a crop that starts more than `0.02`
-in from either edge. From there it runs down to just past the Yellow Slate mention,
-with enough around it to read as a page rather than a clipping. Two things measured on
-real hand-made crops are worth copying:
+**`crop`** — **two bands of the page**, cut at the same `left` and `right` and joined
+one straight on top of the other. The page between them is left out. This is what the
+hand-made crops in the delivered reports are: look at one and you can see the search
+box sliced flat with the results joined underneath it.
+
+- **`head`** — the strip at the very top: `left` and `head.top` are both `0.0`, so
+  Google's logo and its search box are in frame. The run rejects a crop whose head
+  starts more than `0.02` in from either edge. `head.bottom` is just under the search
+  box, usually a few hundredths of a tall page.
+- **`body`** — the band the Yellow Slate mention sits in, with enough around it to read
+  as a page rather than a clipping. It must start at or below `head.bottom`.
+
+Keep the body **short**. A whole page from the logo down to a mention below a long AI
+Overview is eleven times taller than the slide's picture box, and the picture then sits
+on the slide as a thin unreadable column. The delivered crops are about one and a half
+times wider than they are tall. Aim for that shape.
+
+Three things measured on real hand-made crops are worth copying:
 
 - on an ordinary results page, keep the whole result that follows Yellow Slate, snippet
   and all, rather than stopping at Yellow Slate's own last line;
+- give the body two or three results above the mention, so a reader can see what Yellow
+  Slate is sitting below or above. That is what makes the label checkable;
 - the width differs by kind. Keep the right-hand sources panel in frame when the label
   is `AI Overview`; cut it off when it is not.
+
+When the mention is already near the top of the page — inside an AI Overview, say — the
+body may begin right under the head and the two read as one continuous picture. That is
+fine and needs no special treatment.
 
 **`arrows`** — where the slide's two arrows point: `search_box` at Google's search box,
 `mention` at the Yellow Slate mention.
@@ -82,9 +99,14 @@ and for the organic result only when there is neither.
 ## Fractions, never pixels
 
 Every number is a fraction of the picture: `0.0` is its left or top edge, `1.0` its
-right or bottom edge. The two arrow heights are fractions of the **cropped** picture's
-height, not of the whole page — so an arrow a third of the way down a crop that is the
-top half of the page is `0.33`, not `0.17`.
+right or bottom edge. The crop's four band edges are fractions of the **whole page**.
+
+The two arrow heights are fractions of the **joined** picture — the head and the body
+stacked, which is what ends up on the slide — not of the whole page. So the search box
+arrow lands inside the head's share of that height, and the mention arrow inside the
+body's. Work the mention arrow out from where the mention sits **within the body band**:
+if the head is a sixth of the joined picture and the mention is halfway down the body,
+the arrow is `0.167 + 0.833 × 0.5`, about `0.58`.
 
 This matters: these images are scaled down before you see them, so a pixel you name is a
 pixel of an image nobody else holds. A fraction survives the scaling.

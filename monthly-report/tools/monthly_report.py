@@ -5,11 +5,14 @@ A script, not a model (ADR 0003). Every step of a run lives here.
 
 import argparse
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
 from export import powerpoint
-from ranking.decodo import PRICE_PER_REQUEST
+from ranking.decodo import PRICE_PER_REQUEST, DecodoMissing
 from tools import crops, deck, master_report, placements, verify
 
 HERE = Path(__file__).resolve().parent
@@ -29,10 +32,60 @@ SPEND_CAP = 2.00
 # half that prints the run's summary, and the summary has to end with what the month
 # cost, so the number is written down where the month's other paperwork already is.
 SPEND_FILE = "decodo-requests.txt"
+# A refusal at Decodo is usually the provider throttling for a moment — "Requests for
+# this page type are temporarily limited" — and it clears before a person could notice.
+# One more attempt turns that into a screenshot instead of a slide that still shows
+# last month's. Budgeted per run, not per keyword: a provider that is down would
+# otherwise make a run of 326 keywords sit out 326 pauses.
+RETRY_PAUSE_SECONDS = 15
+RETRIES_PER_RUN = 10
+# How many Decodo requests one Client's fetch keeps in flight. A request is about
+# fifty seconds of waiting on Decodo and almost no work here, so four at a time is
+# most of a 97 minute fetch gone. Four and not more because the free plan's own
+# ceiling is what stops a runaway run, and a wider pool would reach it faster than
+# a person could notice (ADR 0025).
+REQUESTS_AT_ONCE = 4
+# How many Yellow Slate pages one Client's fetch opens at once. Its own number, and a
+# smaller one, because a page costs a whole headless browser where a Decodo request
+# costs a socket. Two and not four: `yellowslate._ours_only` is a Python callback on
+# every single request the page makes, so every browser's assets queue through this one
+# process. Measured on the Hyderabad listing, the heaviest page the run opens: one
+# browser loads it in 16s, two in 25s each, four cannot load it at all — they report a
+# 60 second timeout after six minutes of wall clock, because the driver is too starved
+# to count. A timeout costs a Placement slide, so this buys less speed on purpose
+# (ADR 0025).
+PAGES_AT_ONCE = 2
 
 
 class UnknownClient(Exception):
     """A Client was named that has no field map."""
+
+
+class Retries:
+    """The second attempts this run may still make, and the wait before each.
+
+    `sleep` is given so the suite can take the same path without waiting.
+    """
+
+    def __init__(self, budget=RETRIES_PER_RUN, pause=RETRY_PAUSE_SECONDS, sleep=None):
+        self.left = budget
+        self.pause = pause
+        self.sleep = sleep or time.sleep
+        self.lock = threading.Lock()
+
+    def wait(self):
+        """True once there is budget for another attempt, having paused for it.
+
+        The budget is taken under the lock and the pause is waited outside it: four
+        workers that shared one pause would wait a minute between them for fifteen
+        seconds of throttling.
+        """
+        with self.lock:
+            if self.left <= 0:
+                return False
+            self.left -= 1
+        self.sleep(self.pause)
+        return True
 
 
 class Spend:
@@ -49,6 +102,7 @@ class Spend:
         self.price = price
         self.requests = 0
         self.capped = False
+        self.lock = threading.Lock()
 
     @property
     def total(self):
@@ -58,8 +112,19 @@ class Spend:
         """True while one more request would still leave the run inside its cap."""
         return self.total + self.price <= self.cap
 
-    def count_one(self):
-        self.requests += 1
+    def take_one(self):
+        """Count one request and say whether it may be made.
+
+        Asking and spending in one call, under one lock: four workers that each asked
+        "is there room for one more?" and then spent would all be told yes by the same
+        last request. False also means the run is capped, so the fetch stops here.
+        """
+        with self.lock:
+            if not self.room_for_one_more():
+                self.capped = True
+                return False
+            self.requests += 1
+            return True
 
 
 class Result:
@@ -104,6 +169,7 @@ def main(argv=None, buy=None, take=None, cap=SPEND_CAP, export=None):
                 buy=buy,
                 take=take,
                 cap=cap,
+                run_log=args.run_log,
             ):
                 print(line)
             return 0
@@ -151,6 +217,8 @@ def fetch(
     buy=None,
     take=None,
     cap=SPEND_CAP,
+    run_log=None,
+    retries=None,
 ):
     """The first half of a run: buy this month's Ranking Screenshots.
 
@@ -164,7 +232,8 @@ def fetch(
         from placements.yellowslate import screenshot as take
 
     spend = Spend(cap=cap)
-    waiting, taken, lines, finished = [], [], [], []
+    retries = retries or Retries()
+    waiting, taken, lines, finished, problems = [], [], [], [], []
     to_run = _field_maps_to_run(seeds, field_maps, client)
     for index, map_path in enumerate(to_run):
         if not map_path.exists():
@@ -187,7 +256,15 @@ def fetch(
         folder = output / month / "screenshots" / map_path.stem
         lines.extend(
             _fetch_one_client(
-                field_map, map_path.stem, seed_path, folder, buy, waiting, spend
+                field_map,
+                map_path.stem,
+                seed_path,
+                folder,
+                buy,
+                waiting,
+                spend,
+                retries,
+                problems,
             )
         )
         if spend.capped:
@@ -205,6 +282,7 @@ def fetch(
                 output / month / "placements" / map_path.stem,
                 take,
                 taken,
+                problems,
             )
         )
         finished.append(field_map["client"])
@@ -223,6 +301,11 @@ def fetch(
         f"Spent ${spend.total:.2f} of the ${spend.cap:.2f} one run may spend, over "
         f"{_count(spend.requests, 'Decodo request')}."
     )
+    # The half that fails is not the half that writes the log, so a keyword Decodo
+    # refused used to live only in whatever terminal the fetch was run in. The deck
+    # flags the slide a month later, but it cannot say why the picture is missing.
+    if run_log is not None:
+        append_fetch_log(run_log, month, len(finished), problems)
     return lines
 
 
@@ -292,19 +375,32 @@ def _client_name(map_path):
         return map_path.stem
 
 
+def _city_of(search_location):
+    """The city whose Yellow Slate listing a `/search` page needs chosen, or None.
+
+    `search_location` is what Decodo searches a keyword from, e.g.
+    "Hyderabad,Telangana,India", and its first part is the city whose listing sits at
+    `/schools/<city>`. The field map reads it off a `/schools/<city>` link the deck
+    itself carries, so the two agree by construction; a Campus without one gets None
+    and the browser says so rather than reporting the Campus as having dropped off.
+    """
+    city = (search_location or "").split(",")[0].strip().lower().replace(" ", "-")
+    return city or None
+
+
 def _placements_path(output, month):
     """Where the fetch half leaves what it found. Nobody fills this one in by hand."""
     return output / month / "placements.json"
 
 
-def _take_placements(field_map, slug, seed_path, folder, take, taken):
+def _take_placements(field_map, slug, seed_path, folder, take, taken, problems):
     """Take this month's Placement Screenshot for each of a Client's Placement slides.
 
     The Placement URL comes out of the seed Monthly Report and is never changed. The
     Campus is handed to the browser as its slug, so it is found wherever it now is on
     that page rather than by its name (ADR 0006).
     """
-    lines, got = [], 0
+    lines, wanted = [], []
     for campus in field_map["campuses"]:
         for placement in campus.get("placements", []):
             campus_slug = campus.get("yellowslate_slug")
@@ -319,32 +415,64 @@ def _take_placements(field_map, slug, seed_path, folder, take, taken):
             except deck.FieldMapProblem as problem:
                 lines.append(f"{field_map['client']}: {problem}")
                 continue
-            try:
-                found = take(url, campus_slug, folder / f"{placement['name']}.png")
-            # Any failure at the page costs one slide, never the other Clients.
-            except Exception as problem:  # noqa: BLE001
-                lines.append(
-                    f"{field_map['client']}: no Placement Screenshot for "
-                    f"{placement['name']}, {type(problem).__name__}: {problem}"
-                )
-                continue
-            taken.append(
-                placements.Taken(
-                    client=slug,
-                    campus=campus["campus"],
-                    placement=placement["name"],
-                    slug=campus_slug,
-                    url=url,
-                    found=found,
-                )
+            wanted.append((campus, placement, campus_slug, url))
+
+    # PAGES_AT_ONCE browsers rather than one after another. Each Placement is its own
+    # browser on its own page already, and a Placement slide's name is unique within a
+    # Client (`_name_clash_complaint` turns the Client away if it is not), so no two of
+    # these write the same file.
+    def take_one(job):
+        campus, placement, campus_slug, url = job
+        try:
+            return (
+                take(
+                    url,
+                    campus_slug,
+                    folder / f"{placement['name']}.png",
+                    # A `/search` page lists nothing until a city is chosen, and the
+                    # Campus's own search_location is where the run has one.
+                    city=_city_of(campus.get("search_location")),
+                ),
+                None,
             )
-            if found is None:
-                lines.append(
-                    f"{field_map['client']}: {campus['campus']} was not found on any "
-                    f"page of {url}"
-                )
-            else:
-                got += 1
+        # Any failure at the page costs one slide, never the other Clients.
+        except Exception as problem:  # noqa: BLE001
+            return None, f"{type(problem).__name__}: {problem}"
+
+    with ThreadPoolExecutor(max_workers=PAGES_AT_ONCE) as pool:
+        got_each = list(pool.map(take_one, wanted))
+
+    got = 0
+    for (campus, placement, campus_slug, url), (found, problem) in zip(
+        wanted, got_each
+    ):
+        if problem is not None:
+            lines.append(
+                f"{field_map['client']}: no Placement Screenshot for "
+                f"{placement['name']}, {problem}"
+            )
+            problems.append(
+                f"{field_map['client']}: no Placement Screenshot for "
+                f"{placement['name']} ({problem})"
+            )
+            continue
+        taken.append(
+            placements.Taken(
+                client=slug,
+                campus=campus["campus"],
+                placement=placement["name"],
+                slug=campus_slug,
+                url=url,
+                found=found,
+            )
+        )
+        if found is None:
+            lines.append(
+                f"{field_map['client']}: {campus['campus']} was not found on any "
+                f"page of {url}"
+            )
+        else:
+            got += 1
     if any(campus.get("placements") for campus in field_map["campuses"]):
         lines.append(
             f"{field_map['client']}: {_count(got, 'Placement Screenshot')} taken"
@@ -352,8 +480,35 @@ def _take_placements(field_map, slug, seed_path, folder, take, taken):
     return lines
 
 
-def _fetch_one_client(field_map, slug, seed_path, folder, buy, waiting, spend):
-    lines, bought = [], 0
+def _buy_one(buy, keyword, geo, folder, spend, retries):
+    """One Ranking Screenshot, trying a second time when the first is refused.
+
+    Returns the path, or None and what went wrong on the last attempt, or None and no
+    failure when the cap had no room for this keyword at all. Both attempts are counted
+    against the cap, because both are billed whether or not a picture comes back. A
+    machine with no Decodo CLI is never retried: that is not a refusal that waiting
+    mends.
+    """
+    failure = None
+    while True:
+        if not spend.take_one():
+            # No room left in the cap for this keyword: None and no failure, so the
+            # caller knows this is the cap stopping and not Decodo refusing.
+            return None, failure
+        try:
+            return buy(keyword, geo, folder), None
+        except DecodoMissing as problem:
+            return None, f"{type(problem).__name__}: {problem}"
+        except Exception as problem:  # noqa: BLE001
+            failure = f"{type(problem).__name__}: {problem}"
+        if not spend.room_for_one_more() or not retries.wait():
+            return None, failure
+
+
+def _fetch_one_client(
+    field_map, slug, seed_path, folder, buy, waiting, spend, retries, problems
+):
+    lines, wanted = [], []
     for campus in field_map["campuses"]:
         rankings = campus.get("blog_rankings", [])
         if not rankings:
@@ -369,27 +524,50 @@ def _fetch_one_client(field_map, slug, seed_path, folder, buy, waiting, spend):
             if found["problem"]:
                 lines.append(f"{field_map['client']}: {found['problem']}")
                 continue
-            keyword = found["values"]["keyword"]
-            if not spend.room_for_one_more():
-                spend.capped = True
-                break
-            # Counted before the request, not after it: a request that fails may still
-            # have been billed, and a failing one that counted nothing would let a loop
-            # run for ever inside a cap it never moved.
-            spend.count_one()
-            try:
-                image_path = buy(keyword, geo, folder)
-            # Any failure at the provider costs one keyword, never the other 124.
-            except Exception as problem:  # noqa: BLE001
+            wanted.append((ranking, found["values"]["keyword"], geo))
+
+    # Every keyword of this Client is asked for at once, REQUESTS_AT_ONCE of them in
+    # flight. The cap, not the loop, is what stops a capped run now: `take_one` hands
+    # out the room under a lock, and a keyword it refuses comes back bought by nobody.
+    # Grouped by keyword rather than one worker per keyword, because Decodo names the
+    # file it writes after the keyword alone: two Campuses reporting the same keyword
+    # write the same path, and in parallel they would write it over each other.
+    # shortcut: that also means the second Campus keeps the first one's picture even
+    # though its city differs; split the folder per Campus if a Client ever needs both.
+    groups = {}
+    for job in wanted:
+        groups.setdefault(job[1], []).append(job)
+
+    def buy_group(group):
+        return [
+            _buy_one(buy, keyword, geo, folder, spend, retries)
+            for _, keyword, geo in group
+        ]
+
+    with ThreadPoolExecutor(max_workers=REQUESTS_AT_ONCE) as pool:
+        got = {
+            keyword: iter(results)
+            for keyword, results in zip(groups, pool.map(buy_group, groups.values()))
+        }
+
+    bought = 0
+    for ranking, keyword, _ in wanted:
+        image_path, failure = next(got[keyword])
+        if image_path is None:
+            # No failure means the cap stopped this one, and a capped run says so once
+            # in its own lines rather than per keyword.
+            if failure is not None:
+                # Any failure at the provider costs one keyword, never the other 325.
                 lines.append(
-                    f"{field_map['client']}: no screenshot for {keyword!r}, "
-                    f"{type(problem).__name__}: {problem}"
+                    f"{field_map['client']}: no screenshot for {keyword!r}, {failure}"
                 )
-                continue
-            waiting.append((slug, ranking["name"], keyword, image_path))
-            bought += 1
-        if spend.capped:
-            break
+                problems.append(
+                    f"{field_map['client']}: no Ranking Screenshot for {keyword!r} "
+                    f"({failure})"
+                )
+            continue
+        waiting.append((slug, ranking["name"], keyword, image_path))
+        bought += 1
     lines.append(
         f"{field_map['client']}: {_count(bought, 'Ranking Screenshot')} fetched"
     )
@@ -511,7 +689,7 @@ def _one_client(
 
     out_path = deck.copy_seed(seed_path, out_path)
     try:
-        writes = _writes(field_map, export_path)
+        writes = _writes(field_map, export_path, month)
         ranking_writes, cropped, flags = _rankings(
             out_path, field_map, map_path.stem, decided
         )
@@ -686,13 +864,17 @@ def _slip_complaints(campus, now, before):
     return []
 
 
-def _writes(field_map, export_path):
+def _writes(field_map, export_path, month):
     """Every (field, values) pair this Client's deck needs, in field map order.
 
     A Campus Block whose Campus has no row in this month's export is written nothing
     at all: it keeps the seed's numbers and the checking step flags the Monthly Report
     for a person. Half-filling the block, or filling it from the Campus above it,
     would both reach a Client looking finished.
+
+    `month` rides along with the Lead figures so that a Leads table with a `Month`
+    heading gets this month's name instead of keeping the seed's. No field map points
+    at that cell, so nothing else would ever write it.
     """
     writes = []
     for campus in field_map["campuses"]:
@@ -702,10 +884,20 @@ def _writes(field_map, export_path):
             )
         except master_report.CampusMissing:
             continue
+        values = {**values, "month": _month_name(month)}
         # `.get`, because a Campus Block need not have a Lead slide: Global Edge
         # School's Vasanthnagar block goes straight from its title to Visibility.
         writes.extend((field, values) for field in campus.get("fields", []))
     return writes
+
+
+def _month_name(month):
+    """"2026-11" as the decks write it: the month's name, lowercase.
+
+    Lowercase because that is how the two decks on disk with a Month cell have it, and
+    `_keep_padding` puts back whatever spacing the cell had.
+    """
+    return date.fromisoformat(f"{month}-01").strftime("%B").lower()
 
 
 def _campuses_with_no_block(field_map, export_path):
@@ -842,6 +1034,22 @@ def summary_lines(results, requests=None):
     return lines
 
 
+def append_fetch_log(run_log, month, clients_in, problems):
+    """One row per fetch, in the same table, saying what the provider would not give.
+
+    Marked "fetch" in the note, because the done and flagged columns belong to the
+    half that builds decks and a reader seeing zeros would otherwise read a disaster.
+    """
+    note = f"{month} fetch: " + (
+        "; ".join(problems) if problems else "nothing refused"
+    )
+    row = (
+        f"| {date.today().isoformat()} | {clients_in} | - | - | "
+        f"{len(problems)} | {note} |\n"
+    )
+    _append_row(run_log, row)
+
+
 def append_run_log(run_log, month, results):
     """One row per run: date, clients in, done, flagged, failed, note.
 
@@ -869,6 +1077,10 @@ def append_run_log(run_log, month, results):
         f"{sum(r.done for r in results)} | {sum(r.flagged for r in results)} | "
         f"{len(skipped)} | {note} |\n"
     )
+    _append_row(run_log, row)
+
+
+def _append_row(run_log, row):
     existed = run_log.exists()
     with open(run_log, "a", encoding="utf-8") as handle:
         if not existed:

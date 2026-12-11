@@ -63,8 +63,11 @@ A Placement on a Yellow Slate listing page, such as appearing in the grid on
 "Best Schools in Hyderabad 2027-28".
 
 **Placement Screenshot**:
-The picture of the Yellow Slate page that evidences a Placement, cropped to the part
-of the page that shows the Campus. One per Placement slide.
+The picture of the Yellow Slate page that evidences a Placement: two bands of the page
+joined one above the other, the page's own header above and the Campus below. On a
+listing or search page the Campus's part is the two rows of cards it sits in, among the
+schools it is listed beside; on a blog article it is the Campus's own write-up, opened
+out, and nothing else (ADR 0023). One per Placement slide.
 
 **Reported Keyword**:
 The keyword a Campus Block reports on this month. Carried over from the previous Monthly
@@ -116,7 +119,8 @@ build half, and the record next month compares against. Nobody fills it in by ha
 _Avoid_: placement manifest, placement log
 
 **Ranking Screenshot**:
-The picture of the Google results page that evidences a Blog Ranking, cropped to run from
-the search box down to the Yellow Slate mention, with both marked by arrows. One per
-Blog Ranking slide, so one per Reported Keyword.
+The picture of the Google results page that evidences a Blog Ranking: two bands of the
+page joined one above the other, the strip holding the search box and the band the
+Yellow Slate mention sits in, with the page between them left out and both marked by
+arrows (ADR 0024). One per Blog Ranking slide, so one per Reported Keyword.
 _Avoid_: SERP screenshot, Google screenshot

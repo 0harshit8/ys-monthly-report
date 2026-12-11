@@ -6,3 +6,10 @@ what was skipped and why, and what the next run should do differently.
 
 | date | clients in | done | flagged | failed | note |
 |---|---|---|---|---|---|
+| 2026-12-09 | 1 | 0 | 1 | 0 | 2026-11: 1 deck came out with no PDF to send (Tatva Global School): check PowerPoint is installed on this machine and can open a deck, then redo those Clients |
+| 2026-12-09 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |
+| 2026-12-10 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |
+| 2026-12-10 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |
+| 2026-12-10 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |
+| 2026-12-10 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |
+| 2026-12-10 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |

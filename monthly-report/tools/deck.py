@@ -12,6 +12,7 @@ import io
 import re
 import shutil
 
+from PIL import Image
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 
@@ -88,9 +89,45 @@ def write_fields(deck_path, writes):
             _set_text(
                 target.text_frame.paragraphs[0], _keep_padding(target.text, written)
             )
+            if "month" in values:
+                _write_month(shape, field, values["month"])
         else:
             _set_text(_paragraph(shape, field), field["template"].format(**wanted))
     deck.save(deck_path)
+
+
+def write_month(deck_path, fields, month):
+    """Write this month's name into the Month cell of each Leads table that has one."""
+    write_fields(deck_path, [(field, {"month": month}) for field in fields])
+
+
+MONTH_LABEL = "month"
+
+
+def _write_month(shape, field, month):
+    """Put the month being reported in the cell under this table's `Month` heading.
+
+    No field map points at it: a map carries the Lead figures and nothing else, so the
+    Month cell kept whatever the seed had and a November report went out headed
+    "september". It is found the way every other figure is anchored — by the word
+    beside it (ADR 0011) — in the row of headings the Lead figure's own label sits in,
+    and the figure's own row underneath. A table without such a heading is left alone;
+    only two of the thirty-five decks on disk have one, and in those two the seed's own
+    months disagree, so nothing here trusts what was there before.
+    """
+    if not shape.has_table:
+        return
+    headings = field.get("label_cell", {}).get("row", 0)
+    row = field["table_cell"]["row"]
+    table = shape.table
+    for column, cell in enumerate(table.rows[headings].cells):
+        if cell.text.strip().lower() != MONTH_LABEL:
+            continue
+        target = table.rows[row].cells[column]
+        _set_text(
+            target.text_frame.paragraphs[0], _keep_padding(target.text, month)
+        )
+        return
 
 
 def place_ranking_screenshots(deck_path, placements):
@@ -226,16 +263,39 @@ def _is_left_arrow(shape):
 
 
 def _set_image(slide, picture, image):
-    """Swap the bytes behind a picture, keeping its box, its id and its z-order.
+    """Swap the bytes behind a picture, fitting it inside the seed's box undistorted.
 
     The old image's relationship is dropped, or last month's screenshot would stay in
     the file: invisible, but counted against the 25 MB a Client's PDF may weigh.
+
+    The box is the seed's, and a person sized it to that month's picture: every picture
+    in a delivered deck is exactly its box's shape. This month's is a different shape,
+    so keeping the box as it stands stretches the picture to fill it — five and a half
+    times over on one real slide, which is why the writing came out unreadable. The
+    picture is fitted inside the box instead, centred, so it is never distorted and
+    never covers more of the slide than the seed's did.
     """
     was = picture._element.blipFill.blip.rEmbed
     _, now = slide.part.get_or_add_image_part(io.BytesIO(image))
     picture._element.blipFill.blip.rEmbed = now
     if was != now:
         slide.part.drop_rel(was)
+    _fit_in_box(picture, image)
+
+
+def _fit_in_box(picture, image):
+    """Resize a picture to its image's own shape, inside the box it already has."""
+    with Image.open(io.BytesIO(image)) as opened:
+        wide, tall = opened.size
+    if not wide or not tall:
+        return
+    box_left, box_top = picture.left, picture.top
+    box_width, box_height = picture.width, picture.height
+    scale = min(box_width / wide, box_height / tall)
+    width, height = int(wide * scale), int(tall * scale)
+    picture.left = box_left + (box_width - width) // 2
+    picture.top = box_top + (box_height - height) // 2
+    picture.width, picture.height = width, height
 
 
 def _point_arrows(slide, ranking, picture, heights):

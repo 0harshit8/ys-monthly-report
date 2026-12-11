@@ -1,9 +1,14 @@
 """Seam one: the whole run. Point it at a folder of inputs, assert on what comes out."""
 
+import io
 import json
 import os
 import shutil
+import threading
+import time
 from pathlib import Path
+
+import pytest
 from datetime import date
 
 from tests.conftest import (
@@ -19,7 +24,10 @@ from tests.conftest import (
     arrows_in,
     cell_text,
     digest,
+    boxes_of,
     layout_of,
+    leads_table_in,
+    month_cells_in,
     lead_sentence_in,
     make_inputs,
     placement_pictures_in,
@@ -286,6 +294,39 @@ def test_the_fetch_half_buys_one_screenshot_per_reported_keyword(tmp_path, capsy
     assert "7 Ranking Screenshots waiting to be cropped" in capsys.readouterr().out
 
 
+def test_four_keywords_are_bought_at_once_and_a_repeated_one_never_twice_over(tmp_path):
+    """The fetch keeps several Decodo requests in flight rather than waiting on each.
+
+    Global Edge School's four Blog Ranking slides report three keywords between them,
+    and Decodo names the file it writes after the keyword alone, so the repeated one
+    has to wait its turn instead of two requests writing over the same picture.
+    """
+    field_map = global_edge_field_map(blog_rankings=True)
+    folders = global_edge_inputs(tmp_path, field_map=field_map)
+    keywords = seed_keywords(folders.seeds / f"{GLOBAL_EDGE_SLUG}.pptx", field_map)
+    repeated = next(one for one in keywords if keywords.count(one) > 1)
+    lock = threading.Lock()
+    in_flight, most, same_keyword = [], [], []
+
+    def buy(keyword, geo, folder):
+        with lock:
+            in_flight.append(keyword)
+            most.append(len(in_flight))
+            same_keyword.append(in_flight.count(keyword))
+        time.sleep(0.1)
+        with lock:
+            in_flight.remove(keyword)
+        return recorded_buy(keyword, geo, folder)
+
+    monthly_report.main(folders.argv() + ["--fetch"], buy=buy)
+
+    assert len(most) == 4, "one request per Blog Ranking slide, the repeat included"
+    assert max(most) > 1, "the requests went out together, not one after another"
+    assert max(same_keyword) == 1, (
+        f"{repeated!r} was bought twice at once, over the one file Decodo names for it"
+    )
+
+
 def test_the_fetch_half_writes_a_crops_file_with_one_blank_entry_per_keyword(tmp_path):
     import json
 
@@ -384,7 +425,7 @@ def test_a_crop_outside_the_picture_flags_that_keyword_and_the_run_carries_on(
 ):
     folders = make_inputs(tmp_path, blog_rankings=True)
 
-    assert build(tmp_path, folders, box=(0.0, 0.0, 1.4, 0.5)) == 0
+    assert build(tmp_path, folders, box=(0.0, 1.4, 0.0, 0.08, 0.20, 0.5)) == 0
 
     printed = capsys.readouterr().out
     assert "unusable" in printed and "outside the picture" in printed
@@ -395,12 +436,18 @@ def test_a_crop_that_cuts_off_the_google_logo_is_refused(tmp_path, capsys):
     """Every hand-made crop starts at the page's top-left corner."""
     folders = make_inputs(tmp_path, blog_rankings=True)
 
-    build(tmp_path, folders, box=(0.10, 0.0, 1.0, 0.5))
+    build(tmp_path, folders, box=(0.10, 1.0, 0.0, 0.08, 0.20, 0.5))
 
     assert "top-left corner" in capsys.readouterr().out
 
 
-def test_the_produced_deck_keeps_the_seeds_layout_apart_from_the_arrows(tmp_path):
+def test_the_produced_deck_keeps_the_seeds_layout_apart_from_the_pictures(tmp_path):
+    """Only the two arrows and the Ranking Screenshot itself may move.
+
+    The picture moves because this month's screenshot is not the shape the seed's was,
+    and a picture is fitted inside its seed box rather than stretched to fill it. Every
+    other shape on every slide is the seed's, to the point.
+    """
     folders = make_inputs(tmp_path, blog_rankings=True)
 
     build(tmp_path, folders)
@@ -408,7 +455,7 @@ def test_the_produced_deck_keeps_the_seeds_layout_apart_from_the_arrows(tmp_path
     moved = {
         shape_id
         for ranking in rankings_in()
-        for shape_id in ranking["arrow_shape_ids"]
+        for shape_id in (*ranking["arrow_shape_ids"], ranking["screenshot_shape_id"])
     }
     before = layout_of(folders.seeds / f"{SLUG}.pptx")
     after = layout_of(folders.produced_deck())
@@ -417,6 +464,38 @@ def test_the_produced_deck_keeps_the_seeds_layout_apart_from_the_arrows(tmp_path
         assert [s for s in seed_slide if s[0] not in moved] == [
             s for s in made_slide if s[0] not in moved
         ]
+
+
+def test_a_placed_picture_stays_inside_the_box_the_seed_gave_it(tmp_path):
+    """Fitted, never stretched, and never spilling over the slide around it.
+
+    A screenshot whose shape differs from the seed's used to be squeezed to fill the
+    seed's box: on one real slide eleven times taller than wide, flattened into a
+    strip nobody could read. It is fitted inside that box instead, centred, keeping
+    its own proportions.
+    """
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    build(tmp_path, folders)
+
+    seeds = boxes_of(folders.seeds / f"{SLUG}.pptx")
+    made = boxes_of(folders.produced_deck())
+    for ranking in rankings_in():
+        shape_id = ranking["screenshot_shape_id"]
+        box, now = seeds[shape_id], made[shape_id]
+        assert now["width"] <= box["width"] and now["height"] <= box["height"], (
+            "the picture is inside the box the seed gave it"
+        )
+        assert now["left"] >= box["left"] and now["top"] >= box["top"]
+        assert (
+            now["left"] + now["width"] <= box["left"] + box["width"]
+            and now["top"] + now["height"] <= box["top"] + box["height"]
+        )
+        shape = now["width"] / now["height"]
+        picture = now["image"][0] / now["image"][1]
+        assert abs(shape - picture) < 0.02, (
+            f"{ranking['name']} is stretched: box {shape:.2f}, picture {picture:.2f}"
+        )
 
 
 def test_a_keyword_swapped_between_the_two_halves_is_flagged_not_cropped(
@@ -449,7 +528,12 @@ def test_the_build_half_finds_the_crops_file_the_fetch_half_wrote(tmp_path, caps
         entry.update(
             found=True,
             label="AI Overview",
-            crop={"left": 0.0, "top": 0.0, "right": 1.0, "bottom": 0.45},
+            crop={
+                "left": 0.0,
+                "right": 1.0,
+                "head": {"top": 0.0, "bottom": 0.08},
+                "body": {"top": 0.20, "bottom": 0.45},
+            },
             arrows={"search_box": 0.08, "mention": 0.85},
         )
     written.write_text(json.dumps(body), encoding="utf-8")
@@ -505,13 +589,85 @@ def test_the_fetch_half_takes_one_placement_screenshot_per_placement_slide(
 
     take = take_placements(folders)
 
-    assert [url for url, _ in take.asked] == seed_placement_urls(), (
+    # Sorted, not in order: the Placements of one Client are opened PAGES_AT_ONCE at a
+    # time, so which browser gets to its page first is the operating system's business.
+    # What the run writes down is still in the deck's own order; that is tested below.
+    assert sorted(url for url, _, _ in take.asked) == sorted(seed_placement_urls()), (
         "the Placement URL is read out of the seed Monthly Report"
     )
-    assert {slug for _, slug in take.asked} == {KAIROS_SLUG}, (
+    assert {slug for _, slug, _ in take.asked} == {KAIROS_SLUG}, (
         "the Campus is asked for by its slug, never by its name on the page"
     )
     assert "3 Placement Screenshots taken" in capsys.readouterr().out
+
+
+def test_yellow_slate_pages_are_opened_side_by_side(tmp_path):
+    """One Client's Placements are taken side by side, not one browser after another.
+
+    Each Placement is a whole headless browser walking up to fifteen listing pages,
+    which is where most of a run's waiting went. How many at once is PAGES_AT_ONCE,
+    and it is deliberately small; this only asks that it is more than one.
+    """
+    folders = make_inputs(tmp_path, placements=True)
+    lock = threading.Lock()
+    open_now, most = [], []
+    recorded = recorded_take()
+
+    def take(url, slug, out_path, city=None):
+        with lock:
+            open_now.append(url)
+            most.append(len(open_now))
+        time.sleep(0.1)
+        with lock:
+            open_now.remove(url)
+        return recorded(url, slug, out_path, city=city)
+
+    monthly_report.main(folders.argv() + ["--fetch"], buy=recorded_buy, take=take)
+
+    assert len(most) == 3, "one browser per Placement slide in the seed deck"
+    assert max(most) > 1, "the pages were open together, not one after another"
+
+
+def test_the_browser_is_told_which_city_to_choose_before_a_search_page(
+    tmp_path, capsys
+):
+    """Yellow Slate's /search pages list nothing until a city has been chosen.
+
+    The city comes off the Campus's own search_location, which the field map read from
+    a /schools/<city> link in the deck, so the two agree by construction. Without it
+    the browser sees an empty page and reports every Campus as having dropped off its
+    listing, which is a wrong and alarming piece of news for a person.
+    """
+    folders = make_inputs(tmp_path, placements=True)
+
+    take = take_placements(folders)
+    capsys.readouterr()
+
+    assert {city for _, _, city in take.asked} == {"hyderabad"}, (
+        "every Placement is asked for with the Campus's own city"
+    )
+
+
+def test_a_campus_with_no_search_location_is_asked_for_without_a_city(
+    tmp_path, capsys
+):
+    """A Campus the deck gave no /schools/<city> link has no city to pass on.
+
+    The browser refuses only the pages that need one, so a Client whose Placements are
+    all blog articles and listings is unaffected, and one with a /search Placement is
+    told why rather than reported as having slipped.
+    """
+    folders = make_inputs(tmp_path, placements=True)
+    map_path = folders.field_maps / "kairos-international-school.json"
+    field_map = json.loads(map_path.read_text(encoding="utf-8"))
+    for campus in field_map["campuses"]:
+        campus.pop("search_location", None)
+    map_path.write_text(json.dumps(field_map), encoding="utf-8")
+
+    take = take_placements(folders)
+    capsys.readouterr()
+
+    assert {city for _, _, city in take.asked} == {None}
 
 
 def test_the_page_and_position_the_campus_was_found_on_are_recorded(tmp_path):
@@ -762,7 +918,7 @@ def test_every_placement_slide_in_every_campus_block_gets_its_own_campuss_pictur
     take = take_placements(folders)
     assert monthly_report.main(folders.argv()) == 0
 
-    assert {slug for _, slug in take.asked} == {
+    assert {slug for _, slug, _ in take.asked} == {
         campus_in(field_map, campus)["yellowslate_slug"]
         for campus in (KOKAPET, KPHB, VASANTHNAGAR, MADHAPUR)
     }, "each Campus is asked for by its own slug"
@@ -1372,3 +1528,111 @@ def test_naming_one_client_whose_field_map_is_missing_is_an_error(tmp_path, caps
 
     printed = capsys.readouterr().out
     assert f"{SLUG}: skipped" in printed and "no field map" in printed
+
+
+def test_a_crop_joins_its_two_bands_and_leaves_the_page_between_them_out():
+    """The delivered crops are the search box with the results joined underneath.
+
+    A single rectangle from the logo down to a mention below a long AI Overview is a
+    picture many times taller than the slide's box (ADR 0024). Cutting the head off
+    the body keeps the search box in frame and the picture the shape of its box.
+    """
+    from PIL import Image
+
+    from tools import crops
+
+    page = Image.new("RGB", (400, 1000), "white")
+    page.paste(Image.new("RGB", (400, 100), "red"), (0, 0))
+    page.paste(Image.new("RGB", (400, 100), "blue"), (0, 800))
+    bytes_in = io.BytesIO()
+    page.save(bytes_in, format="PNG")
+
+    crop = crops.Crop(
+        image=Path("a.png"),
+        keyword="a keyword",
+        label="AI Overview",
+        left=0.0,
+        right=1.0,
+        head_top=0.0,
+        head_bottom=0.1,
+        body_top=0.8,
+        body_bottom=0.9,
+        search_box_arrow=0.25,
+        mention_arrow=0.75,
+    )
+
+    with Image.open(io.BytesIO(crops.cut(bytes_in.getvalue(), crop))) as joined:
+        assert joined.size == (400, 200), "the two bands, one above the other"
+        assert joined.getpixel((200, 50)) == (255, 0, 0), "the head on top"
+        assert joined.getpixel((200, 150)) == (0, 0, 255), "the body straight under it"
+
+
+def test_a_body_band_above_the_head_is_refused():
+    """Two bands that overlap would show the same strip of the page twice."""
+    from tools import crops
+
+    crop = crops.Crop(
+        image=Path("a.png"),
+        keyword="a keyword",
+        label="AI Overview",
+        left=0.0,
+        right=1.0,
+        head_top=0.0,
+        head_bottom=0.3,
+        body_top=0.1,
+        body_bottom=0.5,
+        search_box_arrow=0.25,
+        mention_arrow=0.75,
+    )
+
+    with pytest.raises(crops.CropsProblem) as refused:
+        crops.check(crop)
+
+    assert "same strip twice" in str(refused.value)
+
+
+def test_the_month_being_reported_is_written_into_the_leads_table(tmp_path):
+    """No field map points at the Month cell, so nothing else would ever write it.
+
+    A November report built from October's deck went out headed "september", because
+    the run replaced the Lead figures and left every other cell as the seed had it.
+    The cell is found by the heading above it, the way every other figure in a deck is
+    anchored (ADR 0011).
+    """
+    from pptx import Presentation
+
+    folders = make_inputs(tmp_path)
+    seed = folders.seeds / f"{SLUG}.pptx"
+    deck = Presentation(seed)
+    field = next(
+        one
+        for campus in json.loads(
+            (folders.field_maps / f"{SLUG}.json").read_text(encoding="utf-8")
+        )["campuses"]
+        for one in campus.get("fields", [])
+        if "table_cell" in one
+    )
+    for shape in deck.slides[field["slide"] - 1].shapes:
+        if shape.shape_id == field["shape_id"]:
+            heading = shape.table.rows[0].cells[0]
+            heading.text_frame.paragraphs[0].runs[0].text = "Month"
+    deck.save(seed)
+
+    build(tmp_path, folders)
+
+    assert month_cells_in(folders.produced_deck()) == ["november"], (
+        "the month the run was asked for, not the seed's"
+    )
+
+
+def test_a_leads_table_with_no_month_heading_is_left_alone(tmp_path):
+    """Only two of the thirty-five decks on disk have that cell at all."""
+    folders = make_inputs(tmp_path)
+
+    build(tmp_path, folders)
+
+    assert month_cells_in(folders.produced_deck()) == []
+    assert leads_table_in(folders.produced_deck()) == [
+        ["S.No", "School Name", "No:of Leads"],
+        ["1", "Kairos International School", "72"],
+    ], "the row is this month's figures and nothing else has moved"

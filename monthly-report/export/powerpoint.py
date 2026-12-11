@@ -21,6 +21,11 @@ def to_pdf(deck_path):
     """
     import win32com.client  # pywin32, and only ever on the machine that runs the run.
 
+    # PowerPoint resolves a relative path against its own working directory, not this
+    # process's, so `--output output` reached it as a path it could not find and the
+    # deck came out with no PDF to send. Absolute here rather than at the caller: every
+    # caller would otherwise have to remember, and one forgetting costs a Client's PDF.
+    deck_path = deck_path.resolve()
     pdf_path = deck_path.with_suffix(".pdf")
     app = win32com.client.Dispatch("PowerPoint.Application")
     deck = app.Presentations.Open(str(deck_path), ReadOnly=True, WithWindow=False)
