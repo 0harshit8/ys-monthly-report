@@ -233,6 +233,65 @@ def test_an_export_naming_the_school_differently_to_the_deck_is_still_read(
     assert total_leads_in(folders.produced_deck()) == "72"
 
 
+def test_a_deck_that_never_names_its_campus_reads_the_exports_only_one(
+    tmp_path, capsys
+):
+    """16 of the 61 Campus Blocks carry `campus: null`.
+
+    A deck with one Campus has no title slide to take the name from. The export says
+    it instead, and with one row there is nothing to choose between.
+    """
+    field_map = read_field_map()
+    campus = field_map["campuses"][0]
+    campus["campus"] = None
+    # Off for the same reason `make_inputs` turns them off: this is a test about a
+    # Campus name, and an uncropped Ranking Screenshot would flag the deck anyway.
+    campus.pop("blog_rankings", None)
+    campus.pop("placements", None)
+    folders = make_inputs(tmp_path, field_map_json=field_map)
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "1 Client in, 1 done, 0 flagged, 0 skipped" in printed
+    assert total_leads_in(folders.produced_deck()) == "72"
+    assert "has no Campus Block for" not in printed, (
+        "the one block covers the one Campus; saying otherwise is a false alarm"
+    )
+
+
+def test_a_deck_that_never_names_its_campus_is_flagged_when_the_export_has_several(
+    tmp_path, capsys
+):
+    """Nothing on disk says which row is the block's, so no row is used."""
+    field_map = read_field_map()
+    campus = field_map["campuses"][0]
+    campus["campus"] = None
+    # Off for the same reason `make_inputs` turns them off: this is a test about a
+    # Campus name, and an uncropped Ranking Screenshot would flag the deck anyway.
+    campus.pop("blog_rankings", None)
+    campus.pop("placements", None)
+    folders = make_inputs(
+        tmp_path,
+        field_map_json=field_map,
+        master_report_rows=[
+            dict(campus="Financial District", total_leads=400, qualified_leads=1, new_leads=1),
+            dict(campus="Kompally", total_leads=500, qualified_leads=1, new_leads=1),
+        ],
+    )
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "flagged" in printed
+    assert "the deck does not name this Campus" in printed and "carries 2" in printed
+    deck = folders.produced_deck()
+    assert deck.exists(), "a Flagged Report is kept, not deleted"
+    assert total_leads_in(deck) not in ("400", "500"), (
+        "the block keeps the seed's number rather than taking one of the two rows"
+    )
+
+
 def test_an_export_carrying_two_schools_skips_that_client(tmp_path, capsys):
     """The guard that replaces matching every row against the Client's name.
 

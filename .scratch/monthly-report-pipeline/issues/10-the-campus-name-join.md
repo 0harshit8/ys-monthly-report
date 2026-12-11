@@ -36,14 +36,16 @@ Measured against the four real `2026-11` exports on disk:
 
 Two of four. Nobody has seen the other 41 exports, so the real rate is unknown.
 
+Three of four since the `null` half was built: only Acumen is left, and it is the half
+that needs a person.
+
 ## The two halves, and they are not the same
 
-**The 16 `null` ones look mechanical.** Every one is a field map with exactly one Campus
-Block. One block and an export with exactly one `Area` row leaves nothing to choose
-between, so the run could take the export's own `Area` and no guess would be made. That
-is the same reasoning that removed the `School Name` match. It is not written yet because
-it was out of scope of the change that found it, and because "exactly one row" has to be
-enforced, not assumed.
+**The 16 `null` ones were mechanical, and are done.** A Campus Block with no name reads
+the export's only `Area`; an export carrying more than one leaves the block alone and
+flags the report, because nothing on disk says which row is its. Same reasoning as the
+`School Name` match that went before it, and "exactly one row" is enforced rather than
+assumed. CGR Academy, the one `null` Client with a real export on disk, reads now.
 
 **The named ones need a person.** `Shankarpalle` against `Mokila` is not a missing name,
 it is a different one, and the two are adjacent places near Hyderabad. Either the deck
@@ -53,7 +55,7 @@ every month — the failure ADR 0011 and ADR 0026 both exist to prevent.
 
 ## Done when
 
-- [ ] A single-block field map with `campus: null` reads the export's only `Area`, and an
+- [x] A single-block field map with `campus: null` reads the export's only `Area`, and an
       export with more than one row for such a Client is refused rather than guessed at
 - [ ] Every named `campus` has been checked against that Client's real export, once the
       exports are on disk

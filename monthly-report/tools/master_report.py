@@ -50,12 +50,33 @@ def read_campus(path, campus):
 
     The export carries no month of its own. Which month it belongs to is said by the
     folder it sits in, which `monthly_report` builds from the month being run.
+
+    `campus` is None for a Campus Block whose deck never names its Campus: a deck with
+    one Campus has no title slide to take the name from, which is 16 of the 61 blocks.
+    Then the export has to say it, and it can only say it when it carries one Campus --
+    one Client's export with one row leaves nothing to choose between. With more than
+    one the block is left alone and flagged, because nothing on disk says which row is
+    its (ADR 0011).
     """
-    for row in _rows(path):
+    rows = _rows(path)
+    if campus is None:
+        campus = _unnamed_campus(path, rows)
+    for row in rows:
         if _text(row[CAMPUS_COLUMN]) == campus:
             return {name: _text(row[column]) for name, column in LEAD_COLUMNS.items()}
 
     raise CampusMissing(f"{path.name} has no row for {campus}")
+
+
+def _unnamed_campus(path, rows):
+    """The Campus an export carries, when the deck did not name one. Never a guess."""
+    carried = _campuses_in(rows)
+    if len(carried) != 1:
+        raise CampusMissing(
+            f"the deck does not name this Campus and {path.name} carries "
+            f"{len(carried)}: {', '.join(carried) or 'none'}"
+        )
+    return carried[0]
 
 
 def campuses(path):
@@ -65,8 +86,12 @@ def campuses(path):
     a Campus in here with no Campus Block is news for the summary rather than a reason
     to touch the deck (ADR 0006, ADR 0011).
     """
+    return _campuses_in(_rows(path))
+
+
+def _campuses_in(rows):
     found = []
-    for row in _rows(path):
+    for row in rows:
         campus = _text(row[CAMPUS_COLUMN])
         if campus and campus not in found:
             found.append(campus)

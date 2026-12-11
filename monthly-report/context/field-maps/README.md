@@ -84,7 +84,9 @@ These are read between the lines of the deck, and each file's `notes` says so:
 - **`campus`** has to match the `Area` column of that Client's Master Report. A deck
   with several Campus Blocks names each one on a title slide. A deck with one does not
   name it at all, so it is taken from that Client's own `/search?q=<locality>` Placement
-  URL, and 16 of the 45 have no such link and carry `null`.
+  URL, and 16 of the 45 have no such link and carry `null`. `null` is not a gap to fill
+  in: the run reads the export's only `Area`, which a one-Campus Client's export has
+  exactly one of, and flags the block rather than choosing when there are several.
 - **`yellowslate_slug`** is the slug in a Campus's `/school/<city>/<slug>` link on
   Yellow Slate's own listing, which is how the browser finds a Campus on a page. No deck
   carries it; it is the Client slug and the Campus name joined.

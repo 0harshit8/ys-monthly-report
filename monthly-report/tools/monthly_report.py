@@ -976,7 +976,12 @@ def _campuses_with_no_block(field_map, export_path):
         carried = master_report.campuses(export_path)
     except master_report.MasterReportProblem:
         return []
+    # A Campus Block whose deck never names its Campus covers the export's only one,
+    # the same way `master_report.read_campus` reads it. Without this every such
+    # Client would be told its one Campus has no Campus Block.
     reported = {campus["campus"] for campus in field_map["campuses"]}
+    if None in reported and len(carried) == 1:
+        reported = (reported - {None}) | {carried[0]}
     return [
         f"the Master Report also has {campus}, which this Client's field map has no "
         "Campus Block for, so nothing was reported for it"
