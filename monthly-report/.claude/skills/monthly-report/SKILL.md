@@ -22,7 +22,10 @@ anywhere else: they live in the script, in one place, so they cannot drift.
    This spends real Decodo credit, one search per Reported Keyword, so run it once. The
    same step also takes each Placement Screenshot off Yellow Slate's own site, which
    costs nothing but is slow, and writes down which page and position each Campus was
-   found at. It prints where it put the crops file and stops.
+   found at. It also reads the Client tracking sheet, which costs nothing, and writes
+   down what it says about this month's blog and Quora post per Client (ADR 0026); a
+   sheet it cannot read is one printed line and not a stopped run. It prints where it
+   put the crops file and stops.
 3. **Crop them.** Launch the `crop-ranking-screenshots` agent and give it the path to
    that crops file. It looks at each screenshot and fills the file in. Do not do this
    step yourself inline and do not edit the crops file by hand: one place decides crops,
@@ -41,13 +44,18 @@ anywhere else: they live in the script, in one place, so they cannot drift.
    and the next run will redo it on its own. A Campus that was not found on any page
    of its Yellow Slate listing is a flag, not a failure: it means the Campus has
    dropped off that page since last month, and a person needs to see that.
-6. **Explain it in plain English.** How many Monthly Reports were produced, which are
+6. **Pass on what the tracking sheet said.** A Client whose note says this month's
+   blog is not live, or that no sheet rows are mapped for it, is not a broken deck — the
+   deck is done and the numbers in it are right. It is something the person sending the
+   report should know. A Client that says no sheet rows are mapped for it is instead a
+   job for whoever keeps `context/tracking-names.json`.
+7. **Explain it in plain English.** How many Monthly Reports were produced, which are
    Flagged Reports and why, which Clients were skipped and what was missing for them.
    Say the numbers plainly. Do not soften a failure.
-7. **Help decide what to do next.** For each flag, say what you would do: review the
+8. **Help decide what to do next.** For each flag, say what you would do: review the
    deck, fix an input and redo that Client, or send it as it is. Recommend, do not
    decide.
-8. **Say what you did not check.** The run only checks what its checks cover. A crop is
+9. **Say what you did not check.** The run only checks what its checks cover. A crop is
    judgement, so no check can tell a good one from a bad one: a person opening the deck
    is the only thing that catches a crop that looks wrong. Say so.
 

@@ -13,10 +13,11 @@ from pathlib import Path
 
 from export import powerpoint
 from ranking.decodo import PRICE_PER_REQUEST, DecodoMissing
-from tools import crops, deck, master_report, placements, verify
+from tools import crops, deck, master_report, placements, tracking, verify
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_FIELD_MAPS = HERE.parent / "context" / "field-maps"
+DEFAULT_TRACKING_NAMES = HERE.parent / "context" / "tracking-names.json"
 DEFAULT_RUN_LOG = HERE.parent / "memory" / "run-log.md"
 RUN_LOG_HEADER = (
     "| date | clients in | done | flagged | failed | note |\n|---|---|---|---|---|---|\n"
@@ -151,7 +152,7 @@ class Result:
         return self.deck_path is not None and bool(self.flags)
 
 
-def main(argv=None, buy=None, take=None, cap=SPEND_CAP, export=None):
+def main(argv=None, buy=None, take=None, cap=SPEND_CAP, export=None, read_sheet=None):
     args = _parse_args(argv)
     if not args.fetch and args.master_reports is None:
         print("--master-reports is needed to build decks; --fetch does not use it")
@@ -170,6 +171,8 @@ def main(argv=None, buy=None, take=None, cap=SPEND_CAP, export=None):
                 take=take,
                 cap=cap,
                 run_log=args.run_log,
+                tracking_names=args.tracking_names,
+                read_sheet=read_sheet,
             ):
                 print(line)
             return 0
@@ -219,6 +222,8 @@ def fetch(
     cap=SPEND_CAP,
     run_log=None,
     retries=None,
+    tracking_names=DEFAULT_TRACKING_NAMES,
+    read_sheet=None,
 ):
     """The first half of a run: buy this month's Ranking Screenshots.
 
@@ -230,6 +235,8 @@ def fetch(
         from ranking.decodo import screenshot as buy
     if take is None:
         from placements.yellowslate import screenshot as take
+    if read_sheet is None:
+        from tracking.sheet import fetch as read_sheet
 
     spend = Spend(cap=cap)
     retries = retries or Retries()
@@ -287,6 +294,9 @@ def fetch(
         )
         finished.append(field_map["client"])
 
+    # Read once for the whole run, not once per Client: it is one HTTP request for
+    # every Client's row, and it costs nothing, so a capped run still gets it.
+    lines.extend(_read_tracking(month, output, tracking_names, read_sheet))
     # Written even on a capped run: the screenshots already paid for are on disk, and a
     # crops file without them would mean buying them a second time.
     crops.write_blanks(crops_path, month, waiting)
@@ -391,6 +401,42 @@ def _city_of(search_location):
 def _placements_path(output, month):
     """Where the fetch half leaves what it found. Nobody fills this one in by hand."""
     return output / month / "placements.json"
+
+
+def _tracking_path(output, month):
+    """Where the fetch half leaves what the Client tracking sheet said (ADR 0026)."""
+    return output / month / "tracking.json"
+
+
+def _read_tracking(month, output, tracking_names, read_sheet):
+    """Read the Client tracking sheet and write down what it says about this month.
+
+    One request for the whole run. A sheet that cannot be read costs the notes and not
+    the run: forty-five Monthly Reports must not wait on a hand-kept spreadsheet, and
+    every number in them comes from the Master Report regardless (ADR 0003). So the
+    problem is said out loud in the fetch's own output and the build half carries on
+    without it.
+    """
+    try:
+        sheet, tab, year, names = tracking.read_names(tracking_names)
+        entries = tracking.for_clients(
+            read_sheet(sheet, tab), tracking.month_name(month, year), names
+        )
+    except tracking.TrackingProblem as problem:
+        return [f"The Client tracking sheet was not read: {problem}"]
+    path = tracking.write(_tracking_path(output, month), month, sheet, tab, entries)
+    rows = sum(len(entry.rows) for entry in entries.values())
+    unmapped = [slug for slug, entry in entries.items() if not entry.mapped]
+    lines = [
+        f"The Client tracking sheet gave {_count(rows, 'row')} for "
+        f"{_month_name(month)}, written to {path}."
+    ]
+    if unmapped:
+        lines.append(
+            f"{_count(len(unmapped), 'Client')} have no tracking-sheet rows mapped "
+            f"and are left out of it: {_names(unmapped)}. Map them in {tracking_names}."
+        )
+    return lines
 
 
 def _take_placements(field_map, slug, seed_path, folder, take, taken, problems):
@@ -589,6 +635,7 @@ def run(
     record_path = _placements_path(output, month)
     found = placements.read(record_path) if record_path.exists() else {}
     last_month = _last_months_placements(output, month)
+    tracked = _this_months_tracking(output, month)
     return [
         _one_client(
             month,
@@ -599,6 +646,7 @@ def run(
             decided,
             found,
             last_month,
+            tracked,
             export or powerpoint.to_pdf,
             # Naming one Client is how a deck that failed review is redone, so it is
             # the one run that writes over a Monthly Report already on disk.
@@ -622,6 +670,19 @@ def _last_months_placements(output, month):
         return {}
 
 
+def _this_months_tracking(output, month):
+    """What the fetch half read out of the Client tracking sheet, or nothing.
+
+    Missing or unreadable costs the notes and not the run, for the reason given in
+    `_read_tracking`: a run whose fetch half never reached the sheet still produces
+    every Monthly Report, it just says nothing about this month's blogs.
+    """
+    try:
+        return tracking.read(_tracking_path(output, month))
+    except tracking.TrackingProblem:
+        return {}
+
+
 def _previous_month(month):
     """The month before this one, as YYYY-MM."""
     year, number = (int(part) for part in month.split("-"))
@@ -637,6 +698,7 @@ def _one_client(
     decided,
     found,
     last_month,
+    tracked,
     export,
     redo=False,
 ):
@@ -706,6 +768,10 @@ def _one_client(
 
     result.deck_path = out_path
     result.notes = _campuses_with_no_block(field_map, export_path)
+    said = tracked.get(map_path.stem)
+    complaint = said.complaint(_month_name(month)) if said else None
+    if complaint:
+        result.notes.append(complaint)
     result.cropped = len(cropped) - len(uncropped)
     result.placed = len(to_place) - len(unplaced)
     result.pdf_path, export_flags = _export(out_path, export)
@@ -1103,6 +1169,12 @@ def _parse_args(argv):
         help="folder of exports, one sub-folder per month: <folder>/YYYY-MM/<client>.csv",
     )
     parser.add_argument("--field-maps", type=Path, default=DEFAULT_FIELD_MAPS)
+    parser.add_argument(
+        "--tracking-names",
+        type=Path,
+        default=DEFAULT_TRACKING_NAMES,
+        help="the checked map from Client to Client-tracking-sheet School Name",
+    )
     parser.add_argument("--output", type=Path, default=Path("output"))
     parser.add_argument("--run-log", type=Path, default=DEFAULT_RUN_LOG)
     parser.add_argument("--client", help="redo one Client, named as its field map is")

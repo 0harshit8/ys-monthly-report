@@ -82,6 +82,15 @@ person looks when a Reported Keyword has to be changed. A reference only: no fig
 Monthly Report is read from it, and the Monthly Run does not depend on it.
 _Avoid_: keyword tracker, rank sheet, master keyword list
 
+**Client tracking sheet**:
+The hand-kept Google Sheet recording, per Client per month, the blog that was written —
+its status, topic and URL — and the Quora post that went with it. A second sheet, not the
+Keyword Sheet above. An input to the Monthly Run since ADR 0026, but a quiet one: it
+decides no number and writes no slide, and what it produces is a note for the reviewer
+when a month's blog is not live. One tab per year, and its School Name column is joined
+to Clients by `monthly-report/context/tracking-names.json`, never by rule.
+_Avoid_: client sheet, blog tracker, deliverables sheet
+
 **Blog Ranking**:
 How a Yellow Slate blog article appears in Google's results for a keyword, written in the
 Monthly Report as a label beside the keyword, not as a number. One of three places, best

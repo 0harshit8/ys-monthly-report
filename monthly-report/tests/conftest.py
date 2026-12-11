@@ -3,10 +3,11 @@
 import csv
 import json
 import shutil
-
-import pytest
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.error import URLError
+
+import pytest
 
 from pptx import Presentation
 
@@ -66,6 +67,24 @@ def never_open_yellowslate(monkeypatch):
         )
 
     monkeypatch.setattr(yellowslate, "sync_playwright", refuse)
+
+
+@pytest.fixture(autouse=True)
+def never_read_the_tracking_sheet(monkeypatch):
+    """Refuse to reach Google Sheets anywhere in the suite.
+
+    The fetch half reads the Client tracking sheet whenever nothing is passed in its
+    place, so every test that runs `--fetch` would make a real request. Refused the way
+    an unreachable sheet is refused, rather than with an assertion, because that is a
+    case the run handles on purpose: it costs the notes and not the run (ADR 0026), and
+    a test about the sheet passes its own `read_sheet=`.
+    """
+    from tracking import sheet
+
+    def refuse(*_args, **_kwargs):
+        raise URLError("the suite does not reach the network")
+
+    monkeypatch.setattr(sheet, "urlopen", refuse)
 
 
 @pytest.fixture(autouse=True)
