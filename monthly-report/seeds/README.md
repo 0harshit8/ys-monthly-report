@@ -23,8 +23,11 @@ that Client's field map in `context/field-maps/`. The decks arrived named by han
 so each was renamed: the trailing "monthly report" words and punctuation dropped, the rest
 lowercased and hyphenated. Where a Client's own name was shortened in the original file
 name it stays short here — `manchester`, `suchitra`, `akshara`, `sagebrook`, `acumen`,
-`knowledgeum`, `tsus`. The slug is only a file name; the Client's real name comes from the
-field map, which must match the `School Name` column of that Client's Master Report.
+`knowledgeum`, `tsus`. The slug is the only thing that joins a Client's three
+inputs — this deck, its field map, and its Master Report export, saved as
+`<client-slug>.csv`. Saving an export under that name is what says whose it is; the
+export's own `School Name` column is not matched against anything, because the CRM's
+name for a school is usually not the one its deck prints.
 
 ## Where they came from
 

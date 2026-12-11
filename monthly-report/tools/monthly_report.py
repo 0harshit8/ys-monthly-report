@@ -945,9 +945,7 @@ def _writes(field_map, export_path, month):
     writes = []
     for campus in field_map["campuses"]:
         try:
-            values = master_report.read_campus(
-                export_path, field_map["client"], campus["campus"]
-            )
+            values = master_report.read_campus(export_path, campus["campus"])
         except master_report.CampusMissing:
             continue
         values = {**values, "month": _month_name(month)}
@@ -975,7 +973,7 @@ def _campuses_with_no_block(field_map, export_path):
     Saying nothing would let a Campus go unreported for months.
     """
     try:
-        carried = master_report.campuses(export_path, field_map["client"])
+        carried = master_report.campuses(export_path)
     except master_report.MasterReportProblem:
         return []
     reported = {campus["campus"] for campus in field_map["campuses"]}

@@ -74,8 +74,8 @@ field map has — not for a value that is merely missing, which the run already 
 
 Three decks are like that: `aachi-global-school`, `gitanjali-school` and
 `sanskriti-pre-schools`. Each one's file says why. All three are Campus Blocks naming
-different schools inside one deck, and a field map carries one Client name, which is
-what the Master Report is looked up by.
+different schools inside one deck, and one deck is one Client, whose Master Report is
+one export file — so there is nowhere to put the second school's numbers.
 
 ## Three values no deck carries
 

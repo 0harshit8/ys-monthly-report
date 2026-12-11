@@ -3,6 +3,15 @@
 One Client, one export, saved as `<client-slug>.csv` in the master-reports folder.
 The real Yellow Slate CRM export carries 33 columns; these are the five the run needs.
 
+**The file name is the join, and a person makes it.** Saving an export as
+`acumen.csv` is somebody saying this export is Acumen's; a row is then picked by its
+`Area` alone. The `School Name` column is not matched against anything, because the
+name the CRM uses is not the name the deck prints -- the CRM says "Acumen
+International School" where the deck, and so the field map, says "Acumen" -- and of
+45 Clients only a handful agree. Matching on it rejected correct data for most of the
+roster. What is still checked is that the file holds one school and not several, so a
+Campus picked by `Area` cannot come from a different school's row.
+
 ADR 0005 says the CRM API later replaces this reader. It stays the contained change.
 """
 
@@ -31,7 +40,7 @@ class CampusMissing(MasterReportProblem):
     """
 
 
-def read_campus(path, client, campus):
+def read_campus(path, campus):
     """The Lead figures for one Campus, as the export wrote them.
 
     Values come back as text, exactly as the export had them, so that a blank or a
@@ -43,14 +52,14 @@ def read_campus(path, client, campus):
     folder it sits in, which `monthly_report` builds from the month being run.
     """
     for row in _rows(path):
-        if _text(row[CLIENT_COLUMN]) == client and _text(row[CAMPUS_COLUMN]) == campus:
+        if _text(row[CAMPUS_COLUMN]) == campus:
             return {name: _text(row[column]) for name, column in LEAD_COLUMNS.items()}
 
-    raise CampusMissing(f"{path.name} has no row for {client} in {campus}")
+    raise CampusMissing(f"{path.name} has no row for {campus}")
 
 
-def campuses(path, client):
-    """Every Campus this export carries a row for, for one Client, in the file's order.
+def campuses(path):
+    """Every Campus this export carries a row for, in the file's order.
 
     What the CRM thinks this Client has. The field map decides what is reported on, so
     a Campus in here with no Campus Block is news for the summary rather than a reason
@@ -58,8 +67,6 @@ def campuses(path, client):
     """
     found = []
     for row in _rows(path):
-        if _text(row[CLIENT_COLUMN]) != client:
-            continue
         campus = _text(row[CAMPUS_COLUMN])
         if campus and campus not in found:
             found.append(campus)
@@ -81,6 +88,15 @@ def _rows(path):
         raise MasterReportProblem(f"{path.name} has no {', '.join(missing)} column")
     if not rows:
         raise MasterReportProblem(f"{path.name} has its columns but no rows")
+
+    # The guard that replaces matching every row against a Client name: the file name
+    # says whose export this is, so one file holding two schools means the saved file
+    # is not what its name claims, and picking by `Area` could cross between them.
+    schools = sorted({_text(row[CLIENT_COLUMN]) for row in rows})
+    if len(schools) > 1:
+        raise MasterReportProblem(
+            f"{path.name} carries more than one school: {', '.join(schools)}"
+        )
     return rows
 
 

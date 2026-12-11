@@ -528,8 +528,9 @@ def _client_name(blocks):
     """The Client's own name, as its Lead tables write it.
 
     One Campus's table says "Global Edge School Kokapet" and the next "Global Edge
-    School Madhapur", so the Client is what they share. It still has to match the
-    `School Name` column of that Client's Master Report, which no deck carries.
+    School Madhapur", so the Client is what they share. This is the name the run prints
+    and nothing joins on it: the Master Report export is found by the Client's slug, not
+    by this, because the CRM's name for a school is usually not the one its deck prints.
 
     Returns the name and, when the tables did not all say the same thing, what to check
     about it.

@@ -28,9 +28,8 @@ def check(deck_path, seed_path, field_map, export_path):
     # Which Campus a complaint belongs to is only said when there is more than one:
     # in a 47-slide deck "total_leads is blank" sends a reviewer nowhere without it.
     several = len(field_map["campuses"]) > 1
-    client = field_map["client"]
     for campus in field_map["campuses"]:
-        for flag in _check_campus(deck_path, seed_path, export_path, client, campus):
+        for flag in _check_campus(deck_path, seed_path, export_path, campus):
             flags.append(f"{campus['campus']}: {flag}" if several else flag)
     # Neither of these is a Campus's complaint: one field map covers every Campus in
     # it, and one file is one weight however many Campuses are in it.
@@ -54,7 +53,7 @@ def _unreviewed(field_map):
     ]
 
 
-def _check_campus(deck_path, seed_path, export_path, client, campus):
+def _check_campus(deck_path, seed_path, export_path, campus):
     """Every complaint about one Campus Block, from its own row of the export."""
     flags = []
     # The slides are checked first because they do not need the export. A Campus
@@ -62,7 +61,7 @@ def _check_campus(deck_path, seed_path, export_path, client, campus):
     flags.extend(_check_rankings(deck_path, seed_path, campus.get("blog_rankings", [])))
     flags.extend(_check_placements(deck_path, seed_path, campus.get("placements", [])))
     try:
-        expected = master_report.read_campus(export_path, client, campus["campus"])
+        expected = master_report.read_campus(export_path, campus["campus"])
     except master_report.MasterReportProblem as problem:
         return flags + [str(problem)]
     flags.extend(_lead_count_swing(seed_path, campus, expected))

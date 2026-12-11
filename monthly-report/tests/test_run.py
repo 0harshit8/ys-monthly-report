@@ -209,6 +209,54 @@ def test_an_export_missing_a_column_skips_that_client_and_the_run_carries_on(
     assert folders.run_log.read_text(encoding="utf-8").strip().endswith("|")
 
 
+def test_an_export_naming_the_school_differently_to_the_deck_is_still_read(
+    tmp_path, capsys
+):
+    """The CRM's name for a school is not the one its deck prints.
+
+    The export says "Acumen International School" where the deck, and so the field
+    map, says "Acumen"; of 45 Clients only a handful agree. The row is picked by its
+    `Area`, and the file name is what says whose export this is.
+    """
+    folders = make_inputs(
+        tmp_path,
+        master_report_text=(
+            "School ID,School Name,City,Area,Total Leads,Qualified Leads,Total New Leads\n"
+            f"13941,A Name No Deck Prints,Hyderabad,{CAMPUS},72,55,17\n"
+        ),
+    )
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "1 Client in, 1 done, 0 flagged, 0 skipped" in printed
+    assert total_leads_in(folders.produced_deck()) == "72"
+
+
+def test_an_export_carrying_two_schools_skips_that_client(tmp_path, capsys):
+    """The guard that replaces matching every row against the Client's name.
+
+    One file is one Client's export, said by the name a person saved it under. A file
+    holding two schools is not what its name claims, and a Campus picked by `Area`
+    could take another school's row.
+    """
+    folders = make_inputs(
+        tmp_path,
+        master_report_text=(
+            "School ID,School Name,City,Area,Total Leads,Qualified Leads,Total New Leads\n"
+            f"13941,{CLIENT},Hyderabad,{CAMPUS},72,55,17\n"
+            f"13942,Somebody Else School,Hyderabad,{CAMPUS},400,300,100\n"
+        ),
+    )
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert f"{CLIENT}: skipped" in printed
+    assert "carries more than one school" in printed
+    assert not folders.produced_deck().exists()
+
+
 def test_a_field_map_wanting_a_value_the_export_lacks_skips_that_client(tmp_path, capsys):
     field_map = read_field_map()
     field_map["campuses"][0]["fields"].append(
@@ -1007,7 +1055,7 @@ def test_a_campus_the_master_report_has_no_row_for_is_flagged_and_filled_with_no
 
     printed = capsys.readouterr().out
     assert "flagged" in printed
-    assert f"{KPHB}: " in printed and f"has no row for {GLOBAL_EDGE}" in printed
+    assert f"{KPHB}: " in printed and f"has no row for {KPHB}" in printed
     deck = produced(folders)
     assert deck.exists(), "a Flagged Report is kept, not deleted"
     assert values_in(deck, field_map, KOKAPET, "total_leads") == {"total_leads": "80"}
