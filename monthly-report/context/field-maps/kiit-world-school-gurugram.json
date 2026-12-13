@@ -4,12 +4,13 @@
   "read_from": "the 2026-10 Monthly Report, 17 slides, 1 Campus Block",
   "notes": [
     "The Campus name 'Badshahpur Sohna Road Highway' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
-    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "The Campus name was set to null on 2026-12-13. It had read 'Badshahpur Sohna Road Highway', which draft_field_map.py read out of this deck's own /search?q= link -- no slide of this deck names a Campus, so nothing ever said that is what the CRM's Area column calls it. null is what this deck actually says: one Campus Block, no name. The run then reads the export's only Area, whatever the CRM calls it, and refuses rather than guesses if the export carries more than one row (ADR 0011, issue 10)."
   ],
   "reviewed": null,
   "campuses": [
     {
-      "campus": "Badshahpur Sohna Road Highway",
+      "campus": null,
       "search_location": "Gurugram,Haryana,India",
       "yellowslate_slug": "kiit-world-school-gurugram-badshahpur-sohna-road-highway",
       "fields": [

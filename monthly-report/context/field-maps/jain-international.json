@@ -5,7 +5,7 @@
   "notes": [
     "Slide 8 carries 3 arrows, not two. The two mapped are the pair drawn before the picture, where every other Blog Ranking slide in this deck puts them; the extra one was added by hand, the run leaves it where it is, and this Monthly Report is flagged every month until a person removes it.",
     "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
-    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found"
+    "A Campus Block whose Campus the deck does not name: one Campus Block, so no Campus title slide to take a name from. The run reads the export's only Area, and refuses rather than guesses if the export carries more than one row (ADR 0011, issue 10)."
   ],
   "reviewed": null,
   "campuses": [

@@ -4,7 +4,7 @@
   "read_from": "the 2026-10 Monthly Report, 15 slides, 1 Campus Block",
   "notes": [
     "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
-    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found",
+    "A Campus Block whose Campus the deck does not name: one Campus Block, so no Campus title slide to take a name from. The run reads the export's only Area, and refuses rather than guesses if the export carries more than one row (ADR 0011, issue 10).",
     "To confirm: no Leads table anywhere in the deck, so the deck does not say what this Client is called"
   ],
   "reviewed": null,

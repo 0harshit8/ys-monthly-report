@@ -5,7 +5,7 @@
   "notes": [
     "Slides that would have been named alike — blog_ranking_sharanya_narayani_international_school_bangalore — carry their slide number in the name as well, because the name is how the two halves of a run find each other's pictures.",
     "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
-    "To confirm: a Campus Block whose Campus the deck does not name, so its row of the Master Report cannot be found"
+    "A Campus Block whose Campus the deck does not name: one Campus Block, so no Campus title slide to take a name from. The run reads the export's only Area, and refuses rather than guesses if the export carries more than one row (ADR 0011, issue 10)."
   ],
   "reviewed": null,
   "campuses": [

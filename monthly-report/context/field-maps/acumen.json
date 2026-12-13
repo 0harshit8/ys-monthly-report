@@ -5,12 +5,13 @@
   "notes": [
     "Slide 10 carries no Blog Ranking label in brackets, so the run cannot write one and this Monthly Report is flagged every month until a person adds it to the deck.",
     "The Campus name 'Shankarpalle' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
-    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "The Campus name was set to null on 2026-12-13. It had read 'Shankarpalle', which draft_field_map.py read out of this deck's own /search?q= link -- no slide of this deck names a Campus, so nothing ever said that is what the CRM's Area column calls it. null is what this deck actually says: one Campus Block, no name. The run then reads the export's only Area, whatever the CRM calls it, and refuses rather than guesses if the export carries more than one row (ADR 0011, issue 10). Its 2026-11 export is the proof this field was wrong: the one row says Mokila, so 'Shankarpalle' matched nothing and the Campus Block kept last month's Lead figures every month it was asked for."
   ],
   "reviewed": null,
   "campuses": [
     {
-      "campus": "Shankarpalle",
+      "campus": null,
       "search_location": "Hyderabad,Telangana,India",
       "yellowslate_slug": "acumen-shankarpalle",
       "fields": [

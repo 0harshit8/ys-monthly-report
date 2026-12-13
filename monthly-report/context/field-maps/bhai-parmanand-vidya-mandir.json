@@ -6,12 +6,13 @@
     "Slide 11 carries no Blog Ranking label in brackets, so the run cannot write one and this Monthly Report is flagged every month until a person adds it to the deck.",
     "Slides that would have been named alike — search_q_anand_vihar — carry their slide number in the name as well, because the name is how the two halves of a run find each other's pictures.",
     "The Campus name 'Anand Vihar' was read from this deck's own /search?q= link, because a deck with one Campus Block carries no Campus title slide. It has to match the Area column of this Client's Master Report, and nothing in the deck says it does.",
-    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means."
+    "Drafted by tools/draft_field_map.py over this Client's own deck and checked entry by entry against it (ADR 0020). Nobody has seen a Monthly Report built from it yet, which is what \"reviewed\" being null means.",
+    "The Campus name was set to null on 2026-12-13. It had read 'Anand Vihar', which draft_field_map.py read out of this deck's own /search?q= link -- no slide of this deck names a Campus, so nothing ever said that is what the CRM's Area column calls it. null is what this deck actually says: one Campus Block, no name. The run then reads the export's only Area, whatever the CRM calls it, and refuses rather than guesses if the export carries more than one row (ADR 0011, issue 10)."
   ],
   "reviewed": null,
   "campuses": [
     {
-      "campus": "Anand Vihar",
+      "campus": null,
       "search_location": "Delhi,Delhi,India",
       "yellowslate_slug": "bhai-parmanand-vidya-mandir-anand-vihar",
       "fields": [
