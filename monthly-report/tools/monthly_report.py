@@ -452,7 +452,7 @@ def _take_placements(field_map, slug, seed_path, folder, take, taken, problems):
             campus_slug = campus.get("yellowslate_slug")
             if not campus_slug:
                 lines.append(
-                    f"{field_map['client']}: {campus['campus']} has no "
+                    f"{field_map['client']}: {_the_campus(field_map, campus)} has no "
                     "yellowslate_slug, so it cannot be found on a Yellow Slate page"
                 )
                 continue
@@ -502,23 +502,32 @@ def _take_placements(field_map, slug, seed_path, folder, take, taken, problems):
                 f"{placement['name']} ({problem})"
             )
             continue
+        # The slug the page answered to, which is the field map's unless the page
+        # had the Campus under another one. Written down as what was actually used.
+        used = (found.slug if found is not None else None) or campus_slug
         taken.append(
             placements.Taken(
                 client=slug,
                 campus=campus["campus"],
                 placement=placement["name"],
-                slug=campus_slug,
+                slug=used,
                 url=url,
                 found=found,
             )
         )
         if found is None:
             lines.append(
-                f"{field_map['client']}: {campus['campus']} was not found on any "
-                f"page of {url}"
+                f"{field_map['client']}: {_the_campus(field_map, campus)} was not "
+                f"found on any page of {url}"
             )
         else:
             got += 1
+            if used != campus_slug:
+                lines.append(
+                    f"{field_map['client']}: {url} has no {campus_slug}, which is "
+                    f"this Campus's yellowslate_slug; it calls the Campus {used}, "
+                    "and that is what the picture was taken of"
+                )
     if any(campus.get("placements") for campus in field_map["campuses"]):
         lines.append(
             f"{field_map['client']}: {_count(got, 'Placement Screenshot')} taken"
@@ -746,7 +755,7 @@ def _one_client(
     export_path = master_reports / month / f"{map_path.stem}.csv"
     for what, path in (("seed Monthly Report", seed_path), ("Master Report", export_path)):
         if not path.exists():
-            result.skipped = f"no {what} at {path}"
+            result.skipped = f"no {what} at {path}{_but_the_folder_holds(path)}"
             return result
 
     out_path = deck.copy_seed(seed_path, out_path)
@@ -872,25 +881,36 @@ def _placements(field_map, slug, found, last_month):
     seed's picture: a slide showing some other school would say less than nothing. One
     that was found, but lower than last month, gets this month's picture and a flag.
     """
-    to_place, flags = [], []
+    to_place, flags, said = [], [], set()
     for campus in field_map["campuses"]:
+        called = _the_campus(field_map, campus)
         for placement in campus.get("placements", []):
             where = found.get((slug, placement["name"]))
             if where is None:
                 flags.append(
-                    f"no Placement Screenshot was taken for {campus['campus']} on the "
+                    f"no Placement Screenshot was taken for {called} on the "
                     f"{placement['name']} slide, so it still shows the seed's picture"
                 )
                 continue
             if not where.found:
                 flags.append(
-                    f"{campus['campus']} was not found on any page of {where.url}, so "
+                    f"{called} was not found on any page of {where.url}, so "
                     f"the slide for {placement['name']} still shows the seed's picture"
                 )
                 continue
+            # Once per Campus, not once per slide: one wrong slug is one edit.
+            wanted = campus.get("yellowslate_slug")
+            if where.slug and wanted and where.slug != wanted and wanted not in said:
+                said.add(wanted)
+                flags.append(
+                    f"{called}'s yellowslate_slug is {wanted}, which Yellow Slate's "
+                    f"pages do not use; they call this Campus {where.slug}, and that "
+                    "is what this month's Placement Screenshots are of, so correct "
+                    "the field map before next month"
+                )
             flags.extend(
                 _slip_complaints(
-                    campus["campus"],
+                    called,
                     where,
                     last_month.get((slug, placement["name"])),
                 )
@@ -903,6 +923,11 @@ def _placements(field_map, slug, found, last_month):
                     f"{problem}"
                 )
     return to_place, flags
+
+
+def _the_campus(field_map, campus):
+    """What to call a Campus in a flag. A single-Campus deck names none (ADR 0011)."""
+    return campus.get("campus") or field_map["client"]
 
 
 def _slip_complaints(campus, now, before):
@@ -953,6 +978,22 @@ def _writes(field_map, export_path, month):
         # School's Vasanthnagar block goes straight from its title to Visibility.
         writes.extend((field, values) for field in campus.get("fields", []))
     return writes
+
+
+def _but_the_folder_holds(path):
+    """What the folder does hold, when the file the run wanted is not in it.
+
+    The file name is the join (ADR 0026), so an export saved under the CRM's own
+    download name is skipped with this month's numbers sitting in the folder. Naming
+    the files that are there turns "but I gave you the export" into a rename.
+    """
+    try:
+        others = sorted(other.name for other in path.parent.glob(f"*{path.suffix}"))
+    except OSError:
+        return ""
+    if not others:
+        return "" if path.parent.is_dir() else f"; {path.parent} does not exist"
+    return f"; that folder holds {', '.join(others)}, and the file name is the join"
 
 
 def _month_name(month):

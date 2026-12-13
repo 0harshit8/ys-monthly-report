@@ -586,10 +586,13 @@ def seed_placement_urls():
     return [deck_tools.read_link(SEED_DECK, one) for one in placements_in()]
 
 
-def recorded_take(page=1, position=4, missing=()):
+def recorded_take(page=1, position=4, missing=(), page_slug=None):
     """Stand in for the headless browser: the recorded card crop, saved as if taken.
 
     A Placement whose name is in `missing` comes back as a Campus found on no page.
+    `page_slug` stands in for a page that had the Campus under a slug of its own,
+    which is what the browser comes back with when the field map's slug is not on the
+    page. Named apart from `slug` below, which is the slug the run asked for.
     Every call it was asked to make is kept on the returned function as `asked`.
     """
     from placements.yellowslate import Found
@@ -602,7 +605,7 @@ def recorded_take(page=1, position=4, missing=()):
             return None
         out_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(RECORDED_PLACEMENT, out_path)
-        return Found(image=out_path, page=page, position=position)
+        return Found(image=out_path, page=page, position=position, slug=page_slug)
 
     take.asked = asked
     return take

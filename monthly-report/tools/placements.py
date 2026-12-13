@@ -32,6 +32,8 @@ class Placed:
     image: Path | None
     page: int | None
     position: int | None
+    # The slug the page used, so the build half can see it differ from the field map's.
+    slug: str | None = None
 
     @property
     def found(self):
@@ -99,6 +101,7 @@ def read(path):
                 image=Path(entry["image"]) if was_found else None,
                 page=int(entry["page"]) if was_found else None,
                 position=int(entry["position"]) if was_found else None,
+                slug=entry.get("slug"),
             )
         except (KeyError, TypeError, ValueError) as problem:
             raise PlacementsProblem(

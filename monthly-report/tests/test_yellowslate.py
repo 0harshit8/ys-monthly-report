@@ -123,6 +123,46 @@ def test_a_campus_is_found_by_its_slug_and_not_by_its_name_on_the_page(page, tmp
     assert yellowslate.position_of(page, "sanskriti-international-school-kondapur") == 6
 
 
+def test_an_exact_slug_is_taken_as_it_stands(page):
+    open_listing(page)
+
+    assert yellowslate.as_the_page_has_it(page, KAIROS_SLUG) == KAIROS_SLUG
+
+
+def test_a_slug_the_page_does_not_use_finds_the_one_school_it_can_only_mean(page):
+    """Candiidus's real field map slug, against the real page it was wrong about."""
+    open_listing(page)
+
+    for wrong in (
+        "candiidus-international-school",
+        "candiidus-international-school-jp-colony-patancheru",
+    ):
+        assert (
+            yellowslate.as_the_page_has_it(page, wrong)
+            == "candiidus-international-school-patancheruvu"
+        ), wrong
+
+
+def test_a_slug_two_schools_could_answer_to_is_not_guessed_at(page, tmp_path):
+    """This page has a Sanskriti International and a Sanskriti Global Pre-School."""
+    open_listing(page)
+
+    assert yellowslate.as_the_page_has_it(page, "sanskriti") is None
+    assert yellowslate.capture(page, "sanskriti", tmp_path / "shot.png", pages=1) is None
+    assert not (tmp_path / "shot.png").exists()
+
+
+def test_a_corrected_slug_comes_back_with_the_picture(page, tmp_path):
+    open_listing(page)
+
+    found = yellowslate.capture(
+        page, "candiidus-international-school", tmp_path / "shot.png", pages=1
+    )
+
+    assert found.slug == "candiidus-international-school-patancheruvu"
+    assert (tmp_path / "shot.png").exists()
+
+
 def test_a_page_that_is_not_on_yellowslate_is_refused_rather_than_opened(tmp_path):
     with pytest.raises(yellowslate.PlacementProblem) as refused:
         yellowslate.screenshot(

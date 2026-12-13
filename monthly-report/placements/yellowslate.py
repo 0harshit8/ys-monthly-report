@@ -179,6 +179,8 @@ class Found:
     image: Path
     page: int
     position: int
+    # The slug the page turned out to use, which is not always the one asked for.
+    slug: str | None = None
 
 
 def screenshot(url, slug, out_path, pages=MAX_PAGES, city=None):
@@ -237,13 +239,14 @@ def capture(page, slug, out_path, pages=MAX_PAGES, turn=None, blog=False):
     """
     turn = turn or _turn
     for number in range(1, max(pages, 1) + 1):
-        position = position_of(page, slug)
+        here = as_the_page_has_it(page, slug)
+        position = position_of(page, here) if here else None
         if position is not None:
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            if blog and page.evaluate(OPEN_CAPSULE, slug):
+            if blog and page.evaluate(OPEN_CAPSULE, here):
                 page.wait_for_timeout(OPENING)
-            out_path.write_bytes(_joined(page, slug, blog))
-            return Found(image=out_path, page=number, position=position)
+            out_path.write_bytes(_joined(page, here, blog))
+            return Found(image=out_path, page=number, position=position, slug=here)
         if number == pages or not turn(page, number + 1):
             return None
     return None
@@ -257,6 +260,34 @@ def position_of(page, slug):
     """
     found = _slugs(page)
     return found.index(slug) + 1 if slug in found else None
+
+
+def as_the_page_has_it(page, slug):
+    """The slug this page uses for the Campus the field map's slug means, or None.
+
+    A field map's `yellowslate_slug` is manufactured at onboarding out of the deck and
+    was never compared to the site: of the 61 Campus Blocks, 18 match what Yellow
+    Slate's own anchors say. The rest are a locality missing, a locality the site
+    renamed, or the deck's short name where the site has the school's full one. Taking
+    the slug as final means no picture and a slide that silently keeps last month's.
+
+    So an exact match is used as it stands, and otherwise the Campus is looked for by
+    the longest leading part of its slug that **exactly one** school on this page
+    answers to. One school is a correction; two is a choice, and this does not make
+    choices -- a page carrying two of a Client's campuses would otherwise put one
+    campus's picture on the other's slide, which is the failure ADR 0011 exists for.
+    A correction is reported and never written back: the field map is a person's file.
+    """
+    here = _slugs(page)
+    if slug in here:
+        return slug
+    parts = slug.split("-")
+    for keep in range(len(parts), 0, -1):
+        start = "-".join(parts[:keep])
+        near = [one for one in here if one == start or one.startswith(f"{start}-")]
+        if len(near) == 1:
+            return near[0]
+    return None
 
 
 def card(page, slug, blog=False):

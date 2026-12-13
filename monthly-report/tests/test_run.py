@@ -150,6 +150,22 @@ def test_a_client_with_no_master_report_is_skipped_and_named(tmp_path, capsys):
     assert "0 done, 0 flagged, 1 skipped" in printed
 
 
+def test_a_skip_names_the_export_that_is_in_the_folder_under_another_name(
+    tmp_path, capsys
+):
+    """The commonest skip is an export saved under the CRM's own download name."""
+    folders = make_inputs(tmp_path, master_report=False)
+    wrong_name = folders.exports_for(MONTH) / "master-report-2026-11-01_2026-11-30.csv"
+    wrong_name.parent.mkdir(parents=True, exist_ok=True)
+    wrong_name.write_text("School Name,Area\n", encoding="utf-8")
+
+    monthly_report.main(folders.argv())
+
+    printed = capsys.readouterr().out
+    assert "no Master Report at" in printed
+    assert "that folder holds master-report-2026-11-01_2026-11-30.csv" in printed
+
+
 def test_nothing_in_the_run_can_reach_the_network_at_all():
     """No network client is imported, so no test can contact one by accident.
 
@@ -857,6 +873,27 @@ def test_a_placement_nobody_looked_at_does_not_read_as_a_campus_that_has_gone(
     assert "no Placement Screenshot was taken" in printed
     assert "was not found on any page" not in printed
     assert "0 Placement Screenshots placed" in printed
+
+
+def test_a_slug_the_page_corrected_is_written_down_and_flagged_once(tmp_path, capsys):
+    """The field map is a person's file, so a corrected slug is reported, not written."""
+    folders = make_inputs(tmp_path, placements=True)
+    take_placements(folders, page_slug="kairos-international-school-somewhere-else")
+    fetched = capsys.readouterr().out
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert "it calls the Campus kairos-international-school-somewhere-else" in fetched
+    assert "yellowslate_slug is kairos-international-school-financial-district" in printed
+    assert printed.count("which Yellow Slate's pages do not use") == 1, (
+        "one wrong slug is one edit, however many Placement slides it cost"
+    )
+    assert (
+        record_for(folders, placements_in()[0]["name"])["slug"]
+        == "kairos-international-school-somewhere-else"
+    ), "what was written down is the slug the picture is actually of"
+    assert folders.produced_deck().exists(), "a corrected slug does not stop the run"
 
 
 # --- This month against last month -------------------------------------------
