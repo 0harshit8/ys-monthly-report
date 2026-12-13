@@ -84,14 +84,6 @@ without those six exports. A disagreement here is also cheap to see: the run alr
 flags the Campus whose row was not found, and separately notes every `Area` in the
 export that no Campus Block covers, so both sides of a mismatch are named.
 
-## Known wart, not blocking
-
-36 of the 45 Clients now have a nameless Campus Block, and several flag messages
-interpolate `campus["campus"]` straight into their text, so they read "None was not
-found on any page of …". The Client and the slide are named in the same line, so nothing
-is ambiguous — it is just noise. It predates this change (the first 16 had it) and is
-worth a one-line fallback to the Client name in `monthly_report.py`.
-
 ## Done when
 
 - [x] A single-block field map with `campus: null` reads the export's only `Area`, and an

@@ -29,8 +29,11 @@ def check(deck_path, seed_path, field_map, export_path):
     # in a 47-slide deck "total_leads is blank" sends a reviewer nowhere without it.
     several = len(field_map["campuses"]) > 1
     for campus in field_map["campuses"]:
+        # A Campus Block the deck never named has no name to say, and the
+        # Client's is what a reviewer can look up (ADR 0011).
+        called = campus["campus"] or field_map["client"]
         for flag in _check_campus(deck_path, seed_path, export_path, campus):
-            flags.append(f"{campus['campus']}: {flag}" if several else flag)
+            flags.append(f"{called}: {flag}" if several else flag)
     # Neither of these is a Campus's complaint: one field map covers every Campus in
     # it, and one file is one weight however many Campuses are in it.
     return _unreviewed(field_map) + flags + _check_pdf(deck_path)

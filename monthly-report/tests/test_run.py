@@ -1160,6 +1160,50 @@ def test_a_campus_the_master_report_has_no_row_for_is_flagged_and_filled_with_no
     )
 
 
+def test_a_flag_for_a_campus_the_deck_never_named_says_the_client_not_none(
+    tmp_path, capsys
+):
+    """36 of the 61 Campus Blocks carry no Campus name, because a deck with one Campus
+    has no title slide to take one from (issue 10). "None: the deck does not name this
+    Campus" is a reviewer being told nothing twice."""
+    field_map = global_edge_field_map()
+    for campus in field_map["campuses"]:
+        if campus["campus"] == KPHB:
+            campus["campus"] = None
+    folders = global_edge_inputs(
+        tmp_path,
+        field_map=field_map,
+        rows=[
+            dict(campus=campus, **numbers)
+            for campus, numbers in GLOBAL_EDGE_LEADS.items()
+        ],
+    )
+
+    assert monthly_report.main(folders.argv()) == 0
+
+    printed = capsys.readouterr().out
+    assert f"{GLOBAL_EDGE}: the deck does not name this Campus" in printed
+    assert "None: " not in printed
+
+
+def test_the_fetch_half_names_the_client_when_a_nameless_campus_has_no_search_location(
+    tmp_path, capsys
+):
+    """The two gaps meet here: no Campus name to print, and nothing to print it about."""
+    field_map = read_field_map()
+    block = field_map["campuses"][0]
+    block["campus"] = None
+    block.pop("search_location", None)
+    block.pop("placements", None)
+    folders = make_inputs(tmp_path, field_map_json=field_map)
+
+    monthly_report.main(folders.argv() + ["--fetch"], buy=recorded_buy)
+
+    printed = capsys.readouterr().out
+    assert f"{CLIENT}: {CLIENT} has no search_location" in printed
+    assert "None has no search_location" not in printed
+
+
 def test_a_campus_with_no_campus_block_is_named_in_the_summary_and_adds_no_slide(
     tmp_path, capsys
 ):

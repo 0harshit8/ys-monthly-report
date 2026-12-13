@@ -571,8 +571,9 @@ def _fetch_one_client(
         geo = campus.get("search_location")
         if not geo:
             lines.append(
-                f"{field_map['client']}: {campus['campus']} has no search_location, "
-                "so its keywords cannot be searched from the right city"
+                f"{field_map['client']}: {_the_campus(field_map, campus)} has no "
+                "search_location, so its keywords cannot be searched from the "
+                "right city"
             )
             continue
         for ranking, found in zip(rankings, deck.read_rankings(seed_path, rankings)):
