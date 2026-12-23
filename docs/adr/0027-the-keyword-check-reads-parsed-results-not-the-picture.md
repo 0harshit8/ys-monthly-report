@@ -29,6 +29,11 @@ account; a search whose result cannot be saved is not bought.
 
 ## Consequences
 
+- The parsed search is bought rendered (`--headless html`). Google draws the AI
+  Overview with JavaScript, so an unrendered search never has one; the first live
+  check read "None shown" for every keyword until this was found. It is billed at
+  the JavaScript rate, which `PRICE_PER_REQUEST` already counted.
+
 - A Monthly Run makes two Decodo requests per keyword instead of one. About $0.19 more a
   month at ~125 keywords, counted at the screenshot's price (an upper bound) and under the
   same $2 cap.

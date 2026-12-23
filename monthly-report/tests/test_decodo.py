@@ -98,7 +98,8 @@ def test_nothing_here_holds_a_credential(monkeypatch):
 
 
 def test_a_parsed_search_asks_for_data_not_a_picture(monkeypatch):
-    """The Keyword Check's one request per keyword: `--parse`, no `--headless`."""
+    """The Keyword Check's one request per keyword: `--parse`, rendered as HTML so
+    Google's AI Overview is in it, and no picture."""
     payload = b'{"results": {"results": {"organic": [{"pos": 1, "url": "u"}]}}}'
     asked = fake_cli(monkeypatch, writes=payload)
 
@@ -108,7 +109,8 @@ def test_a_parsed_search_asks_for_data_not_a_picture(monkeypatch):
     command, _ = asked[0]
     assert len(asked) == 1
     assert command[1:3] == ["google-search", "kairos school fee"]
-    assert "--parse" in command and "--headless" not in command
+    assert "--parse" in command
+    assert command[command.index("--headless") + 1] == "html"
     assert command[command.index("--geo") + 1] == "Hyderabad,Telangana,India"
     assert command[command.index("--locale") + 1] == "en-IN"
 

@@ -93,7 +93,9 @@ def parsed(keyword, geo):
     Decodo's parsed response (organic results, AI Overviews and the rest).
 
     Same CLI, same errors and the same search location as `screenshot`, with `--parse`
-    and no picture.
+    and no picture. Rendered as HTML because Google draws its AI Overview with
+    JavaScript: unrendered, the response never has one, and every keyword read as
+    "None shown" (measured 2026-12-23 on "Acumen international school fee").
     """
     decodo = shutil.which("decodo")
     if decodo is None:
@@ -105,6 +107,7 @@ def parsed(keyword, geo):
             [
                 decodo, "google-search", keyword,
                 "--parse",
+                "--headless", "html",
                 "--locale", LOCALE,
                 "--geo", geo,
                 "-o", str(out_path),
