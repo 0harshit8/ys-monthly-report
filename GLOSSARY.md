@@ -91,6 +91,26 @@ when a month's blog is not live. One tab per year, and its School Name column is
 to Clients by `monthly-report/context/tracking-names.json`, never by rule.
 _Avoid_: client sheet, blog tracker, deliverables sheet
 
+**Listing Blog**:
+A Yellow Slate article that lists several schools for one search, e.g. "best CBSE
+schools in Kondapur", with the Client inside it. Every Reported Keyword points at one,
+and its URL is the keyword made into a URL:
+`yellowslate.com/blog/best-cbse-schools-in-kondapur…`
+_Avoid_: keyword blog, listing page
+
+**Keyword Check**:
+One parsed Google search per keyword, judged by plain rules — is the Listing Blog cited
+in the AI Overview, is it in the top 2 ordinary results, so does it need a revision — and
+written to the Keyword Check Sheet. Run at the end of the Monthly Run's fetch half, or on
+any day by `/keyword-check` (ADR 0027).
+_Avoid_: rank check, keyword audit
+
+**Keyword Check Sheet**:
+The Google Sheet the Keyword Check writes, one tab per month the check ran (`Dec 2026`),
+rows appended and never overwritten. Not the Keyword Sheet, not the Client tracking
+sheet. The source of truth for which articles need a revision.
+_Avoid_: revision sheet, ranking sheet
+
 **Blog Ranking**:
 How a Yellow Slate blog article appears in Google's results for a keyword, written in the
 Monthly Report as a label beside the keyword, not as a number. One of three places, best

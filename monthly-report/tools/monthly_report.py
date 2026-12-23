@@ -13,7 +13,7 @@ from pathlib import Path
 
 from export import powerpoint
 from ranking.decodo import PRICE_PER_REQUEST, DecodoMissing
-from tools import crops, deck, master_report, placements, tracking, verify
+from tools import crops, deck, keyword_check, master_report, placements, tracking, verify
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_FIELD_MAPS = HERE.parent / "context" / "field-maps"
@@ -152,7 +152,16 @@ class Result:
         return self.deck_path is not None and bool(self.flags)
 
 
-def main(argv=None, buy=None, take=None, cap=SPEND_CAP, export=None, read_sheet=None):
+def main(
+    argv=None,
+    buy=None,
+    take=None,
+    cap=SPEND_CAP,
+    export=None,
+    read_sheet=None,
+    check=None,
+    open_sheet=None,
+):
     args = _parse_args(argv)
     if not args.fetch and args.master_reports is None:
         print("--master-reports is needed to build decks; --fetch does not use it")
@@ -173,6 +182,8 @@ def main(argv=None, buy=None, take=None, cap=SPEND_CAP, export=None, read_sheet=
                 run_log=args.run_log,
                 tracking_names=args.tracking_names,
                 read_sheet=read_sheet,
+                check=check,
+                open_sheet=open_sheet,
             ):
                 print(line)
             return 0
@@ -224,12 +235,18 @@ def fetch(
     retries=None,
     tracking_names=DEFAULT_TRACKING_NAMES,
     read_sheet=None,
+    check=None,
+    open_sheet=None,
 ):
     """The first half of a run: buy this month's Ranking Screenshots.
 
     One screenshot per Reported Keyword, and the keywords are read out of each Client's
     seed Monthly Report, because the previous report is what says what to report on
     (ADR 0006). Writes the crops file the `crop-ranking-screenshots` agent fills in.
+
+    Each keyword is also bought once more as a parsed search for the Keyword Check, and
+    the rows go to the Keyword Check Sheet in one append at the end (ADR 0027). Only
+    when that sheet opens: a search whose result cannot be saved is not bought.
     """
     if buy is None:
         from ranking.decodo import screenshot as buy
@@ -237,10 +254,17 @@ def fetch(
         from placements.yellowslate import screenshot as take
     if read_sheet is None:
         from tracking.sheet import fetch as read_sheet
+    if check is None:
+        from ranking.decodo import parsed as check
 
     spend = Spend(cap=cap)
     retries = retries or Retries()
     waiting, taken, lines, finished, problems = [], [], [], [], []
+    sheet, sheet_problem = _open_keyword_check_sheet(open_sheet)
+    checks = [] if sheet is not None else None
+    # Once per fetch: a fetch that crosses midnight at a month's end must not date its
+    # rows in one month and write them to the next month's tab.
+    today = date.today()
     to_run = _field_maps_to_run(seeds, field_maps, client)
     for index, map_path in enumerate(to_run):
         if not map_path.exists():
@@ -272,6 +296,9 @@ def fetch(
                 spend,
                 retries,
                 problems,
+                check,
+                checks,
+                today,
             )
         )
         if spend.capped:
@@ -302,6 +329,7 @@ def fetch(
     crops.write_blanks(crops_path, month, waiting)
     placements.write(_placements_path(output, month), month, taken)
     _record_requests(output, month, spend.requests)
+    lines.extend(_write_keyword_checks(sheet, sheet_problem, checks, today))
     lines.append(
         f"{_count(len(waiting), 'Ranking Screenshot')} waiting to be cropped. Next: "
         f"the crop-ranking-screenshots agent fills in {crops_path}, then run again "
@@ -317,6 +345,40 @@ def fetch(
     if run_log is not None:
         append_fetch_log(run_log, month, len(finished), problems)
     return lines
+
+
+def _open_keyword_check_sheet(open_sheet):
+    """The Keyword Check Sheet and None, or None and why it cannot be written."""
+    from sheets import keyword_check as sheet_setup
+
+    try:
+        return (open_sheet or sheet_setup.open_sheet)(), None
+    except sheet_setup.SheetSetupMissing as problem:
+        return None, str(problem)
+
+
+def _write_keyword_checks(sheet, sheet_problem, checks, today):
+    """Append this fetch's Keyword Check rows in one call, and say what it did.
+
+    A sheet that cannot be written costs the rows and not the Monthly Reports: the
+    decks are built either way, and the run says plainly that the sheet was not.
+    """
+    if sheet is None:
+        return [f"The Keyword Check Sheet was not written: {sheet_problem}"]
+    if not checks:
+        return ["Keyword Check: no keywords checked, so nothing was written."]
+    try:
+        tab = keyword_check.write(sheet, today, checks)
+    except Exception as problem:  # noqa: BLE001
+        return [
+            f"The Keyword Check Sheet was not written: {type(problem).__name__}: "
+            f"{problem}"
+        ]
+    revisions = keyword_check.revisions(checks)
+    return [
+        f"Keyword Check: {_count(len(checks), 'keyword')} checked, {revisions} "
+        f"need a revision, written to the {tab!r} tab of the Keyword Check Sheet."
+    ]
 
 
 def _spend_path(output, month):
@@ -536,7 +598,8 @@ def _take_placements(field_map, slug, seed_path, folder, take, taken, problems):
 
 
 def _buy_one(buy, keyword, geo, folder, spend, retries):
-    """One Ranking Screenshot, trying a second time when the first is refused.
+    """One Decodo request (a Ranking Screenshot, or a Keyword Check's parsed search),
+    trying a second time when the first is refused.
 
     Returns the path, or None and what went wrong on the last attempt, or None and no
     failure when the cap had no room for this keyword at all. Both attempts are counted
@@ -561,7 +624,18 @@ def _buy_one(buy, keyword, geo, folder, spend, retries):
 
 
 def _fetch_one_client(
-    field_map, slug, seed_path, folder, buy, waiting, spend, retries, problems
+    field_map,
+    slug,
+    seed_path,
+    folder,
+    buy,
+    waiting,
+    spend,
+    retries,
+    problems,
+    check=None,
+    checks=None,
+    today=None,
 ):
     lines, wanted = [], []
     for campus in field_map["campuses"]:
@@ -580,7 +654,7 @@ def _fetch_one_client(
             if found["problem"]:
                 lines.append(f"{field_map['client']}: {found['problem']}")
                 continue
-            wanted.append((ranking, found["values"]["keyword"], geo))
+            wanted.append((ranking, found["values"]["keyword"], geo, campus))
 
     # Every keyword of this Client is asked for at once, REQUESTS_AT_ONCE of them in
     # flight. The cap, not the loop, is what stops a capped run now: `take_one` hands
@@ -596,8 +670,15 @@ def _fetch_one_client(
 
     def buy_group(group):
         return [
-            _buy_one(buy, keyword, geo, folder, spend, retries)
-            for _, keyword, geo in group
+            (
+                _buy_one(buy, keyword, geo, folder, spend, retries),
+                None
+                if checks is None
+                else _buy_one(
+                    lambda k, g, _folder: check(k, g), keyword, geo, folder, spend, retries
+                ),
+            )
+            for _, keyword, geo, _ in group
         ]
 
     with ThreadPoolExecutor(max_workers=REQUESTS_AT_ONCE) as pool:
@@ -607,8 +688,26 @@ def _fetch_one_client(
         }
 
     bought = 0
-    for ranking, keyword, _ in wanted:
-        image_path, failure = next(got[keyword])
+    for ranking, keyword, geo, campus in wanted:
+        (image_path, failure), parsed = next(got[keyword])
+        if parsed is not None:
+            results, check_failure = parsed
+            if results is not None:
+                checks.append(
+                    keyword_check.row(
+                        today,
+                        field_map["client"],
+                        campus.get("campus") or "",
+                        keyword,
+                        geo,
+                        keyword_check.judge(keyword, results),
+                    )
+                )
+            elif check_failure is not None:
+                lines.append(
+                    f"{field_map['client']}: no Keyword Check for {keyword!r}, "
+                    f"{check_failure}"
+                )
         if image_path is None:
             # No failure means the cap stopped this one, and a capped run says so once
             # in its own lines rather than per keyword.

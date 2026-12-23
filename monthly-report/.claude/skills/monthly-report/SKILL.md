@@ -24,8 +24,11 @@ anywhere else: they live in the script, in one place, so they cannot drift.
    costs nothing but is slow, and writes down which page and position each Campus was
    found at. It also reads the Client tracking sheet, which costs nothing, and writes
    down what it says about this month's blog and Quora post per Client (ADR 0026); a
-   sheet it cannot read is one printed line and not a stopped run. It prints where it
-   put the crops file and stops.
+   sheet it cannot read is one printed line and not a stopped run. It also runs the
+   Keyword Check: one more parsed search per keyword, judged and appended to the Keyword
+   Check Sheet (ADR 0027). If that sheet is not set up it buys none of those and says
+   the sheet was not written; the decks are still built. It prints where it put the
+   crops file and stops.
 3. **Crop them.** Launch the `crop-ranking-screenshots` agent and give it the path to
    that crops file. It looks at each screenshot and fills the file in. Do not do this
    step yourself inline and do not edit the crops file by hand: one place decides crops,

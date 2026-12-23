@@ -1824,3 +1824,86 @@ def test_a_leads_table_with_no_month_heading_is_left_alone(tmp_path):
         ["S.No", "School Name", "No:of Leads"],
         ["1", "Kairos International School", "72"],
     ], "the row is this month's figures and nothing else has moved"
+
+
+def test_the_fetch_half_checks_every_keyword_and_writes_the_rows_once(tmp_path, capsys):
+    """The Keyword Check rides along: one parsed search per keyword, one append."""
+    from tests.test_keyword_check import FakeSheet
+
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    sheet = FakeSheet()
+    checked = []
+
+    def check(keyword, geo):
+        checked.append((keyword, geo))
+        return {"organic": [{"pos": 1, "url": "https://yellowslate.com/blog/x"}]}
+
+    monthly_report.main(
+        folders.argv() + ["--fetch"],
+        buy=recorded_buy,
+        check=check,
+        open_sheet=lambda: sheet,
+    )
+
+    printed = capsys.readouterr().out
+    assert len(checked) == 7, "one parsed search per Reported Keyword"
+    assert {geo for _, geo in checked} == {"Hyderabad,Telangana,India"}
+    (tab,) = sheet.tabs
+    (rows,) = tab.appends
+    assert rows[0][0] == "Checked on" and len(rows) == 8, "header and seven rows"
+    assert {row[1] for row in rows[1:]} == {CLIENT}
+    assert {row[2] for row in rows[1:]} == {CAMPUS}
+    assert {row[4] for row in rows[1:]} == {"Hyderabad,Telangana,India"}
+    assert "Keyword Check: 7 keywords checked, 7 need a revision" in printed
+    assert "14 Decodo requests" in printed, "both kinds of request count towards the cap"
+
+
+def test_a_fetch_without_the_sheet_set_up_buys_no_parsed_search(tmp_path, capsys):
+    from sheets.keyword_check import SheetSetupMissing
+
+    folders = make_inputs(tmp_path, blog_rankings=True)
+
+    def no_sheet():
+        raise SheetSetupMissing("KEYWORD_CHECK_SHEET_ID not set in .env")
+
+    def check(keyword, geo):
+        raise AssertionError("a parsed search was bought with nowhere to save it")
+
+    monthly_report.main(
+        folders.argv() + ["--fetch"], buy=recorded_buy, check=check, open_sheet=no_sheet
+    )
+
+    printed = capsys.readouterr().out
+    assert (
+        "The Keyword Check Sheet was not written: KEYWORD_CHECK_SHEET_ID not set in .env"
+        in printed
+    )
+    assert "7 Ranking Screenshots waiting to be cropped" in printed
+
+
+def test_a_keyword_whose_parsed_search_fails_is_one_line_not_a_failed_fetch(
+    tmp_path, capsys, monkeypatch
+):
+    from tests.test_keyword_check import FakeSheet
+
+    monkeypatch.setattr(monthly_report.time, "sleep", lambda _seconds: None)
+
+    folders = make_inputs(tmp_path, blog_rankings=True)
+    sheet = FakeSheet()
+    failing = "Kairos International School admission"
+
+    def check(keyword, geo):
+        if keyword == failing:
+            raise DecodoProblem("limited")
+        return {}
+
+    monthly_report.main(
+        folders.argv() + ["--fetch"],
+        buy=recorded_buy,
+        check=check,
+        open_sheet=lambda: sheet,
+    )
+
+    printed = capsys.readouterr().out
+    assert f"no Keyword Check for {failing!r}" in printed
+    assert len(sheet.tabs[0].appends[0]) == 7, "header and the six that were checked"

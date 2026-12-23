@@ -82,17 +82,25 @@ decided.
 - **The `decodo` CLI** on `PATH`, from npm. It reads `DECODO_AUTH_TOKEN` from the
   environment itself, so no credential passes through this code.
 
-There is no requirements file yet; install the four packages by hand.
+- **For the Keyword Check:** `gspread` and `google-auth`, and a Google service account
+  in Yellow Slate's own Google account with the Keyword Check Sheet shared to it as
+  Editor. Its key file and the sheet's ID go in `monthly-report/.env`
+  (`GOOGLE_SERVICE_ACCOUNT_FILE`, `KEYWORD_CHECK_SHEET_ID`); see
+  `monthly-report/.claude/skills/keyword-check/SKILL.md` for the steps. Without it the
+  Monthly Run still builds every deck and says the sheet was not written.
+
+There is no requirements file yet; install the packages by hand.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `GLOSSARY.md` | The vocabulary |
-| `docs/adr/` | The twenty-five decisions behind this job |
+| `docs/adr/` | The twenty-seven decisions behind this job |
 | `monthly-report/CLAUDE.md` | The limits, and the map of the pipeline itself |
 | `monthly-report/tools/` | The run, the deck reader/writer, the checks. Nothing here touches the network, and a test enforces that |
-| `monthly-report/ranking/` | Buying one Google results screenshot from Decodo |
+| `monthly-report/ranking/` | Buying one Google search from Decodo: a screenshot for the deck, parsed data for the Keyword Check |
+| `monthly-report/sheets/` | Opening the Keyword Check Sheet with Yellow Slate's service account |
 | `monthly-report/placements/` | Taking one Placement Screenshot off Yellow Slate |
 | `monthly-report/export/` | Exporting a finished deck to PDF through PowerPoint |
 | `monthly-report/context/field-maps/` | One file per Client, 45 of them: where each value sits in that Client's deck |

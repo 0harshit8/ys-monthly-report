@@ -3,15 +3,22 @@
 The run never queries Google itself. It shells out to Decodo's own CLI, which reads
 `DECODO_AUTH_TOKEN` from the environment, so no credential passes through this file.
 
-One request per keyword, not two: the only thing the Blog Ranking slide needs from
-Google is the picture. No position is printed on any delivered slide and the label is
-read out of the picture (ADR 0017), so a second parsed search would be paid for and
-never read. Settled with the user on 2026-12-02.
+The Blog Ranking slide needs only the picture: no position is printed on any delivered
+slide and the label is read out of the picture (ADR 0017). Settled with the user on
+2026-12-02, and still true for the deck.
+
+The Keyword Check is the one reason a keyword is also bought as a parsed search
+(`parsed`, ADR 0027): it needs a yes or no per keyword, on any day, and the
+picture-reading agent cannot give that cheaply or outside a full run. So a Monthly Run
+now makes two requests per keyword, one for each reader.
 """
 
+import json
 import re
 import shutil
 import subprocess
+import tempfile
+from pathlib import Path
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 LOCALE = "en-IN"
@@ -79,6 +86,49 @@ def screenshot(keyword, geo, folder):
             "to crop"
         )
     return out_path
+
+
+def parsed(keyword, geo):
+    """Google's results for one keyword as data: the `results.results` part of
+    Decodo's parsed response (organic results, AI Overviews and the rest).
+
+    Same CLI, same errors and the same search location as `screenshot`, with `--parse`
+    and no picture.
+    """
+    decodo = shutil.which("decodo")
+    if decodo is None:
+        raise DecodoMissing("the decodo CLI is not on PATH, so no search can be bought")
+
+    with tempfile.TemporaryDirectory() as folder:
+        out_path = Path(folder) / "parsed.json"
+        finished = subprocess.run(
+            [
+                decodo, "google-search", keyword,
+                "--parse",
+                "--locale", LOCALE,
+                "--geo", geo,
+                "-o", str(out_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_SECONDS,
+        )
+        if finished.returncode != 0:
+            raise DecodoProblem(
+                f"Decodo refused the search for {keyword!r} from {geo}: "
+                f"{_first_line(finished.stderr) or finished.returncode}"
+            )
+        try:
+            results = json.loads(out_path.read_text(encoding="utf-8"))["results"][
+                "results"
+            ]
+        except (OSError, ValueError, KeyError, TypeError) as problem:
+            raise DecodoProblem(
+                f"Decodo gave no parsed results for {keyword!r}"
+            ) from problem
+    if not isinstance(results, dict):
+        raise DecodoProblem(f"Decodo gave no parsed results for {keyword!r}")
+    return results
 
 
 def _slug(keyword):

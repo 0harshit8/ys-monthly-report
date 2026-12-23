@@ -88,6 +88,22 @@ def never_read_the_tracking_sheet(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def never_open_the_keyword_check_sheet(monkeypatch):
+    """Refuse to open the Keyword Check Sheet anywhere in the suite.
+
+    Refused the way missing setup is refused, which the fetch half handles on purpose:
+    it buys no parsed searches and says the sheet was not written. A test about the
+    Keyword Check passes its own `open_sheet=`.
+    """
+    from sheets import keyword_check
+
+    def refuse(*_args, **_kwargs):
+        raise keyword_check.SheetSetupMissing("the suite does not reach Google Sheets")
+
+    monkeypatch.setattr(keyword_check, "open_sheet", refuse)
+
+
+@pytest.fixture(autouse=True)
 def never_open_powerpoint(monkeypatch):
     """Export the PDF without PowerPoint, everywhere in the suite.
 

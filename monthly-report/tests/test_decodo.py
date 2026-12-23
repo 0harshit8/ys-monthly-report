@@ -34,7 +34,7 @@ def fake_cli(monkeypatch, returncode=0, stderr="", writes=None, on_run=None):
 def test_one_request_per_keyword_asks_for_a_screenshot_from_the_campuss_city(
     tmp_path, monkeypatch
 ):
-    """One paid request, not two: `--parse` would be a second one (ADR 0016)."""
+    """One paid request for the picture: `--parse` is the Keyword Check's own request."""
     asked = fake_cli(monkeypatch, writes=RECORDED_SCREENSHOT.read_bytes())
 
     saved = decodo.screenshot("kairos school fee", "Hyderabad,Telangana,India", tmp_path)
@@ -95,3 +95,33 @@ def test_nothing_here_holds_a_credential(monkeypatch):
     source = (decodo.__file__ and open(decodo.__file__, encoding="utf-8").read())
 
     assert "DECODO_AUTH_TOKEN" not in source.replace("`DECODO_AUTH_TOKEN`", "")
+
+
+def test_a_parsed_search_asks_for_data_not_a_picture(monkeypatch):
+    """The Keyword Check's one request per keyword: `--parse`, no `--headless`."""
+    payload = b'{"results": {"results": {"organic": [{"pos": 1, "url": "u"}]}}}'
+    asked = fake_cli(monkeypatch, writes=payload)
+
+    got = decodo.parsed("kairos school fee", "Hyderabad,Telangana,India")
+
+    assert got == {"organic": [{"pos": 1, "url": "u"}]}
+    command, _ = asked[0]
+    assert len(asked) == 1
+    assert command[1:3] == ["google-search", "kairos school fee"]
+    assert "--parse" in command and "--headless" not in command
+    assert command[command.index("--geo") + 1] == "Hyderabad,Telangana,India"
+    assert command[command.index("--locale") + 1] == "en-IN"
+
+
+def test_a_parsed_search_that_is_not_parsed_results_is_a_problem(monkeypatch):
+    fake_cli(monkeypatch, writes=b'{"errors": ["limited"]}')
+
+    with pytest.raises(decodo.DecodoProblem, match="no parsed results"):
+        decodo.parsed("kairos school fee", "Hyderabad,Telangana,India")
+
+
+def test_a_refused_parsed_search_is_a_problem(monkeypatch):
+    fake_cli(monkeypatch, returncode=1, stderr="Requests temporarily limited\n")
+
+    with pytest.raises(decodo.DecodoProblem, match="temporarily limited"):
+        decodo.parsed("kairos school fee", "Hyderabad,Telangana,India")
