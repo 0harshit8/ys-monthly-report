@@ -700,7 +700,7 @@ def _fetch_one_client(
                         campus.get("campus") or "",
                         keyword,
                         geo,
-                        keyword_check.judge(keyword, results),
+                        keyword_check.judge(keyword, results, field_map["client"]),
                     )
                 )
             elif check_failure is not None:

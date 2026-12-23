@@ -50,17 +50,27 @@ def expected_prefix(keyword):
     Not `ranking.decodo._slug`: that one cuts at 60 characters, and a Listing Blog's
     URL does not.
     """
-    piece = re.sub(r"[^a-z0-9]+", "-", keyword.lower()).strip("-")
-    return f"{OUR_SITE}blog/{piece}"
+    return f"{OUR_SITE}blog/{_piece(keyword)}"
 
 
-def judge(keyword, results):
+def _piece(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def judge(keyword, results, client=""):
     """(AI Overview, Top 2, Needs revision, Yellow Slate link) for one search.
 
     `results` is what `ranking.decodo.parsed` returns: the `results.results` part of
     Decodo's parsed response.
+
+    A brand keyword, one that carries the Client's own name, also counts any Yellow
+    Slate article whose URL carries that name: the Client's own article is rarely
+    worded like the keyword (seen live on 2026-12-23, ADR 0027).
     """
-    prefix = expected_prefix(keyword)
+    prefixes = [expected_prefix(keyword)]
+    name = _piece(client or "")
+    if name and name in _piece(keyword):
+        prefixes.append(f"{OUR_SITE}blog/")
     overviews = results.get("ai_overviews") or []
     sources = [
         item.get("url")
@@ -78,7 +88,10 @@ def judge(keyword, results):
     everything = sources + [entry.get("url") for entry in organic]
 
     def ours(url):
-        return clean(url).startswith(prefix)
+        cleaned = clean(url)
+        return cleaned.startswith(prefixes[0]) or (
+            len(prefixes) > 1 and cleaned.startswith(prefixes[1]) and name in cleaned
+        )
 
     if not overviews:
         in_overview = "None shown"
@@ -336,7 +349,7 @@ def main(argv=None, check=None, open_sheet=None, today=None):
                 f"{failure or 'the spend cap was reached'}"
             )
             continue
-        verdict = judge(job.keyword, results)
+        verdict = judge(job.keyword, results, job.client)
         rows.append(row(today, job.client, job.campus, job.keyword, job.geo, verdict))
 
     for note in notes:
@@ -351,7 +364,7 @@ def main(argv=None, check=None, open_sheet=None, today=None):
     print(
         f"Checked {run._count(len(rows), 'keyword')}; {revisions(rows)} need a "
         "revision. "
-        f"Spent ${spend.total:.2f} over {run._count(spend.requests, 'Decodo request')}."
+        f"Spent ${spend.total:.4f} over {run._count(spend.requests, 'Decodo request')}."
     )
     print(
         f"Written to the {tab!r} tab of the Keyword Check Sheet."

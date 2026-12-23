@@ -94,6 +94,46 @@ def test_a_listing_blog_with_more_words_after_the_keyword_still_matches():
     assert verdict[1:] == ("Yes", "Yes", longer)
 
 
+CLIENT_ARTICLE = (
+    "https://yellowslate.com/blog/kairos-international-school-hyderabad-review-parent"
+)
+
+
+def test_a_brand_keyword_counts_the_clients_own_article():
+    """Seen live on 2026-12-23: a Client's article is rarely worded like the keyword."""
+    results = search(panel=[CLIENT_ARTICLE], organic=[(1, CLIENT_ARTICLE)])
+
+    verdict = keyword_check.judge(
+        "Is kairos international school hyderabad good?",
+        results,
+        client="Kairos International School",
+    )
+
+    assert verdict == ("Yes", "Yes", "No", CLIENT_ARTICLE)
+
+
+def test_a_keyword_without_the_clients_name_keeps_the_strict_rule():
+    results = search(organic=[(1, CLIENT_ARTICLE)])
+
+    verdict = keyword_check.judge(
+        KEYWORD, results, client="Kairos International School"
+    )
+
+    assert verdict[1:] == ("No", "Yes", f"{CLIENT_ARTICLE} (other article)")
+
+
+def test_another_clients_article_does_not_count_for_a_brand_keyword():
+    other = "https://yellowslate.com/blog/global-edge-school-fees"
+
+    verdict = keyword_check.judge(
+        "kairos international school fee",
+        search(organic=[(1, other)]),
+        client="Kairos International School",
+    )
+
+    assert verdict[1] == "No"
+
+
 def test_the_keyword_is_made_into_a_url_piece_without_a_length_cut():
     keyword = "Best  CBSE schools, in Kondapur & Gachibowli (Hyderabad) for nursery admissions"
 

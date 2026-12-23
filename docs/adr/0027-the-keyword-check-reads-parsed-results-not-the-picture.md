@@ -23,6 +23,16 @@ URL is Yellow Slate's if, cleaned, it starts with `yellowslate.com/blog/<the key
 URL piece>` — and one row per keyword is appended to the Keyword Check Sheet, in a tab
 named after the month the check ran. No model decides anything.
 
+**Brand keywords** (added 2026-12-23, after the first live run). A keyword that carries
+the Client's own name, such as `kairos international school fee`, also counts any
+`yellowslate.com/blog/` URL that carries that name. The first live check had Yellow
+Slate's Kairos articles ranking for both Kairos keywords tried, and both read as No
+because their URLs (`…/kairos-international-school-hyderabad-review-parent-perceptive`)
+are not worded like the keyword. The user decided the Client's own article counts. A
+keyword without the Client's name, and any pasted line naming only a city, keeps the
+strict rule. A brand keyword written with a short name the field map does not use
+(`Kairos school fee`) still gets only the strict rule.
+
 It runs two ways: at the end of the Monthly Run's fetch half, and on demand through
 `/keyword-check`. Before a single search is bought, the sheet must open with the service
 account; a search whose result cannot be saved is not bought.
