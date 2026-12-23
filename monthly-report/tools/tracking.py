@@ -20,7 +20,9 @@ mapped is named by the run rather than guessed at (ADR 0026).
 import csv
 import io
 import json
+import re
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 
 # The columns this run reads, by the header the sheet writes. Three columns share the
 # name "Comments", so headers are matched on first occurrence and none of the three is
@@ -34,6 +36,7 @@ COLUMNS = {
     "url": "Blogs Link",
     "quora": "Quora",
     "quora_url": "Quora Link",
+    "interviews_url": "Interviews Link/schedule time",
 }
 MONTH_NAMES = (
     "January February March April May June "
@@ -43,6 +46,10 @@ MONTH_NAMES = (
 # it would be a login page, so a blog whose only link is a CMS edit URL counts as not
 # published however the status column reads.
 CMS_HOST = "cmsadmin.yellowslate.com"
+# The interviews cell holds any number of links, run together however a person typed
+# them: one per line, spaced out, comma-separated, or after a word like "Podcast -".
+# A schedule time written there instead is not a link and is not picked up.
+LINK = re.compile(r"https?://[^\s,]+")
 
 
 class TrackingProblem(Exception):
@@ -59,6 +66,8 @@ class Row:
     url: str
     quora: str
     quora_url: str
+    # Defaulted so a tracking.json written before interviews were read still loads.
+    interviews_url: str = ""
 
     @property
     def live(self):
@@ -69,6 +78,11 @@ class Row:
     def drafting(self):
         """Whether the only link is the CMS edit page, so nothing public exists yet."""
         return CMS_HOST in self.url
+
+    @property
+    def interview_links(self):
+        """Every parent or educator interview link this row carries, in its order."""
+        return LINK.findall(self.interviews_url)
 
     @property
     def quora_live(self):
@@ -124,6 +138,44 @@ def read_names(path):
         raise TrackingProblem(
             f"{path} is not a tracking-names file ({problem})"
         ) from problem
+
+
+def whose_campus(names, campuses):
+    """Which Campus each of one Client's sheet rows is, read off the row's own name.
+
+    A row names its branch ("Akshara Kukatpally", "NCE Mandur"), though not always
+    spelt the way the field map spells the Campus ("Nadregul", "NCFE CV"). A row
+    matches a Campus when a run of its words is the Campus name, starts it, or is
+    close to it; a row that matches no Campus, or two equally, is left out.
+    """
+    found = {}
+    for name in names:
+        words = re.findall(r"[a-z0-9]+", name.lower())
+        runs = [
+            "".join(words[i:j])
+            for i in range(len(words))
+            for j in range(i + 1, len(words) + 1)
+        ]
+        scores = sorted(
+            (max(_alike(run, _letters(campus)) for run in runs), campus)
+            for campus in campuses
+        )
+        if not scores or not runs:
+            continue
+        best, campus = scores[-1]
+        if best >= 0.75 and (len(scores) == 1 or scores[-2][0] < best):
+            found[name] = campus
+    return found
+
+
+def _letters(text):
+    return "".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def _alike(run, campus):
+    if len(run) >= 2 and campus.startswith(run):
+        return 1.0
+    return SequenceMatcher(None, run, campus).ratio()
 
 
 def month_name(month, year):
@@ -186,6 +238,7 @@ def rows_by_name(text, month):
                 url=line[where["url"]].strip(),
                 quora=line[where["quora"]],
                 quora_url=line[where["quora_url"]].strip(),
+                interviews_url=line[where["interviews_url"]].strip(),
             )
         )
     return found

@@ -33,7 +33,7 @@ These are the limits, written before any tool is wired. They are not suggestions
 | Path | What it holds |
 |---|---|
 | `../GLOSSARY.md` | The vocabulary. Use these words, not synonyms. |
-| `../docs/adr/` | The twenty-seven decisions behind this job. |
+| `../docs/adr/` | The twenty-eight decisions behind this job. |
 | `seeds/` | The real Monthly Reports a run starts from, one folder per month. Not in git; see its README. |
 | `context/report-rules.md` | What must be true of a finished Monthly Report. |
 | `context/tracking-names.json` | Which Client-tracking-sheet rows are whose, checked by a person. The join the sheet cannot make itself (ADR 0026). |
@@ -41,12 +41,12 @@ These are the limits, written before any tool is wired. They are not suggestions
 | `tools/` | The scripts the run uses. No module here imports a network library, and a test enforces that; the fetch half calls into `ranking/` for the one thing that does. |
 | `tools/run_monthly-report.py` | Starts a run. A shim over `tools/monthly_report.py`. |
 | `tools/monthly_report.py` | The run itself: inputs in, decks out, summary, run log. |
-| `tools/deck.py` | Reading and writing the values a field map points at, in a `.pptx`. |
+| `tools/deck.py` | Reading and writing the values a field map points at, in a `.pptx`. Also the slides the run adds (marked, so field maps still count right) and the two things found by label instead of by map: Total Visibility and the Interview slide (ADR 0028). |
 | `tools/draft_field_map.py` | Printing one deck's slides and shapes, and drafting a candidate field map from them (ADR 0020). Onboarding only; no run touches it. |
 | `tools/master_report.py` | Reading this month's numbers out of the CRM export. |
 | `tools/crops.py` | The crops file: write it blank, read it back, check a box, cut it. |
 | `tools/placements.py` | The placements file: where each Campus was found, written by the fetch half and read by the build half. Paperwork only. |
-| `tools/tracking.py` | The tracking file: this month's blog and Quora post per Client, read off the Client tracking sheet. Paperwork only; decides no number and writes no slide. |
+| `tools/tracking.py` | The tracking file: this month's blog, Quora post and interview links per Client, read off the Client tracking sheet. Decides no number; its interview links go on the Interview slide (ADR 0028). |
 | `ranking/decodo.py` | Buying one Google search: a screenshot for the deck, or parsed results for the Keyword Check (ADR 0027). Outside `tools/` because it reaches the network, which a test forbids there. |
 | `tools/keyword_check.py` | The Keyword Check: judging one parsed search (AI Overview, Top 2, Needs revision), appending rows to the Keyword Check Sheet, and the script `/keyword-check` runs. |
 | `sheets/keyword_check.py` | Opening the Keyword Check Sheet as Yellow Slate's service account, with the IDs in `.env`. Outside `tools/` because it reaches the network. |

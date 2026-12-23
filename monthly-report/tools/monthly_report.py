@@ -655,6 +655,11 @@ def _fetch_one_client(
                 lines.append(f"{field_map['client']}: {found['problem']}")
                 continue
             wanted.append((ranking, found["values"]["keyword"], geo, campus))
+    # A Blog Placement gets a Blog Ranking slide of its own above it, so its keyword
+    # is bought like any other. A Campus with no search location was named above.
+    for entry, keyword, campus in blog_placement_rankings(seed_path, field_map):
+        if campus.get("search_location"):
+            wanted.append((entry, keyword, campus["search_location"], campus))
 
     # Every keyword of this Client is asked for at once, REQUESTS_AT_ONCE of them in
     # flight. The cap, not the loop, is what stops a capped run now: `take_one` hands
@@ -672,13 +677,15 @@ def _fetch_one_client(
         return [
             (
                 _buy_one(buy, keyword, geo, folder, spend, retries),
+                # The Keyword Check covers Reported Keywords only, and a Blog
+                # Placement's keyword is not one.
                 None
-                if checks is None
+                if checks is None or ranking.get("added")
                 else _buy_one(
                     lambda k, g, _folder: check(k, g), keyword, geo, folder, spend, retries
                 ),
             )
-            for _, keyword, geo, _ in group
+            for ranking, keyword, geo, _ in group
         ]
 
     with ThreadPoolExecutor(max_workers=REQUESTS_AT_ONCE) as pool:
@@ -862,7 +869,16 @@ def _one_client(
     try:
         writes = _writes(field_map, export_path, month)
         ranking_writes, cropped, flags = _rankings(
-            out_path, field_map, map_path.stem, decided
+            out_path,
+            field_map,
+            map_path.stem,
+            decided,
+            blog_placement_rankings(out_path, field_map),
+        )
+        # Only a Blog Placement whose screenshot came through gets its slide: one
+        # added without it would show some other keyword's picture.
+        deck.add_ranking_slides(
+            out_path, [ranking for ranking, _ in ranking_writes if ranking.get("added")]
         )
         to_place, placement_flags = _placements(
             field_map, map_path.stem, found, last_month
@@ -870,6 +886,10 @@ def _one_client(
         deck.write_fields(out_path, writes + ranking_writes)
         uncropped = deck.place_ranking_screenshots(out_path, cropped)
         unplaced = deck.place_placement_screenshots(out_path, to_place)
+        extra_flags, extra_notes = _campus_extras(
+            out_path, field_map, export_path, tracked.get(map_path.stem)
+        )
+        deck.put_added_slides_in_place(out_path)
     except (master_report.MasterReportProblem, deck.FieldMapProblem) as problem:
         out_path.unlink(missing_ok=True)
         result.skipped = str(problem)
@@ -881,6 +901,7 @@ def _one_client(
     complaint = said.complaint(_month_name(month)) if said else None
     if complaint:
         result.notes.append(complaint)
+    result.notes.extend(extra_notes)
     result.cropped = len(cropped) - len(uncropped)
     result.placed = len(to_place) - len(unplaced)
     result.pdf_path, export_flags = _export(out_path, export)
@@ -889,6 +910,7 @@ def _one_client(
         + placement_flags
         + uncropped
         + unplaced
+        + extra_flags
         + export_flags
         + verify.check(out_path, seed_path, field_map, export_path)
     )
@@ -920,7 +942,7 @@ def _export(deck_path, export):
     return pdf_path, []
 
 
-def _rankings(deck_path, field_map, slug, decided):
+def _rankings(deck_path, field_map, slug, decided, added=()):
     """This month's Blog Ranking text and pictures, plus a flag per keyword without one.
 
     The Reported Keyword is read back out of the deck and never changed: swapping one
@@ -932,7 +954,17 @@ def _rankings(deck_path, field_map, slug, decided):
         for campus in field_map["campuses"]
         for ranking in campus.get("blog_rankings", [])
     ]
-    for ranking, found in zip(rankings, deck.read_rankings(deck_path, rankings)):
+    pairs = list(zip(rankings, deck.read_rankings(deck_path, rankings))) + [
+        (entry, {"problem": None, "values": {"keyword": keyword}})
+        for entry, keyword, _ in added
+    ]
+    for ranking, found in pairs:
+        # A slide the run would have added is not in the deck to keep a picture on.
+        kept = (
+            "no Blog Ranking slide was added above its Blog Placement"
+            if ranking.get("added")
+            else "that slide still shows the seed's picture"
+        )
         if found["problem"]:
             flags.append(found["problem"])
             continue
@@ -940,8 +972,7 @@ def _rankings(deck_path, field_map, slug, decided):
         where = (slug, ranking["name"])
         if where not in decided:
             flags.append(
-                f"the Ranking Screenshot for {keyword!r} was not cropped, so that "
-                "slide still shows the seed's picture"
+                f"the Ranking Screenshot for {keyword!r} was not cropped, so {kept}"
             )
             continue
         crop = decided[where]
@@ -951,8 +982,7 @@ def _rankings(deck_path, field_map, slug, decided):
         if crop is None:
             flags.append(
                 f"Yellow Slate is not in this month's Google results for {keyword!r}, "
-                "so there was nothing to crop and that slide still shows the seed's "
-                "picture"
+                f"so there was nothing to crop and {kept}"
             )
             continue
         # The crops file was written by an earlier half of this run. If someone swapped a
@@ -972,6 +1002,102 @@ def _rankings(deck_path, field_map, slug, decided):
         writes.append((ranking, {"keyword": keyword, "label": crop.label}))
         cropped.append((ranking, picture, crop))
     return writes, cropped, flags
+
+
+def blog_placement_rankings(deck_path, field_map):
+    """A Blog Ranking slide to add above each Blog Placement slide, and its keyword.
+
+    Yellow Slate asked on 2026-12-23 for the blog a Campus is placed in to be shown
+    ranking as well, on a slide just above the Placement slide, made the same way as
+    every other Blog Ranking slide. The keyword is the one the Placement slide already
+    names. Each comes back as (entry, keyword, campus), where the entry is a copy of
+    the Campus's first Blog Ranking entry, so the copied slide's shapes are found by
+    the same ids. Both halves of the run call this, so the name the fetch half buys a
+    screenshot under is the name the build half looks it up by.
+
+    A Placement already sitting under a Blog Ranking slide has one, as National Centre
+    for Excellence's decks do, and gets no second.
+    """
+    every = [r for c in field_map["campuses"] for r in c.get("blog_rankings", [])]
+    if not every:
+        return []
+    below_one = {ranking["slide"] + 1 for ranking in every}
+    wanted = []
+    for campus in field_map["campuses"]:
+        source = (campus.get("blog_rankings") or every)[0]
+        candidates = [
+            placement
+            for placement in campus.get("placements", [])
+            if placement["slide"] not in below_one
+        ]
+        for placement, keyword in zip(
+            candidates, deck.read_blog_placements(deck_path, candidates)
+        ):
+            if keyword is None:
+                continue
+            entry = {
+                **source,
+                "name": f"{placement['name']}_ranking",
+                "added": True,
+                "copy_of": source["slide"],
+                "before": placement["slide"],
+            }
+            wanted.append((entry, keyword, campus))
+    return wanted
+
+
+def _campus_extras(deck_path, field_map, export_path, said):
+    """Each Campus's Total Visibility and Interview links, written into the deck.
+
+    Returns (flags, notes). A Total Visibility the export cannot add up is a flag,
+    because the deck then carries last month's figure. Interview links follow the
+    tracking sheet's own rule (ADR 0026): what it is missing is a note, never a flag.
+    """
+    several = len(field_map["campuses"]) > 1
+    whose = (
+        tracking.whose_campus(
+            [row.name for row in said.rows],
+            [campus["campus"] for campus in field_map["campuses"]],
+        )
+        if several and said is not None
+        else {}
+    )
+    wanted, flags = {}, []
+    for index, campus in enumerate(field_map["campuses"]):
+        called = _the_campus(field_map, campus)
+        values = {}
+        try:
+            values["total_visibility"] = master_report.read_visibility(
+                export_path, campus["campus"]
+            )
+        except master_report.CampusMissing:
+            pass  # The checking step already flags a Campus with no row.
+        except master_report.MasterReportProblem as problem:
+            flags.append(
+                f"{called}: Total Visibility still shows the seed's figure: {problem}"
+            )
+        if said is not None and said.mapped:
+            values["interviews"] = _interview_links(campus, said, whose, several)
+        wanted[index] = values
+    notes = [
+        f"{_the_campus(field_map, field_map['campuses'][index])}: {note}"
+        if several
+        else note
+        for index, note in deck.fill_campus_extras(deck_path, field_map, wanted)
+    ]
+    return flags, notes
+
+
+def _interview_links(campus, said, whose, several):
+    """This Campus's interview links from the tracking sheet, or None when none of
+    the Client's sheet rows names this Campus."""
+    rows = said.rows
+    if several:
+        rows = [row for row in rows if whose.get(row.name) == campus["campus"]]
+        if not rows:
+            return None
+    # The same video is sometimes pasted twice into one cell.
+    return list(dict.fromkeys(link for row in rows for link in row.interview_links))
 
 
 def _placements(field_map, slug, found, last_month):
@@ -1109,7 +1235,7 @@ def _campuses_with_no_block(field_map, export_path):
     """A note per Campus the export carries that this Client's field map does not cover.
 
     The field map says which Campus Blocks a deck has (ADR 0011) and the run adds no
-    slide, so a branch the CRM has and the map does not is something for a person to
+    Campus Block, so a branch the CRM has and the map does not is something for a person to
     decide about: either the Client's deck has no block for it, or the map is short one.
     Saying nothing would let a Campus go unreported for months.
     """

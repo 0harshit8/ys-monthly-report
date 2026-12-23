@@ -7,6 +7,7 @@ Every way a field map can fail to match its deck raises `FieldMapProblem`, so a 
 flags or skips one Client instead of stopping a run of sixty.
 """
 
+import copy
 import hashlib
 import io
 import re
@@ -15,11 +16,26 @@ import shutil
 from PIL import Image
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.oxml.ns import qn
 
 DIGITS = re.compile(r"-?\d[\d,]*")
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 SPLIT_PLACEHOLDER = re.compile(r"(\{\w+\})")
 WHITESPACE = re.compile(r"\s+")
+# A slide the run added carries this as its name, followed by where it goes: "before"
+# or "after" and the id of the seed slide it sits beside. Every field map counts the
+# seed's slides only, so a slide with this name is skipped when one is looked up, and
+# the maps stay right however many the run adds.
+ADDED = "monthly-report: added"
+# Seeds word it "Quora Written: 1", "Total Quora written: 1", "Latest Quora Written".
+INTERVIEW_TITLE = re.compile(r"^\s*(?:total\s+|latest\s+)?interview", re.I)
+QUORA_TITLE = re.compile(r"^\s*(?:total\s+|latest\s+)?quora", re.I)
+VISIBILITY_LABEL = "total visibility"
+FIGURE = re.compile(r"\d[\d,]*")
+# The address-carrying attributes a copied slide's shapes can hold, each naming one of
+# the slide's own relationships.
+REL_ATTRIBUTES = (qn("r:embed"), qn("r:id"), qn("r:link"))
 
 
 class FieldMapProblem(Exception):
@@ -173,6 +189,312 @@ def place_placement_screenshots(deck_path, placed):
             problems.append(str(problem))
     deck.save(deck_path)
     return problems
+
+
+def read_blog_placements(deck_path, placements):
+    """The keyword of each Placement slide that shows a Yellow Slate blog, else None.
+
+    The keyword is the words in the cell beside the link, "Best Schools in Mokila",
+    which is how every deck on disk names the blog it placed the Campus in. A
+    Placement on a listing or search page is not a blog, and comes back as None.
+    """
+    deck = Presentation(deck_path)
+    found = []
+    for placement in placements:
+        try:
+            url = _link(deck, placement)
+            where = placement["link_cell"]
+            cell = _cell(
+                _find_shape(deck, placement),
+                placement,
+                {"row": where["row"], "column": where["column"] - 1},
+            )
+            keyword = WHITESPACE.sub(" ", cell.text).strip()
+        except FieldMapProblem:
+            keyword, url = "", ""
+        found.append(keyword if "/blog/" in url and keyword else None)
+    return found
+
+
+def add_ranking_slides(deck_path, added):
+    """Add one Blog Ranking slide per entry, each a copy of an existing one.
+
+    `added` is a sequence of entries made by the run, each naming the seed slide to
+    copy (`copy_of`) and the one to sit above (`before`). Each copy goes on the end of
+    the deck, where it moves no seed slide, and its entry's `slide` is set to where it
+    landed so the ordinary writing and placing can find it. `put_added_slides_in_place`
+    moves it up beside its Placement slide once everything else is done.
+    """
+    if not added:
+        return
+    deck = Presentation(deck_path)
+    for entry in added:
+        source = _slide(deck, {"slide": entry["copy_of"]})
+        anchor = _slide(deck, {"slide": entry["before"]})
+        _append_copy(deck, source, "before", anchor)
+        entry["slide"] = len(deck.slides)
+    deck.save(deck_path)
+
+
+def fill_campus_extras(deck_path, field_map, wanted):
+    """Write each Campus's Total Visibility and Interview links, by what its slides say.
+
+    No field map points at either, so both are found the way the Month cell is: by
+    the words on the slide (ADR 0011), and only inside that Campus's own block of
+    slides, so one Campus's figure never lands in the next one's.
+
+    `wanted` maps a Campus's index in the field map to a dict that may carry
+    `total_visibility` (a number) and `interviews` (a list of links, or None when the
+    run does not know which are this Campus's). Returns one note per thing a person
+    should know about, each naming nothing but the Campus and what happened.
+    """
+    deck = Presentation(deck_path)
+    blocks = _campus_blocks(deck, field_map)
+    notes = []
+    for index, values in wanted.items():
+        slides = blocks[index]
+        # A Campus Block with no Total Visibility box has nothing to update, so
+        # whether one was found is not news.
+        if "total_visibility" in values:
+            _write_total_visibility(slides, values["total_visibility"])
+        if "interviews" in values:
+            note = _write_interviews(deck, slides, values["interviews"])
+            if note:
+                notes.append((index, note))
+    deck.save(deck_path)
+    return notes
+
+
+def put_added_slides_in_place(deck_path):
+    """Move every slide the run added to beside the seed slide its name says.
+
+    The last thing done to a deck before it is exported, because it is the one step
+    that changes which slide is which number.
+    """
+    deck = Presentation(deck_path)
+    order = deck.slides._sldIdLst
+    by_id = {entry.id: entry for entry in order.sldId_lst}
+    moved = False
+    for slide in list(deck.slides):
+        name = slide._element.cSld.get("name") or ""
+        if not name.startswith(ADDED):
+            continue
+        where, anchor_id = name[len(ADDED):].split()
+        mine, anchor = by_id[slide.slide_id], by_id.get(int(anchor_id))
+        if anchor is None:
+            continue
+        order.remove(mine)
+        if where == "before":
+            anchor.addprevious(mine)
+        else:
+            # After the anchor and after any slide already added after it, so two
+            # added after one slide keep the order they were added in.
+            last = anchor
+            while (
+                last.getnext() is not None
+                and _added_after(deck, last.getnext(), anchor_id)
+            ):
+                last = last.getnext()
+            last.addnext(mine)
+        moved = True
+    if moved:
+        deck.save(deck_path)
+
+
+def _added_after(deck, entry, anchor_id):
+    slide = deck.slides.get(entry.id)
+    return (slide._element.cSld.get("name") or "") == f"{ADDED} after {anchor_id}"
+
+
+def _campus_blocks(deck, field_map):
+    """Each Campus's own slides, in field map order: everything after the last slide
+    of the Campus before it, up to and including its own last mapped slide. The last
+    Campus runs to the end of the deck. A Campus with no mapped slide gets none.
+    """
+    seed = _seed_slides(deck)
+    lasts = []
+    for campus in field_map["campuses"]:
+        numbers = [
+            entry["slide"]
+            for key in ("fields", "blog_rankings", "placements")
+            for entry in campus.get(key, [])
+        ]
+        lasts.append(max(numbers) if numbers else None)
+    ends = sorted({last for last in lasts if last is not None})
+    blocks = []
+    for last in lasts:
+        if last is None:
+            blocks.append([])
+            continue
+        start = max([end for end in ends if end < last], default=0)
+        stop = len(seed) if last == ends[-1] else last
+        blocks.append(seed[start:stop])
+    return blocks
+
+
+def _write_total_visibility(slides, total):
+    """Put `total` in the figure under the first "Total Visibility" label it finds.
+
+    The figure is the number-only box below the label whose middle is nearest the
+    label's middle, which is how every Visibility slide on disk lays them out. The
+    seed's comma style is kept: "4,667" stays with commas, "1127" stays without.
+    """
+    for slide in slides:
+        texts = [shape for shape in slide.shapes if shape.has_text_frame]
+        label = next(
+            (s for s in texts if s.text_frame.text.strip().lower() == VISIBILITY_LABEL),
+            None,
+        )
+        if label is None:
+            continue
+        figures = [
+            s
+            for s in texts
+            if FIGURE.fullmatch(s.text_frame.text.strip()) and s.top >= label.top
+        ]
+        if not figures:
+            return False
+        middle = label.left + label.width // 2
+        figure = min(figures, key=lambda s: abs(s.left + s.width // 2 - middle))
+        written = f"{total:,}" if "," in figure.text_frame.text else str(total)
+        paragraph = next(p for p in figure.text_frame.paragraphs if p.text.strip())
+        _set_text(paragraph, _keep_padding(paragraph.text, written))
+        return True
+    return False
+
+
+def _write_interviews(deck, slides, links):
+    """Fill this Campus's Interview slide with one row per link, making the slide if
+    the block has none. Returns a note for a person, or None when there is nothing to
+    say.
+    """
+    found = _titled(slides, INTERVIEW_TITLE)
+    if links is None:
+        return (
+            "the tracking sheet's interview links were not put in the deck: "
+            "context/tracking-names.json does not say which of this Client's sheet "
+            "rows are this Campus's, so the Interview slide still shows the seed's"
+            if found
+            else None
+        )
+    if not links:
+        return (
+            "the tracking sheet has no interview link this month, so the Interview "
+            "slide still shows the seed's"
+            if found
+            else None
+        )
+    made = found is None
+    if made:
+        quora = _titled(slides, QUORA_TITLE)
+        if quora is None:
+            return (
+                f"the tracking sheet has {len(links)} interview link(s) this month, but "
+                "this Campus Block has no Interview or Quora slide to build an "
+                "Interview slide from, so they are not in the deck"
+            )
+        slide = _append_copy(deck, quora[0], "after", quora[0])
+        found = _titled([slide], QUORA_TITLE)
+    _, title, table = found
+    _put(title.text_frame, f"Interview : {len(links)}")
+    _fill_link_rows(table.table, links, made)
+    return None
+
+
+def _titled(slides, pattern):
+    """(slide, title shape, table shape) for the first slide titled by `pattern` that
+    carries a table, or None."""
+    for slide in slides:
+        title = next(
+            (
+                shape
+                for shape in slide.shapes
+                if shape.has_text_frame and pattern.match(shape.text_frame.text)
+            ),
+            None,
+        )
+        table = next((shape for shape in slide.shapes if shape.has_table), None)
+        if title is not None and table is not None:
+            return slide, title, table
+    return None
+
+
+def _fill_link_rows(table, links, made):
+    """One row per link under the heading row: a number, a name, and "Link".
+
+    Rows are added by copying the last one, so they keep its look, and extra rows are
+    taken away. A row's name is kept as the seed had it ("Parent Review") because the
+    sheet does not say which kind of interview a link is; a slide made from the Quora
+    slide says "Interview" instead of a Quora title.
+    """
+    rows = table._tbl.tr_lst
+    first = 1 if len(rows) > 1 else 0
+    while len(table._tbl.tr_lst) - first < len(links):
+        table._tbl.tr_lst[-1].addnext(copy.deepcopy(table._tbl.tr_lst[-1]))
+    while len(table._tbl.tr_lst) - first > len(links):
+        table._tbl.remove(table._tbl.tr_lst[-1])
+    if made and first:
+        _put(table.cell(0, 1).text_frame, "Name")
+    columns = len(table.columns)
+    for number, link in enumerate(links, start=1):
+        row = first + number - 1
+        _put(table.cell(row, 0).text_frame, str(number))
+        if made and columns > 2:
+            _put(table.cell(row, 1).text_frame, "Interview")
+        _put(table.cell(row, columns - 1).text_frame, "Link", link)
+
+
+def _put(text_frame, text, link=None):
+    """Make a text frame say `text` and nothing else, in its first run's font."""
+    paragraphs = text_frame.paragraphs
+    for extra in paragraphs[1:]:
+        extra._p.getparent().remove(extra._p)
+    paragraph = paragraphs[0]
+    for line_break in paragraph._p.findall(qn("a:br")):
+        paragraph._p.remove(line_break)
+    run = paragraph.runs[0] if paragraph.runs else paragraph.add_run()
+    for other in paragraph.runs[1:]:
+        other._r.getparent().remove(other._r)
+    run.text = text
+    if link:
+        run.hyperlink.address = link
+
+
+def _append_copy(deck, source, where, anchor):
+    """A copy of `source` on the end of the deck, named for where it is to go.
+
+    Its shapes keep their ids, so a field map entry for `source` finds the same shapes
+    on the copy. Pictures and links are carried over by relating the copy to the same
+    parts, never by sharing the source's relationships.
+    """
+    slide = deck.slides.add_slide(source.slide_layout)
+    tree = slide.shapes._spTree
+    for shape in list(slide.shapes):
+        tree.remove(shape._element)
+    renamed = {}
+    for rel_id, rel in source.part.rels.items():
+        if rel.reltype in (RT.SLIDE_LAYOUT, RT.NOTES_SLIDE):
+            continue
+        if rel.is_external:
+            renamed[rel_id] = slide.part.relate_to(
+                rel.target_ref, rel.reltype, is_external=True
+            )
+        else:
+            renamed[rel_id] = slide.part.relate_to(rel.target_part, rel.reltype)
+    source_tree = source.shapes._spTree
+    for element in source_tree.iterchildren():
+        if element.tag in (qn("p:nvGrpSpPr"), qn("p:grpSpPr")):
+            continue
+        tree.append(copy.deepcopy(element))
+    background = source._element.cSld.bg
+    if background is not None:
+        slide._element.cSld.insert(0, copy.deepcopy(background))
+    for element in slide._element.iter():
+        for attribute in REL_ATTRIBUTES:
+            if element.get(attribute) in renamed:
+                element.set(attribute, renamed[element.get(attribute)])
+    slide._element.cSld.set("name", f"{ADDED} {where} {anchor.slide_id}")
+    return slide
 
 
 def read_placements(deck_path, placements):
@@ -346,10 +668,24 @@ def _picture(slide, field, what="Ranking Screenshot"):
 
 
 def _slide(deck, field):
+    """The slide a field map entry names, counting the seed's slides only.
+
+    An entry the run made for a slide it added counts every slide instead, because
+    that slide is not in any field map.
+    """
+    slides = list(deck.slides) if field.get("added") else _seed_slides(deck)
     slide_number = field["slide"]
-    if not 1 <= slide_number <= len(deck.slides):
+    if not 1 <= slide_number <= len(slides):
         raise FieldMapProblem(f"the deck has no slide {slide_number}")
-    return deck.slides[slide_number - 1]
+    return slides[slide_number - 1]
+
+
+def _seed_slides(deck):
+    return [slide for slide in deck.slides if not _is_added(slide)]
+
+
+def _is_added(slide):
+    return (slide._element.cSld.get("name") or "").startswith(ADDED)
 
 
 def _values_for(field, values):
@@ -373,14 +709,11 @@ def _single_name(field):
 
 
 def _find_shape(deck, field):
-    slide_number = field["slide"]
-    if not 1 <= slide_number <= len(deck.slides):
-        raise FieldMapProblem(f"the deck has no slide {slide_number}")
-    for shape in deck.slides[slide_number - 1].shapes:
+    for shape in _slide(deck, field).shapes:
         if shape.shape_id == field["shape_id"]:
             return shape
     raise FieldMapProblem(
-        f"slide {slide_number} has no shape {field['shape_id']} for {field['name']}"
+        f"slide {field['slide']} has no shape {field['shape_id']} for {field['name']}"
     )
 
 

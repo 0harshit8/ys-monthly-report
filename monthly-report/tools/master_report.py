@@ -25,6 +25,10 @@ LEAD_COLUMNS = {
     "new_leads": "Total New Leads",
 }
 REQUIRED_COLUMNS = (CLIENT_COLUMN, CAMPUS_COLUMN) + tuple(LEAD_COLUMNS.values())
+# What a Visibility slide's Total Visibility adds up, as Yellow Slate defined it on
+# 2026-12-23. Not required of an export: one without them still gets its Lead figures,
+# and only the Total Visibility is left as the seed had it, with a flag.
+VISIBILITY_COLUMNS = ("Blog Views", "Blog Listing Views", "FB Reach", "Google Clicks")
 
 
 class MasterReportProblem(Exception):
@@ -58,13 +62,37 @@ def read_campus(path, campus):
     one the block is left alone and flagged, because nothing on disk says which row is
     its (ADR 0011).
     """
+    row = _campus_row(path, campus)
+    return {name: _text(row[column]) for name, column in LEAD_COLUMNS.items()}
+
+
+def read_visibility(path, campus):
+    """One Campus's Total Visibility: blog views, blog listing views, Meta reach and
+    Google clicks, added up. Raises `MasterReportProblem` when any of the four is
+    missing or not a number, because a sum with a hole in it is a wrong number.
+    """
+    row = _campus_row(path, campus)
+    total = 0
+    for column in VISIBILITY_COLUMNS:
+        value = _text(row.get(column)).replace(",", "")
+        try:
+            # The CRM writes some counts as "0.00", the way it writes its spend.
+            total += round(float(value))
+        except ValueError:
+            raise MasterReportProblem(
+                f"{path.name} has {value or 'nothing'!r} under {column} for "
+                f"{_text(row[CAMPUS_COLUMN])}, so Total Visibility cannot be added up"
+            ) from None
+    return total
+
+
+def _campus_row(path, campus):
     rows = _rows(path)
     if campus is None:
         campus = _unnamed_campus(path, rows)
     for row in rows:
         if _text(row[CAMPUS_COLUMN]) == campus:
-            return {name: _text(row[column]) for name, column in LEAD_COLUMNS.items()}
-
+            return row
     raise CampusMissing(f"{path.name} has no row for {campus}")
 
 

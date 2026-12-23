@@ -237,8 +237,9 @@ def test_an_export_naming_the_school_differently_to_the_deck_is_still_read(
     folders = make_inputs(
         tmp_path,
         master_report_text=(
-            "School ID,School Name,City,Area,Total Leads,Qualified Leads,Total New Leads\n"
-            f"13941,A Name No Deck Prints,Hyderabad,{CAMPUS},72,55,17\n"
+            "School ID,School Name,City,Area,Total Leads,Qualified Leads,Total New Leads,"
+            "Blog Views,Blog Listing Views,FB Reach,Google Clicks\n"
+            f"13941,A Name No Deck Prints,Hyderabad,{CAMPUS},72,55,17,1,2,3,4\n"
         ),
     )
 

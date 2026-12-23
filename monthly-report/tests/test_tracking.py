@@ -31,10 +31,12 @@ def a_row(
     url="https://yellowslate.com/blog/a-blog-about-kairos",
     quora="Live",
     quora_url="https://indianschooltalk.quora.com/A-question",
+    interviews_url="",
 ):
     return ",".join(
         [
-            name, "", month, "", blogs, "a comment", topic, url, "", "",
+            name, "", month, "", blogs, "a comment", topic, url, "",
+            f'"{interviews_url}"',
             "another comment", quora, quora_url, "a third comment", "", "", "",
         ]
     )
@@ -61,6 +63,14 @@ def test_the_columns_are_read_past_the_three_called_comments():
     assert row.url == "https://yellowslate.com/blog/a-blog-about-kairos"
     assert row.quora_url == "https://indianschooltalk.quora.com/A-question"
     assert row.live and row.quora_live
+
+
+def test_every_interview_link_in_the_cell_is_read_however_it_was_typed():
+    text = a_sheet(
+        a_row(interviews_url="Podcast - \nhttps://youtu.be/A  , https://youtu.be/B ")
+    )
+    (row,) = tracking.rows_by_name(text, "November")["Kairos"]
+    assert row.interview_links == ["https://youtu.be/A", "https://youtu.be/B"]
 
 
 def test_one_client_collects_every_sheet_name_mapped_to_it():
@@ -243,7 +253,7 @@ def test_a_live_blog_adds_nothing_to_the_summary(tmp_path, capsys):
     capsys.readouterr()
     monthly_report.main(folders.argv())
     printed = capsys.readouterr().out
-    assert "tracking sheet" not in printed
+    assert "blog is not live" not in printed and "no tracking-sheet rows" not in printed
     assert "done, no flags" in printed
 
 
@@ -275,3 +285,15 @@ def test_a_row_with_its_trailing_cells_left_off_is_still_read():
     short = "Kairos,,November,,Live,,A topic,https://yellowslate.com/blog/a-topic"
     (row,) = tracking.rows_by_name(a_sheet(short), "November")["Kairos"]
     assert row.live and row.topic == "A topic" and row.quora == ""
+
+
+def test_a_sheet_row_belongs_to_the_campus_its_name_says_however_it_is_spelt():
+    rows = ["NCFE CV", "NCE Mandur", "NCE Indiranagar", "JBCN Oshiniware", "NCE Head Office"]
+    campuses = ["CV Raman Nagar", "Mandur", "Indira Nagar", "Oshiwara"]
+
+    assert tracking.whose_campus(rows, campuses) == {
+        "NCFE CV": "CV Raman Nagar",
+        "NCE Mandur": "Mandur",
+        "NCE Indiranagar": "Indira Nagar",
+        "JBCN Oshiniware": "Oshiwara",
+    }
