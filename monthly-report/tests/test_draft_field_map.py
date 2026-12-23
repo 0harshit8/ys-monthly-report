@@ -68,6 +68,16 @@ def test_every_campus_is_drafted_a_yellowslate_slug_under_the_clients_own():
     assert len(set(slugs)) == 4
 
 
+def test_the_drafted_notes_say_the_yellowslate_slug_is_a_guess():
+    """43 of 61 drafted slugs were wrong (issue 11), so the draft has to say so."""
+    for deck, slug in ((GLOBAL_EDGE_SEED, GLOBAL_EDGE_SLUG),
+                       (SEED_DECK, "kairos-international-school")):
+        drafted, _ = draft_field_map.draft(deck, slug)
+
+        assert any("yellowslate_slug" in note and "guess" in note
+                   for note in drafted["notes"])
+
+
 def test_no_two_slides_of_a_drafted_map_are_named_alike():
     """ADR 0019: a repeat would put one Campus's picture on another Campus's slide."""
     drafted, _ = draft_field_map.draft(GLOBAL_EDGE_SEED, GLOBAL_EDGE_SLUG)

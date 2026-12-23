@@ -168,5 +168,5 @@ page there is a choice to make and the run refuses to make it.
       with a note on each saying it was checked
 - [ ] The 20 on multi-Campus Clients are checked by hand, because the run will not
       choose between two campuses of one Client on one page
-- [ ] `draft_field_map.py` says in the drafted map's notes that the slug is a guess
-      (it already says this for the Campus name)
+- [x] `draft_field_map.py` says in the drafted map's notes that the slug is a guess
+      (it already says this for the Campus name), and how to check it

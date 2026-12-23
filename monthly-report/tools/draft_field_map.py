@@ -507,6 +507,12 @@ def draft(path, slug):
             "/search?q= link, because a deck with one Campus Block carries no Campus "
             "title slide. It has to match the Area column of this Client's Master "
             "Report, and nothing in the deck says it does.")
+    notes.append(
+        "Every yellowslate_slug is a guess: the Client slug joined to the Campus name, "
+        "because no deck carries one. Yellow Slate's own slug usually has a different "
+        "locality or the school's full name. Check each at "
+        "https://yellowslate.com/school/<city>/<slug> and take the canonical URL the "
+        "page returns; a redirect is not a match.")
     return {
         "client": client or slug.replace("-", " ").title(),
         "covers": f"The Lead numbers of {leads} Campus Block"
