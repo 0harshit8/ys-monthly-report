@@ -23,16 +23,6 @@ URL is Yellow Slate's if, cleaned, it starts with `yellowslate.com/blog/<the key
 URL piece>` — and one row per keyword is appended to the Keyword Check Sheet, in a tab
 named after the month the check ran. No model decides anything.
 
-**Brand keywords** (added 2026-12-23, after the first live run). A keyword that carries
-the Client's own name, such as `kairos international school fee`, also counts any
-`yellowslate.com/blog/` URL that carries that name. The first live check had Yellow
-Slate's Kairos articles ranking for both Kairos keywords tried, and both read as No
-because their URLs (`…/kairos-international-school-hyderabad-review-parent-perceptive`)
-are not worded like the keyword. The user decided the Client's own article counts. A
-keyword without the Client's name, and any pasted line naming only a city, keeps the
-strict rule. A brand keyword written with a short name the field map does not use
-(`Kairos school fee`) still gets only the strict rule.
-
 It runs two ways: at the end of the Monthly Run's fetch half, and on demand through
 `/keyword-check`. Before a single search is bought, the sheet must open with the service
 account; a search whose result cannot be saved is not bought.
@@ -52,5 +42,11 @@ account; a search whose result cannot be saved is not bought.
   `best schools in hauz khas`, as wanted. The same rule would also count a different
   article, `…/best-schools-in-hauz-khas-west`, as a Yes. Accepted for now; the link
   column shows which URL matched.
+- A Client's own Yellow Slate article does **not** count for its brand keywords
+  (`kairos international school fee`). Tried and undone on 2026-12-23: the first live
+  check showed Kairos articles such as
+  `…/kairos-international-school-hyderabad-review-parent-perceptive` for both Kairos
+  keywords, and the user checked that those are different blogs from the ones the
+  keywords point at. They show as "(other article)", and the answers stay No.
 - A new credential: a Google service account in Yellow Slate's own Google account, its
   key file and the sheet's ID named in `monthly-report/.env`, which a person writes.

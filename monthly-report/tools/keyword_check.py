@@ -50,27 +50,17 @@ def expected_prefix(keyword):
     Not `ranking.decodo._slug`: that one cuts at 60 characters, and a Listing Blog's
     URL does not.
     """
-    return f"{OUR_SITE}blog/{_piece(keyword)}"
+    piece = re.sub(r"[^a-z0-9]+", "-", keyword.lower()).strip("-")
+    return f"{OUR_SITE}blog/{piece}"
 
 
-def _piece(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
-def judge(keyword, results, client=""):
+def judge(keyword, results):
     """(AI Overview, Top 2, Needs revision, Yellow Slate link) for one search.
 
     `results` is what `ranking.decodo.parsed` returns: the `results.results` part of
     Decodo's parsed response.
-
-    A brand keyword, one that carries the Client's own name, also counts any Yellow
-    Slate article whose URL carries that name: the Client's own article is rarely
-    worded like the keyword (seen live on 2026-12-23, ADR 0027).
     """
-    prefixes = [expected_prefix(keyword)]
-    name = _piece(client or "")
-    if name and name in _piece(keyword):
-        prefixes.append(f"{OUR_SITE}blog/")
+    prefix = expected_prefix(keyword)
     overviews = results.get("ai_overviews") or []
     sources = [
         item.get("url")
@@ -88,10 +78,7 @@ def judge(keyword, results, client=""):
     everything = sources + [entry.get("url") for entry in organic]
 
     def ours(url):
-        cleaned = clean(url)
-        return cleaned.startswith(prefixes[0]) or (
-            len(prefixes) > 1 and cleaned.startswith(prefixes[1]) and name in cleaned
-        )
+        return clean(url).startswith(prefix)
 
     if not overviews:
         in_overview = "None shown"
@@ -349,7 +336,7 @@ def main(argv=None, check=None, open_sheet=None, today=None):
                 f"{failure or 'the spend cap was reached'}"
             )
             continue
-        verdict = judge(job.keyword, results, job.client)
+        verdict = judge(job.keyword, results)
         rows.append(row(today, job.client, job.campus, job.keyword, job.geo, verdict))
 
     for note in notes:

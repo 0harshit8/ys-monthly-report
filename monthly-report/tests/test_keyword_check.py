@@ -94,44 +94,16 @@ def test_a_listing_blog_with_more_words_after_the_keyword_still_matches():
     assert verdict[1:] == ("Yes", "Yes", longer)
 
 
-CLIENT_ARTICLE = (
-    "https://yellowslate.com/blog/kairos-international-school-hyderabad-review-parent"
-)
-
-
-def test_a_brand_keyword_counts_the_clients_own_article():
-    """Seen live on 2026-12-23: a Client's article is rarely worded like the keyword."""
-    results = search(panel=[CLIENT_ARTICLE], organic=[(1, CLIENT_ARTICLE)])
-
-    verdict = keyword_check.judge(
-        "Is kairos international school hyderabad good?",
-        results,
-        client="Kairos International School",
-    )
-
-    assert verdict == ("Yes", "Yes", "No", CLIENT_ARTICLE)
-
-
-def test_a_keyword_without_the_clients_name_keeps_the_strict_rule():
-    results = search(organic=[(1, CLIENT_ARTICLE)])
-
-    verdict = keyword_check.judge(
-        KEYWORD, results, client="Kairos International School"
-    )
-
-    assert verdict[1:] == ("No", "Yes", f"{CLIENT_ARTICLE} (other article)")
-
-
-def test_another_clients_article_does_not_count_for_a_brand_keyword():
-    other = "https://yellowslate.com/blog/global-edge-school-fees"
+def test_a_clients_own_article_is_not_the_blog_its_brand_keyword_points_at():
+    """Checked by the user on 2026-12-23: those are different blogs (ADR 0027)."""
+    article = "https://yellowslate.com/blog/kairos-international-school-hyderabad-review"
 
     verdict = keyword_check.judge(
         "kairos international school fee",
-        search(organic=[(1, other)]),
-        client="Kairos International School",
+        search(panel=[article], organic=[(1, article)]),
     )
 
-    assert verdict[1] == "No"
+    assert verdict == ("No", "No", "Yes", f"{article} (other article)")
 
 
 def test_the_keyword_is_made_into_a_url_piece_without_a_length_cut():
