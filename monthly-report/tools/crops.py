@@ -23,6 +23,9 @@ from pathlib import Path
 from PIL import Image
 
 FRAME = 0.02
+# How far in from the left a crop may start: past the grey strip Decodo's pages now
+# carry down Google's left side (about 0.05 of the width), never into the search box.
+SIDE = 0.08
 # In order, best first: `verify._slipped` compares by position in this tuple.
 LABELS = ("AI Overview", "Top", "After School's Website")
 
@@ -254,7 +257,7 @@ def check(crop):
     # with the Google logo and the search box in frame. A crop that starts inside the
     # page loses them, which looks wrong on the slide but breaks nothing, so it would
     # otherwise ship unnoticed.
-    if crop.left > FRAME or crop.head_top > FRAME:
+    if crop.left > SIDE or crop.head_top > FRAME:
         raise CropsProblem(
             f"the head starts at {crop.left}, {crop.head_top} rather than the page's "
             "top-left corner, so it cuts off the Google logo or the search box"

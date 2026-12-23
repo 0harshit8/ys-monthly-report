@@ -2,7 +2,7 @@
 name: crop-ranking-screenshots
 description: Look at this month's Ranking Screenshots and decide, for each one, where to crop it, what its Blog Ranking label says, and where its two arrows point. Runs once per Monthly Run, between fetching the screenshots and building the decks.
 model: sonnet
-tools: Read, Edit, Write, Glob
+tools: Read, Edit, Write, Glob, Bash
 ---
 
 # crop-ranking-screenshots
@@ -60,10 +60,12 @@ one straight on top of the other. The page between them is left out. This is wha
 hand-made crops in the delivered reports are: look at one and you can see the search
 box sliced flat with the results joined underneath it.
 
-- **`head`** — the strip at the very top: `left` and `head.top` are both `0.0`, so
-  Google's logo and its search box are in frame. The run rejects a crop whose head
-  starts more than `0.02` in from either edge. `head.bottom` is just under the search
-  box, usually a few hundredths of a tall page.
+- **`head`** — the strip at the very top: `head.top` is `0.0`, so the search box is in
+  frame. `left` is `0.0`, unless the page has a grey strip down its left side (often
+  with a broken Google logo): then `left` is just right of that strip, before the
+  search box starts. The run rejects a `head.top` above `0.02` and a `left` above
+  `0.08`. `head.bottom` is just under the search box, usually a few hundredths of a
+  tall page.
 - **`body`** — the band the Yellow Slate mention sits in, with enough around it to read
   as a page rather than a clipping. It must start at or below `head.bottom`.
 
@@ -113,11 +115,27 @@ pixel of an image nobody else holds. A fraction survives the scaling.
 
 ## How to work
 
+Never read a fraction off the whole screenshot. Opened whole, a page four thousand
+pixels tall is shrunk until a fraction read off it is a guess, and the first crops made
+that way cut off search boxes and pointed arrows at the wrong thing. Use the two tools
+below, from `monthly-report/`. They are the only commands you run.
+
 1. Read the crops file.
-2. Open each image and look at it. One at a time, in the order listed.
-3. Edit that entry's `found`, `label`, `crop` and `arrows` in place. Change nothing
-   else: not `client`, not `ranking`, not `keyword`, not `image`.
-4. When every entry is filled in, report in plain English: how many you cropped, how
+2. For each entry, in the order listed (numbered from 1):
+   1. `python -m tools.crop_look strips <crops file> <number>` cuts the page into
+      strips at full size and prints their paths. Every strip has a red ruler: the
+      numbers down the left are fractions of the page's height, one line per 0.01;
+      the numbers along the top are fractions of its width. Open the strips, find
+      the search box and the Yellow Slate mention, and read every edge off the ruler.
+   2. Edit that entry's `found`, `label`, `crop` and `arrows` in place. Change nothing
+      else: not `client`, not `ranking`, not `keyword`, not `image`.
+   3. `python -m tools.crop_look preview <crops file> <number>` cuts your crop the way
+      the slide will hold it, draws the two arrows at its right edge, and prints its
+      shape. Open it and check: the whole search box with its text is in the head;
+      the search box arrow points at the search box; the mention arrow points at the
+      Yellow Slate mention; the body reads as a page, not a clipping; the shape is
+      about 1.5 wide to 1 tall. Fix the entry and preview again until all are true.
+3. When every entry is filled in, report in plain English: how many you cropped, how
    many you marked `found: false` and for which keywords, and any picture you found
    hard to read. The run flags the `false` ones for a person.
 
@@ -127,5 +145,6 @@ pixel of an image nobody else holds. A fraction survives the scaling.
   `found: false`.
 - Never write a label other than the two above.
 - Never give pixels where a fraction is asked for.
-- Never edit a deck, a field map or a Master Report. You touch the crops file only.
+- Never edit a deck, a field map or a Master Report. You touch the crops file only,
+  and run no command but `python -m tools.crop_look`.
 - Never change the Reported Keyword. A keyword is swapped by a person, never by a run.

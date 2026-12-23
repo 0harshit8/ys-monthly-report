@@ -70,12 +70,21 @@ def test_position_two_is_top_2_and_position_three_is_not():
     assert keyword_check.judge(KEYWORD, search(organic=[(3, OURS)]))[1] == "No"
 
 
-def test_another_yellow_slate_article_is_shown_but_counts_as_no():
-    other = "https://yellowslate.com/blog/top-schools-delhi"
+def test_any_yellow_slate_blog_counts_whatever_its_address_says():
+    """Checked by the user on 2026-12-23 against Google itself (ADR 0027)."""
+    other = "https://yellowslate.com/blog/inside-the-acumen-curriculum"
 
     verdict = keyword_check.judge(KEYWORD, search(panel=[other], organic=[(1, other)]))
 
-    assert verdict == ("No", "No", "Yes", f"{other} (other article)")
+    assert verdict == ("Yes", "Yes", "No", other)
+
+
+def test_a_yellow_slate_page_that_is_not_a_blog_is_shown_but_counts_as_no():
+    page = "https://yellowslate.com/schools/hyderabad"
+
+    verdict = keyword_check.judge(KEYWORD, search(panel=[page], organic=[(1, page)]))
+
+    assert verdict == ("No", "No", "Yes", f"{page} (not a blog)")
 
 
 def test_scheme_www_query_and_trailing_slash_are_cleaned_off():
@@ -84,35 +93,6 @@ def test_scheme_www_query_and_trailing_slash_are_cleaned_off():
     verdict = keyword_check.judge(KEYWORD, search(panel=[messy], organic=[(1, messy)]))
 
     assert verdict[:3] == ("Yes", "Yes", "No")
-
-
-def test_a_listing_blog_with_more_words_after_the_keyword_still_matches():
-    longer = "https://yellowslate.com/blog/best-schools-in-hauz-khas-delhi"
-
-    verdict = keyword_check.judge(KEYWORD, search(organic=[(1, longer)]))
-
-    assert verdict[1:] == ("Yes", "Yes", longer)
-
-
-def test_a_clients_own_article_is_not_the_blog_its_brand_keyword_points_at():
-    """Checked by the user on 2026-12-23: those are different blogs (ADR 0027)."""
-    article = "https://yellowslate.com/blog/kairos-international-school-hyderabad-review"
-
-    verdict = keyword_check.judge(
-        "kairos international school fee",
-        search(panel=[article], organic=[(1, article)]),
-    )
-
-    assert verdict == ("No", "No", "Yes", f"{article} (other article)")
-
-
-def test_the_keyword_is_made_into_a_url_piece_without_a_length_cut():
-    keyword = "Best  CBSE schools, in Kondapur & Gachibowli (Hyderabad) for nursery admissions"
-
-    assert keyword_check.expected_prefix(keyword) == (
-        "yellowslate.com/blog/best-cbse-schools-in-kondapur-gachibowli-hyderabad-"
-        "for-nursery-admissions"
-    )
 
 
 class FakeTab:
@@ -195,7 +175,7 @@ def on_demand(tmp_path, *args, check=None, sheet=None, open_sheet=None):
 
     def default_check(keyword, geo):
         asked.append((keyword, geo))
-        return {"organic": [{"pos": 1, "url": keyword_check.expected_prefix(keyword)}]}
+        return {"organic": [{"pos": 1, "url": OURS}]}
 
     code = keyword_check.main(
         [*args, "--field-maps", str(field_maps), "--seeds", str(tmp_path / "seeds"),

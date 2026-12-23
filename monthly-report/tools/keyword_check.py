@@ -35,6 +35,7 @@ HEADER = [
     "Yellow Slate link",
 ]
 OUR_SITE = "yellowslate.com/"
+BLOG = OUR_SITE + "blog/"
 
 
 def clean(url):
@@ -44,23 +45,12 @@ def clean(url):
     return re.split(r"[?#]", url, maxsplit=1)[0].rstrip("/")
 
 
-def expected_prefix(keyword):
-    """`best schools in hauz khas` -> `yellowslate.com/blog/best-schools-in-hauz-khas`.
-
-    Not `ranking.decodo._slug`: that one cuts at 60 characters, and a Listing Blog's
-    URL does not.
-    """
-    piece = re.sub(r"[^a-z0-9]+", "-", keyword.lower()).strip("-")
-    return f"{OUR_SITE}blog/{piece}"
-
-
 def judge(keyword, results):
     """(AI Overview, Top 2, Needs revision, Yellow Slate link) for one search.
 
     `results` is what `ranking.decodo.parsed` returns: the `results.results` part of
     Decodo's parsed response.
     """
-    prefix = expected_prefix(keyword)
     overviews = results.get("ai_overviews") or []
     sources = [
         item.get("url")
@@ -77,8 +67,10 @@ def judge(keyword, results):
     top_two = [entry.get("url") for entry in organic if entry.get("pos") in (1, 2)]
     everything = sources + [entry.get("url") for entry in organic]
 
+    # Any Yellow Slate blog counts, whatever its address says: the user checked on
+    # 2026-12-23 that Google cites the right articles under other wordings (ADR 0027).
     def ours(url):
-        return clean(url).startswith(prefix)
+        return clean(url).startswith(BLOG)
 
     if not overviews:
         in_overview = "None shown"
@@ -92,7 +84,7 @@ def judge(keyword, results):
     if matched:
         link = matched[0]
     elif others:
-        link = f"{others[0]} (other article)"
+        link = f"{others[0]} (not a blog)"
     else:
         link = ""
     return in_overview, in_top_two, needs_revision, link

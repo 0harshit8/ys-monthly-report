@@ -62,6 +62,9 @@ def screenshot(keyword, geo, folder):
         [
             decodo, "google-search", keyword,
             "--headless", "png",
+            # Left to choose, Decodo sometimes renders a 767-pixel-wide page, which
+            # Google lays out cut off at the side (seen 2026-12-23).
+            "--device-type", "desktop",
             "--locale", LOCALE,
             "--geo", geo,
             "-o", str(out_path),

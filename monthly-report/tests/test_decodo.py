@@ -44,6 +44,7 @@ def test_one_request_per_keyword_asks_for_a_screenshot_from_the_campuss_city(
     assert command[1:3] == ["google-search", "kairos school fee"]
     assert "--headless" in command and command[command.index("--headless") + 1] == "png"
     assert "--parse" not in command
+    assert command[command.index("--device-type") + 1] == "desktop"
     assert command[command.index("--geo") + 1] == "Hyderabad,Telangana,India"
     assert command[command.index("--locale") + 1] == "en-IN"
     assert saved.read_bytes().startswith(decodo.PNG_MAGIC)

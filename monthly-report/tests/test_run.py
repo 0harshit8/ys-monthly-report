@@ -1837,7 +1837,8 @@ def test_the_fetch_half_checks_every_keyword_and_writes_the_rows_once(tmp_path, 
 
     def check(keyword, geo):
         checked.append((keyword, geo))
-        return {"organic": [{"pos": 1, "url": "https://yellowslate.com/blog/x"}]}
+        # Not a blog, so every keyword still needs a revision (ADR 0027).
+        return {"organic": [{"pos": 1, "url": "https://yellowslate.com/schools/x"}]}
 
     monthly_report.main(
         folders.argv() + ["--fetch"],

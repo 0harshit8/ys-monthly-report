@@ -17,3 +17,7 @@ what was skipped and why, and what the next run should do differently.
 | 2026-12-23 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |
 | 2026-12-23 | 1 | - | - | 0 | 2026-12 fetch: nothing refused |
 | 2026-12-23 | 1 | 0 | 1 | 0 | 2026-12: nothing broke |
+| 2026-12-23 | 1 | - | - | 1 | 2026-11 fetch: Acumen: no Placement Screenshot for schools_hyderabad (PlacementProblem: the browser could not read https://yellowslate.com/schools/hyderabad for acumen-shankarpalle: Page.wait_for_function: Timeout 30000ms exceeded.) |
+| 2026-12-23 | 1 | - | - | 0 | 2026-11 fetch: nothing refused |
+| 2026-12-23 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |
+| 2026-12-23 | 1 | 0 | 1 | 0 | 2026-11: nothing broke |
